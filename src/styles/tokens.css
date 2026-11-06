@@ -1,0 +1,42 @@
+/* Design tokens: cores, espaçamentos e tamanhos. Altere aqui para mudar o app inteiro. */
+:root {
+  --color-primary: #0b5cab;
+  --color-primary-contrast: #ffffff;
+  --color-bg: #f5f7fa;
+  --color-surface: #ffffff;
+  --color-text: #1a1f29;
+  --color-text-muted: #5b6475;
+  --color-border: #e2e6ee;
+  --color-danger: #c62828;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-md: 12px;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+
+  --header-height: 56px;
+  --bottom-nav-height: 64px;
+  --tap-target: 44px; /* tamanho mínimo de toque recomendado */
+  --content-max-width: 640px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #10141b;
+    --color-surface: #1a2029;
+    --color-text: #e8ecf2;
+    --color-text-muted: #9aa4b5;
+    --color-border: #2a3240;
+    --color-primary: #4c9bea;
+    --color-primary-contrast: #0b1220;
+    --color-danger: #ef6a6a;
+  }
+}
