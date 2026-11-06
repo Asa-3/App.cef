@@ -1,13 +1,24 @@
 /* Design tokens: cores, espaçamentos e tamanhos. Altere aqui para mudar o app inteiro. */
 :root {
-  --color-primary: #0b5cab;
-  --color-primary-contrast: #ffffff;
-  --color-bg: #f5f7fa;
+  /* Paleta vibrante: violeta → pink → laranja */
+  --color-primary: #7c3aed;
+  --color-primary-strong: #6d28d9;
+  --color-accent: #e11d74;
+  --color-highlight: #ff9f1c;
+  --color-on-primary: #ffffff;
+  --gradient-brand: linear-gradient(135deg, #7c3aed 0%, #e11d74 100%);
+  --gradient-hero: linear-gradient(160deg, #6d28d9 0%, #c026d3 45%, #e11d74 75%, #ff9f1c 100%);
+
+  --color-bg: #f6f3ff;
   --color-surface: #ffffff;
-  --color-text: #1a1f29;
-  --color-text-muted: #5b6475;
-  --color-border: #e2e6ee;
-  --color-danger: #c62828;
+  --color-text: #1c1530;
+  --color-text-muted: #5f5675;
+  --color-border: #e4dcf5;
+  --color-danger: #d61f45;
+  --color-danger-bg: #ffe8ee;
+  --color-success: #0f8a5f;
+  --color-success-bg: #e2f8ef;
+  --focus-ring: 0 0 0 3px rgba(124, 58, 237, 0.35);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -17,26 +28,33 @@
   --space-8: 32px;
 
   --radius-md: 12px;
+  --radius-lg: 20px;
+  --shadow-card: 0 12px 32px rgba(76, 29, 149, 0.18);
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
   --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
 
   --header-height: 56px;
   --bottom-nav-height: 64px;
-  --tap-target: 44px; /* tamanho mínimo de toque recomendado */
+  --tap-target: 48px; /* tamanho mínimo de toque */
   --content-max-width: 640px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: #10141b;
-    --color-surface: #1a2029;
-    --color-text: #e8ecf2;
-    --color-text-muted: #9aa4b5;
-    --color-border: #2a3240;
-    --color-primary: #4c9bea;
-    --color-primary-contrast: #0b1220;
-    --color-danger: #ef6a6a;
+    --color-primary: #a78bfa;
+    --color-bg: #130f1f;
+    --color-surface: #1e1830;
+    --color-text: #f1ecff;
+    --color-text-muted: #b3a9cc;
+    --color-border: #342b4d;
+    --color-danger: #ff6b8a;
+    --color-danger-bg: #3a1622;
+    --color-success: #4fd6a1;
+    --color-success-bg: #10291f;
+    --focus-ring: 0 0 0 3px rgba(167, 139, 250, 0.45);
+    --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
   }
 }

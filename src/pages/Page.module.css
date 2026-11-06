@@ -17,3 +17,19 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
+.hero {
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: #fff;
+  box-shadow: var(--shadow-card);
+}
+.heroSmall {
+  font-size: var(--font-size-sm);
+  opacity: 0.9;
+}
+.heroTitle {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  word-break: break-word;
+}
