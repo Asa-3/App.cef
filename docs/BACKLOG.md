@@ -8,7 +8,8 @@
 |---|---|---|
 | 0.1 | Estrutura do frontend (pastas, rotas, layout mobile, estados de carregamento/erro/vazio) | ✅ |
 | 0.2 | Ligação com o Supabase (URL + chave publishable) | ✅ |
-| 0.3 | Repositório no GitHub + deploy automático na Vercel | 🔄 |
+| 0.3 | Repositório no GitHub (github.com/apenasralfi/app-cef) | ✅ |
+| 0.4 | Deploy automático na Vercel (conta do PO: aguardando disponibilidade) | ⏳ |
 
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.
