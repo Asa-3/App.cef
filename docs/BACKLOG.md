@@ -11,7 +11,7 @@
 | 0.3 | Repositório no GitHub + deploy automático na Vercel | 🔄 |
 
 ## Épicos propostos (ordem sugerida)
-1. **Acesso:** login do colaborador (e-mail corporativo), perfil com nome, foto, setor e cargo.
+1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.
 2. **Conversas 1:1:** lista de conversas, tela de chat, envio e recebimento em tempo real.
 3. **Status da mensagem:** enviada ✓, entregue ✓✓, lida (✓✓ azul), e "digitando...".
 4. **Grupos:** criar grupo, administradores, grupos por setor.
@@ -19,9 +19,16 @@
 6. **Comunicados:** canal oficial da empresa em que só pessoas autorizadas publicam.
 7. **Notificações push:** avisar sobre nova mensagem com o app fechado (PWA).
 8. **Busca:** buscar conversas, contatos e mensagens.
-9. **Administração:** cadastro e desativação de colaboradores, auditoria.
+9. **Compliance:** retenção, exclusão lógica e consulta da trilha de auditoria.
+
+## Decisões tomadas (Gestor de Tecnologia, 2026-11-06)
+| # | Decisão | Impacto no produto |
+|---|---|---|
+| D1 | **A TI cadastra cada colaborador.** Não existe autocadastro. | Tela de login sem "Criar conta". Painel admin (perfil `admin_ti`) para cadastrar, editar e desativar pessoas. A criação de usuários roda numa Supabase Edge Function, porque a chave secreta nunca vai para o app. |
+| D2 | **Há exigência de retenção e auditoria (LGPD/compliance).** | Mensagens não são apagadas de verdade: "apagar" só oculta para os usuários (exclusão lógica). Tabela de auditoria para login, cadastro, desativação e acesso a dados. Colaborador desativado perde o acesso, mas o histórico dele fica guardado. |
+| D3 | **Sem integração com sistemas existentes.** | O Supabase é a fonte única de usuários e dados. Login por e-mail e senha do próprio Supabase Auth. |
 
 ## Decisões pendentes (com o Gestor)
-- Quem pode entrar: só e-mail do domínio da empresa? Cadastro feito pelo RH/TI?
-- Há requisito de retenção/auditoria das mensagens (LGPD, compliance)?
-- Haverá integração com algum sistema existente (AD, RH)?
+- Por quanto tempo as mensagens devem ser guardadas (ex.: 5 anos)? Depois disso, apagar ou arquivar?
+- Quem pode consultar a auditoria: só a TI, ou também o Jurídico/RH?
+- O primeiro acesso usa senha provisória definida pela TI ou convite por e-mail?
