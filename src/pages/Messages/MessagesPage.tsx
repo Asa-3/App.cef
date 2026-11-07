@@ -232,6 +232,18 @@ export function MessagesPage() {
         )}
       </form>
 
+      {/* Atalhos sempre à vista no topo da lista */}
+      {!isSearching && (
+        <nav className={styles.quickActions} aria-label="Começar">
+          <Link to={ROUTES.newGroup} className={`${styles.quickAction} ${styles.quickActionMain}`}>
+            <span aria-hidden="true">👥</span> Novo grupo
+          </Link>
+          <Link to={ROUTES.people} className={styles.quickAction}>
+            <span aria-hidden="true">💬</span> Nova conversa
+          </Link>
+        </nav>
+      )}
+
       {isSearching ? (
         renderSearchResults()
       ) : items.length === 0 ? (
