@@ -29,11 +29,38 @@ function toColleague(row: ColleagueRow): Colleague {
   };
 }
 
-/** Colaboradores ativos (exceto você). Sem texto, lista todos em ordem alfabética. */
-export async function searchColleagues(query: string): Promise<Colleague[]> {
-  const { data, error } = await getSupabase().rpc('search_colleagues', { p_query: query.trim() || null, p_limit: 100 });
+export type ColleagueFilters = {
+  department?: string | null;
+  jobTitle?: string | null;
+};
+
+export type FilterOption = { value: string; total: number };
+export type ColleagueFilterOptions = { departments: FilterOption[]; jobTitles: FilterOption[] };
+
+/**
+ * Colaboradores ativos (exceto você), por nome e com filtros de setor e cargo.
+ * Sem texto e sem filtros, lista todos em ordem alfabética.
+ */
+export async function searchColleagues(query: string, filters: ColleagueFilters = {}): Promise<Colleague[]> {
+  const params: Record<string, string | number | null> = { p_query: query.trim() || null, p_limit: 200 };
+  // Só envia os filtros quando usados (compatível com o banco antes do script de filtros)
+  if (filters.department) params.p_department = filters.department;
+  if (filters.jobTitle) params.p_job_title = filters.jobTitle;
+
+  const { data, error } = await getSupabase().rpc('search_colleagues', params);
   if (error) throw error;
   return ((data ?? []) as ColleagueRow[]).map(toColleague);
+}
+
+/** Setores e cargos existentes, para montar os filtros. */
+export async function listColleagueFilters(): Promise<ColleagueFilterOptions> {
+  const { data, error } = await getSupabase().rpc('list_colleague_filters');
+  if (error) throw error;
+  const rows = (data ?? []) as Array<{ kind: 'department' | 'job_title'; value: string; total: number }>;
+  return {
+    departments: rows.filter((row) => row.kind === 'department').map(({ value, total }) => ({ value, total: Number(total) })),
+    jobTitles: rows.filter((row) => row.kind === 'job_title').map(({ value, total }) => ({ value, total: Number(total) })),
+  };
 }
 
 /** Perfil de um colega, ou null se não existir. */
