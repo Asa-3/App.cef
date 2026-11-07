@@ -21,8 +21,8 @@
 | 1.5 | Foto de perfil e recado, editados pelo colaborador | ✅ em produção |
 | 1.6 | Boas-vindas no primeiro acesso: perguntas do perfil uma única vez | ✅ em produção |
 | 1.7 | Diretório: localizar colaboradores, ver o perfil e iniciar conversa | ✅ em produção |
-| 1.8 | Busca por nome com filtros de setor e cargo no diretório | 🔄 PR aberto |
-| 1.9 | Barra de pesquisa na aba Mensagens: achar pessoas e conversas | 🔄 PR aberto |
+| 1.8 | Busca por nome com filtros de setor e cargo no diretório | ✅ em produção (filtros aparecem após rodar o script 20261107140000) |
+| 1.9 | Barra de pesquisa na aba Mensagens: achar pessoas e conversas | ✅ em produção |
 
 ## Sprint 2: Busca
 | # | História | Status |
