@@ -33,3 +33,28 @@
   font-weight: 800;
   word-break: break-word;
 }
+.heroBadge {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  font-weight: 700;
+}
+.callout {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, rgba(255, 159, 28, 0.18), rgba(225, 29, 116, 0.14));
+  border: 1px solid rgba(225, 29, 116, 0.3);
+  font-size: var(--font-size-sm);
+}
+.callout > span:first-child {
+  font-size: 1.6rem;
+}
+.callout:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

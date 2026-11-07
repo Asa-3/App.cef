@@ -21,3 +21,33 @@ export function getInitials(name: string): string {
   if (parts.length === 0) return '?';
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
+
+/** Idade em anos completos a partir de 'AAAA-MM-DD'. */
+export function calculateAge(birthDate: string, today = new Date()): number {
+  const [year, month, day] = birthDate.split('-').map(Number);
+  let age = today.getFullYear() - year;
+  const hadBirthday = today.getMonth() + 1 > month || (today.getMonth() + 1 === month && today.getDate() >= day);
+  if (!hadBirthday) age -= 1;
+  return age;
+}
+
+/** 'AAAA-MM-DD' → '20/05/1990' (sem problemas de fuso horário). */
+export function formatBirthDate(birthDate: string): string {
+  const [year, month, day] = birthDate.split('-');
+  return `${day}/${month}/${year}`;
+}
+
+/** '11999998888' → '(11) 99999-8888' */
+export function formatPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '');
+  if (digits.length === 11) return `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
+  if (digits.length === 10) return `(${digits.slice(0, 2)}) ${digits.slice(2, 6)}-${digits.slice(6)}`;
+  return phone;
+}
+
+/** Primeiro nome para saudações. Sem nome cadastrado, usa o começo do e-mail. */
+export function getFirstName(fullName: string | undefined | null, email?: string | null): string {
+  const first = fullName?.trim().split(/\s+/)[0];
+  if (first) return first.charAt(0).toUpperCase() + first.slice(1);
+  return email?.split('@')[0] ?? '';
+}

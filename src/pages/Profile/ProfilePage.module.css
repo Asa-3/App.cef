@@ -1,0 +1,81 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--gradient-hero);
+  color: #fff;
+  text-align: center;
+  box-shadow: var(--shadow-card);
+}
+.header > span {
+  border: 3px solid rgba(255, 255, 255, 0.7);
+}
+.name {
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  word-break: break-word;
+}
+.subtitle {
+  font-size: var(--font-size-sm);
+  opacity: 0.92;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.cardTitle {
+  font-size: var(--font-size-md);
+  font-weight: 800;
+}
+.list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+.row:last-child {
+  border-bottom: 0;
+}
+.row dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.row dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  word-break: break-word;
+}
+.empty {
+  color: var(--color-text-muted);
+  font-weight: 400 !important;
+  font-style: italic;
+}
+.hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
