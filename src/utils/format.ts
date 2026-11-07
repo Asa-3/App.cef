@@ -22,6 +22,11 @@ export function getInitials(name: string): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
+/** Texto sem acentos e em minúsculas, para comparar buscas ("João" → "joao"). */
+export function normalizeText(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+}
+
 /** Idade em anos completos a partir de 'AAAA-MM-DD'. */
 export function calculateAge(birthDate: string, today = new Date()): number {
   const [year, month, day] = birthDate.split('-').map(Number);

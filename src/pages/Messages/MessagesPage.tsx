@@ -1,13 +1,20 @@
-import { Link } from 'react-router';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router';
 import { ConnectionBanner, EmptyState, ErrorState, LoadingState } from '@/components/feedback';
+import { Alert } from '@/components/ui/Alert';
 import { Avatar } from '@/components/ui/Avatar';
+import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversationList } from '@/hooks/useConversationList';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { getColleagueErrorMessage, searchColleagues, startDirectConversation } from '@/services/colleagueService';
 import { getDataErrorMessage } from '@/services/searchService';
-import type { ConversationSummary } from '@/types';
-import { formatMessageDate } from '@/utils/format';
+import type { Colleague, ConversationSummary } from '@/types';
+import { formatMessageDate, normalizeText } from '@/utils/format';
 import { conversationPath, ROUTES } from '@/app/routes';
 import styles from './MessagesPage.module.css';
+
+const PEOPLE_MIN_LENGTH = 2;
 
 function previewText(item: ConversationSummary, myId: string | undefined): string {
   if (!item.lastMessageBody) return 'Nenhuma mensagem ainda';
@@ -18,30 +25,192 @@ function previewText(item: ConversationSummary, myId: string | undefined): strin
   return item.lastMessageBody;
 }
 
-/** Lista de conversas (estilo WhatsApp) que se atualiza em tempo real. */
+/** Lista de conversas (estilo WhatsApp) com pesquisa de pessoas e conversas. */
 export function MessagesPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { items, isLoading, error, reload, connectionStatus } = useConversationList();
+
+  // Pesquisa: filtra as conversas na hora e busca colegas no servidor
+  const [text, setText] = useState('');
+  const term = useDebouncedValue(text, 250).trim();
+  const isSearching = text.trim().length > 0;
+
+  const filteredConversations = useMemo(() => {
+    const query = normalizeText(text);
+    if (!query) return items;
+    return items.filter((item) => normalizeText(item.title).includes(query));
+  }, [items, text]);
+
+  const people = useAsync<Colleague[]>(
+    () => (term.length >= PEOPLE_MIN_LENGTH ? searchColleagues(term) : Promise.resolve([])),
+    [term],
+  );
+
+  // Pessoas que já aparecem como conversa individual não se repetem em "Outras pessoas"
+  const otherPeople = useMemo(() => {
+    const directTitles = new Set(
+      filteredConversations.filter((c) => c.conversationType === 'direct').map((c) => normalizeText(c.title)),
+    );
+    return (people.data ?? []).filter((person) => !directTitles.has(normalizeText(person.fullName)));
+  }, [people.data, filteredConversations]);
+
+  const [startingWith, setStartingWith] = useState<string | null>(null);
+  const [startError, setStartError] = useState<string>();
+
+  async function openChatWith(person: Colleague) {
+    setStartingWith(person.userId);
+    setStartError(undefined);
+    try {
+      const conversationId = await startDirectConversation(person.userId);
+      navigate(conversationPath(conversationId));
+    } catch (err) {
+      setStartError(getColleagueErrorMessage(err));
+      setStartingWith(null);
+    }
+  }
 
   if (isLoading) return <LoadingState message="Carregando conversas..." />;
   if (error) return <ErrorState title="Erro ao carregar" error={getDataErrorMessage(error)} onRetry={reload} />;
 
+  function renderConversations(list: ConversationSummary[]) {
+    return (
+      <ul className={styles.list}>
+        {list.map((item) => (
+          <li key={item.conversationId}>
+            <Link to={conversationPath(item.conversationId)} className={styles.item}>
+              <Avatar name={item.title} size={50} />
+              <div className={styles.body}>
+                <div className={styles.top}>
+                  <span className={styles.title}>{item.title}</span>
+                  <time className={styles.time} dateTime={item.lastActivityAt}>
+                    {formatMessageDate(item.lastActivityAt)}
+                  </time>
+                </div>
+                <p className={styles.preview}>{previewText(item, user?.id)}</p>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    );
+  }
+
+  function renderSearchResults() {
+    const isLoadingPeople = people.isLoading || text.trim() !== term;
+    const nothingFound =
+      filteredConversations.length === 0 && !isLoadingPeople && otherPeople.length === 0 && !people.error;
+
+    return (
+      <div className={styles.results} aria-live="polite">
+        {filteredConversations.length > 0 && (
+          <section aria-labelledby="pesquisa-conversas">
+            <h2 id="pesquisa-conversas" className={styles.sectionTitle}>
+              Conversas
+            </h2>
+            {renderConversations(filteredConversations)}
+          </section>
+        )}
+
+        {term.length >= PEOPLE_MIN_LENGTH && (
+          <section aria-labelledby="pesquisa-pessoas">
+            <h2 id="pesquisa-pessoas" className={styles.sectionTitle}>
+              Outras pessoas
+            </h2>
+            {startError && (
+              <div className={styles.inlineAlert}>
+                <Alert variant="error">{startError}</Alert>
+              </div>
+            )}
+            {isLoadingPeople ? (
+              <p className={styles.hint}>Buscando pessoas...</p>
+            ) : people.error ? (
+              <p className={styles.hint}>{getColleagueErrorMessage(people.error)}</p>
+            ) : otherPeople.length === 0 ? (
+              <p className={styles.hint}>Nenhuma outra pessoa com esse nome.</p>
+            ) : (
+              <ul className={styles.list}>
+                {otherPeople.map((person) => (
+                  <li key={person.userId}>
+                    <button
+                      type="button"
+                      className={styles.item}
+                      onClick={() => openChatWith(person)}
+                      disabled={startingWith !== null}
+                      aria-label={`Conversar com ${person.fullName}`}
+                    >
+                      <Avatar name={person.fullName} size={50} photoPath={person.avatarPath} />
+                      <div className={styles.body}>
+                        <div className={styles.top}>
+                          <span className={styles.title}>{person.fullName}</span>
+                          {startingWith === person.userId && <span className={styles.time}>Abrindo...</span>}
+                        </div>
+                        <p className={styles.preview}>
+                          {[person.jobTitle, person.department].filter(Boolean).join(' · ') || 'Toque para conversar'}
+                        </p>
+                      </div>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
+
+        {nothingFound && term.length >= PEOPLE_MIN_LENGTH && (
+          <EmptyState icon="🤷" title="Ninguém encontrado" description={`Nenhuma conversa ou pessoa com “${text.trim()}”.`} />
+        )}
+
+        {term.length >= PEOPLE_MIN_LENGTH && (
+          <Link to={`${ROUTES.search}?q=${encodeURIComponent(term)}`} className={styles.searchMessages}>
+            🔎 Buscar “{term}” dentro das mensagens
+          </Link>
+        )}
+      </div>
+    );
+  }
+
   return (
     <section className={styles.page}>
       {/* Botão flutuante "Nova conversa", como no WhatsApp */}
-      <Link to={ROUTES.people} className={styles.fab} aria-label="Nova conversa: escolher colaborador">
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-      </Link>
+      {!isSearching && (
+        <Link to={ROUTES.people} className={styles.fab} aria-label="Nova conversa: escolher colaborador">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+          </svg>
+        </Link>
+      )}
+
       <div className={styles.banner}>
         <ConnectionBanner status={connectionStatus} />
       </div>
-      {items.length === 0 ? (
+
+      <form className={styles.searchBox} role="search" onSubmit={(e) => e.preventDefault()}>
+        <span aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          className={styles.searchInput}
+          placeholder="Pesquisar pessoas e conversas"
+          aria-label="Pesquisar pessoas e conversas"
+          enterKeyHint="search"
+          autoComplete="off"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+        {text && (
+          <button type="button" className={styles.searchClear} onClick={() => setText('')} aria-label="Limpar pesquisa">
+            ✕
+          </button>
+        )}
+      </form>
+
+      {isSearching ? (
+        renderSearchResults()
+      ) : items.length === 0 ? (
         <EmptyState
           icon="💬"
           title="Nenhuma conversa ainda"
-          description="Encontre um colega na aba Pessoas e toque em “Enviar mensagem”."
+          description="Pesquise o nome de um colega acima, ou encontre na aba Pessoas."
           action={
             <Link to={ROUTES.people} className={styles.emptyAction}>
               👥 Encontrar colaboradores
@@ -49,24 +218,7 @@ export function MessagesPage() {
           }
         />
       ) : (
-        <ul className={styles.list}>
-          {items.map((item) => (
-            <li key={item.conversationId}>
-              <Link to={conversationPath(item.conversationId)} className={styles.item}>
-                <Avatar name={item.title} size={50} />
-                <div className={styles.body}>
-                  <div className={styles.top}>
-                    <span className={styles.title}>{item.title}</span>
-                    <time className={styles.time} dateTime={item.lastActivityAt}>
-                      {formatMessageDate(item.lastActivityAt)}
-                    </time>
-                  </div>
-                  <p className={styles.preview}>{previewText(item, user?.id)}</p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        renderConversations(items)
       )}
     </section>
   );
