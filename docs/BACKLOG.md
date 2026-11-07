@@ -9,12 +9,12 @@
 | 0.1 | Estrutura do frontend (pastas, rotas, layout mobile, estados de carregamento/erro/vazio) | ✅ |
 | 0.2 | Ligação com o Supabase (URL + chave publishable) | ✅ |
 | 0.3 | Repositório no GitHub (github.com/apenasralfi/app-cef) | ✅ |
-| 0.4 | Deploy automático na Vercel (conta do PO: aguardando disponibilidade) | ⏳ |
+| 0.4 | Publicação na Vercel (conta do PO), em https://app-cef.vercel.app. Falta ligar o deploy automático ao GitHub | 🔄 |
 
 ## Sprint 1: Acesso
 | # | História | Status |
 |---|---|---|
-| 1.1 | Telas de autenticação: login, recuperar acesso, criar senha (convite/recuperação), sessão persistente e rotas protegidas | 🔄 PR aberto |
+| 1.1 | Telas de autenticação: login, recuperar acesso, criar senha (convite/recuperação), sessão persistente e rotas protegidas | ✅ em produção (PR #1) |
 | 1.2 | Tabelas de colaboradores e auditoria (RLS) | ⏳ |
 | 1.3 | Painel da TI: cadastrar e desativar colaboradores | ⏳ |
 | 1.4 | Perfil do colaborador (nome, foto, setor, cargo) | ⏳ |
@@ -22,8 +22,8 @@
 ## Sprint 2: Busca
 | # | História | Status |
 |---|---|---|
-| 2.1 | Busca de conversas e mensagens, com resultados por conversa e abertura no ponto da mensagem | 🔄 PR aberto |
-| 2.2 | Base de dados de conversas e mensagens com RLS (pré-requisito da busca) | 🔄 PR aberto |
+| 2.1 | Busca de conversas e mensagens, com resultados por conversa e abertura no ponto da mensagem | ✅ em produção (PR #2) |
+| 2.2 | Base de dados de conversas e mensagens com RLS (pré-requisito da busca) | ✅ migração aplicada no Supabase |
 | 2.3 | Tela de conversa: leitura (feita) e envio de mensagens (próxima entrega) | 🔄 |
 
 ## Épicos propostos (ordem sugerida)
