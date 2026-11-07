@@ -43,7 +43,7 @@
 |---|---|---|
 | 4.1 | Criar grupo (escolher participantes e nome) e gerenciar participantes: adicionar, remover, administradores, renomear e sair | 🔄 em revisão (PR + script 20261107160000) |
 | 4.2 | Avisos no grupo ("Fulano adicionou Ciclano", "Fulano saiu") | ⏳ |
-| 4.3 | Foto do grupo | ⏳ |
+| 4.3 | Dados do grupo: nome, descrição e foto (só administradores editam) | 🔄 em revisão (PR + script 20261107170000) |
 | 4.4 | Grupos por setor (criados automaticamente) | ⏳ |
 
 ## Épicos propostos (ordem sugerida)

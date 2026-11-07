@@ -22,6 +22,7 @@ Como o projeto usa só a nuvem, elas são aplicadas pelo painel do Supabase:
 | `20261107140000_filtros_colaboradores.sql` | Busca de colaboradores por nome com filtros de setor e cargo |
 | `20261107150000_lista_conversas_nao_lidas.sql` | Lista de conversas com não lidas, foto do contato e nomes dos participantes; marca a conversa como lida |
 | `20261107160000_grupos.sql` | Grupos: criar, adicionar/remover participantes, administradores, renomear e sair (quem sai fica registrado, sem apagar) |
+| `20261107170000_dados_do_grupo.sql` | Descrição e foto do grupo (Storage privado `group-avatars`, só participantes veem); só administradores editam |
 
 `ti_preencher_dados_colaborador.sql`: modelo para a TI preencher nome, nascimento, setor, cargo e telefone de um colaborador.
 

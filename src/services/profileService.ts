@@ -3,6 +3,9 @@ import type { Profile, ProfileUpdate } from '@/types';
 import { prepareAvatar } from '@/utils/image';
 
 const AVATAR_BUCKET = 'avatars';
+
+/** Espaços privados de fotos: de pessoas ('avatars') e de grupos ('group-avatars'). */
+export type PhotoBucket = 'avatars' | 'group-avatars';
 const SIGNED_URL_SECONDS = 60 * 60; // links das fotos valem 1 hora
 
 type ProfileRow = {
@@ -121,8 +124,8 @@ export async function removeMyAvatar(currentPath: string | null): Promise<void> 
 }
 
 /** Link temporário para exibir uma foto (o espaço das fotos é privado). */
-export async function getAvatarUrl(path: string): Promise<string> {
-  const { data, error } = await getSupabase().storage.from(AVATAR_BUCKET).createSignedUrl(path, SIGNED_URL_SECONDS);
+export async function getAvatarUrl(path: string, bucket: PhotoBucket = 'avatars'): Promise<string> {
+  const { data, error } = await getSupabase().storage.from(bucket).createSignedUrl(path, SIGNED_URL_SECONDS);
   if (error) throw error;
   return data.signedUrl;
 }
