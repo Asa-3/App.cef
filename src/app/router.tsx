@@ -1,21 +1,54 @@
 import { createBrowserRouter } from 'react-router';
+import { AuthLayout } from '@/layouts/AuthLayout/AuthLayout';
 import { MainLayout } from '@/layouts/MainLayout/MainLayout';
+import { LoginPage } from '@/pages/Login/LoginPage';
+import { ForgotPasswordPage } from '@/pages/ForgotPassword/ForgotPasswordPage';
+import { ResetPasswordPage } from '@/pages/ResetPassword/ResetPasswordPage';
 import { HomePage } from '@/pages/Home/HomePage';
 import { MessagesPage } from '@/pages/Messages/MessagesPage';
 import { ProfilePage } from '@/pages/Profile/ProfilePage';
 import { NotFoundPage } from '@/pages/NotFound/NotFoundPage';
+import { RedirectIfAuthenticated, RequireAuth, RootRoute } from './guards/AuthGuards';
 import { ROUTES } from './routes';
 
 export const router = createBrowserRouter([
   {
-    path: ROUTES.home,
-    element: <MainLayout />,
+    element: <RootRoute />,
     errorElement: <NotFoundPage />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: ROUTES.messages, element: <MessagesPage /> },
-      { path: ROUTES.profile, element: <ProfilePage /> },
-      { path: '*', element: <NotFoundPage /> },
+      // Telas de acesso: só para quem NÃO está logado
+      {
+        element: <RedirectIfAuthenticated />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: ROUTES.login, element: <LoginPage /> },
+              { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+            ],
+          },
+        ],
+      },
+      // Criar nova senha: aberta pelo link do e-mail (o link já cria uma sessão temporária)
+      {
+        element: <AuthLayout />,
+        children: [{ path: ROUTES.resetPassword, element: <ResetPasswordPage /> }],
+      },
+      // App: só para quem está logado
+      {
+        element: <RequireAuth />,
+        children: [
+          {
+            element: <MainLayout />,
+            children: [
+              { path: ROUTES.home, element: <HomePage /> },
+              { path: ROUTES.messages, element: <MessagesPage /> },
+              { path: ROUTES.profile, element: <ProfilePage /> },
+              { path: '*', element: <NotFoundPage /> },
+            ],
+          },
+        ],
+      },
     ],
   },
 ]);

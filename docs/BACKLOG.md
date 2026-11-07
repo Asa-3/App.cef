@@ -11,6 +11,14 @@
 | 0.3 | Repositório no GitHub (github.com/apenasralfi/app-cef) | ✅ |
 | 0.4 | Deploy automático na Vercel (conta do PO: aguardando disponibilidade) | ⏳ |
 
+## Sprint 1: Acesso
+| # | História | Status |
+|---|---|---|
+| 1.1 | Telas de autenticação: login, recuperar acesso, criar senha (convite/recuperação), sessão persistente e rotas protegidas | 🔄 PR aberto |
+| 1.2 | Tabelas de colaboradores e auditoria (RLS) | ⏳ |
+| 1.3 | Painel da TI: cadastrar e desativar colaboradores | ⏳ |
+| 1.4 | Perfil do colaborador (nome, foto, setor, cargo) | ⏳ |
+
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.
 2. **Conversas 1:1:** lista de conversas, tela de chat, envio e recebimento em tempo real.
