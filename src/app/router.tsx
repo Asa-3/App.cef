@@ -14,6 +14,7 @@ import { WelcomePage } from '@/pages/Welcome/WelcomePage';
 import { PeoplePage } from '@/pages/People/PeoplePage';
 import { ColleaguePage } from '@/pages/Colleague/ColleaguePage';
 import { NewGroupPage } from '@/pages/Group/NewGroupPage';
+import { NewChatPage } from '@/pages/NewChat/NewChatPage';
 import { GroupInfoPage } from '@/pages/Group/GroupInfoPage';
 import { AddGroupMembersPage } from '@/pages/Group/AddGroupMembersPage';
 import { RedirectIfAuthenticated, RequireAuth, RequireOnboarding, RootRoute } from './guards/AuthGuards';
@@ -65,6 +66,7 @@ export const router = createBrowserRouter([
               { path: ROUTES.search, element: <SearchPage /> },
               { path: ROUTES.conversation, element: <ConversationPage /> },
               { path: ROUTES.colleague, element: <ColleaguePage /> },
+              { path: ROUTES.newChat, element: <NewChatPage /> },
               { path: ROUTES.newGroup, element: <NewGroupPage /> },
               { path: ROUTES.groupInfo, element: <GroupInfoPage /> },
               { path: ROUTES.groupAddMembers, element: <AddGroupMembersPage /> },

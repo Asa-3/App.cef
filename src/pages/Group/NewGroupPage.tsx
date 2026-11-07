@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router';
 import { ColleaguePicker } from '@/components/group/ColleaguePicker';
 import { Alert } from '@/components/ui/Alert';
 import { Avatar } from '@/components/ui/Avatar';
-import { Button } from '@/components/ui/Button';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { TextField } from '@/components/ui/TextField';
 import {
@@ -49,10 +48,14 @@ export function NewGroupPage() {
 
   return (
     <div className={styles.screen}>
-      <ScreenHeader fallbackTo={ROUTES.messages}>
+      <ScreenHeader
+        fallbackTo={ROUTES.messages}
+        // No 2º passo, voltar retorna à escolha de participantes (sem perder quem foi marcado)
+        onBack={step === 'name' && !isCreating ? () => setStep('pick') : undefined}
+      >
         <div className={styles.headerText}>
-          <h1 className={styles.headerTitle}>{step === 'pick' ? 'Novo grupo' : 'Nome do grupo'}</h1>
-          <span className={styles.headerSub}>{step === 'pick' ? countText : `${count + 1} participantes com você`}</span>
+          <h1 className={styles.headerTitle}>Novo grupo</h1>
+          <span className={styles.headerSub}>{step === 'pick' ? countText : `Dê um nome · ${count + 1} participantes com você`}</span>
         </div>
       </ScreenHeader>
 
@@ -92,22 +95,26 @@ export function NewGroupPage() {
         )}
       </main>
 
-      <footer className={styles.footer}>
-        {step === 'pick' ? (
-          <Button fullWidth disabled={count === 0} onClick={() => setStep('name')}>
-            Avançar{count > 0 ? ` (${count})` : ''}
-          </Button>
-        ) : (
-          <div className={styles.renameActions}>
-            <Button variant="secondary" type="button" onClick={() => setStep('pick')} disabled={isCreating}>
-              Voltar
-            </Button>
-            <Button type="submit" form="novo-grupo" isLoading={isCreating}>
-              Criar grupo
-            </Button>
-          </div>
-        )}
-      </footer>
+      {/* Botão redondo como no WhatsApp: → para avançar, ✓ para criar */}
+      {step === 'pick' ? (
+        count > 0 && (
+          <button type="button" className={styles.fab} onClick={() => setStep('name')} aria-label={`Avançar com ${count} escolhidos`}>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+              <path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+        )
+      ) : (
+        <button type="submit" form="novo-grupo" className={styles.fab} disabled={isCreating} aria-label="Criar grupo">
+          {isCreating ? (
+            <span className={styles.fabSpinner} aria-hidden="true" />
+          ) : (
+            <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          )}
+        </button>
+      )}
     </div>
   );
 }

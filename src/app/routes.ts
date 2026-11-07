@@ -13,6 +13,7 @@ export const ROUTES = {
   colleague: '/pessoas/:userId',
   search: '/busca',
   conversation: '/conversas/:conversationId',
+  newChat: '/nova-conversa',
   newGroup: '/grupos/novo',
   groupInfo: '/conversas/:conversationId/grupo',
   groupAddMembers: '/conversas/:conversationId/grupo/adicionar',

@@ -18,12 +18,13 @@
 }
 
 .headerAction {
-  margin-left: auto;
   display: grid;
   place-items: center;
   width: var(--tap-target);
   height: var(--tap-target);
   border-radius: 50%;
+  border: 0;
+  background: transparent;
   color: inherit;
 }
 .headerAction:active {
@@ -83,4 +84,40 @@
   padding: 2px 16px;
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(124, 58, 237, 0.15), rgba(225, 29, 116, 0.18));
+}
+
+.pushRight {
+  margin-left: auto;
+}
+
+/* Menu ⋮ do topo */
+.menuWrap {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 210px;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  color: var(--color-text);
+  font-weight: 600;
+}
+.menuItem:active {
+  background: rgba(124, 58, 237, 0.08);
+}
+.menuItem:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
 }

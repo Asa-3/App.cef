@@ -7,14 +7,17 @@ type ScreenHeaderProps = {
   children: ReactNode;
   /** Para onde ir se não houver tela anterior (ex.: link aberto direto). */
   fallbackTo?: string;
+  /** Substitui o "voltar" padrão (ex.: voltar um passo dentro da mesma tela). */
+  onBack?: () => void;
 };
 
 /** Cabeçalho de tela cheia com botão Voltar (telas de busca e conversa). */
-export function ScreenHeader({ children, fallbackTo = ROUTES.home }: ScreenHeaderProps) {
+export function ScreenHeader({ children, fallbackTo = ROUTES.home, onBack }: ScreenHeaderProps) {
   const navigate = useNavigate();
   const location = useLocation();
 
   function goBack() {
+    if (onBack) return onBack();
     // 'default' = primeira tela aberta nesta aba: não há para onde voltar
     if (location.key === 'default') navigate(fallbackTo, { replace: true });
     else navigate(-1);
