@@ -161,3 +161,27 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+/* Cabeçalho de grupo: nome clicável que abre os dados do grupo */
+.headerLink {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-target);
+  color: inherit;
+}
+.headerLink:focus-visible {
+  outline: 2px solid #fff;
+  border-radius: var(--radius-md);
+}
+.headerText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.subtitle {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}

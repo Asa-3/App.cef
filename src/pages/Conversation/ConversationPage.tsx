@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
+import { groupInfoPath } from '@/app/routes';
 import { ConnectionBanner, EmptyState, ErrorState, LoadingState } from '@/components/feedback';
 import { Alert } from '@/components/ui/Alert';
 import { Avatar } from '@/components/ui/Avatar';
@@ -136,8 +137,21 @@ export function ConversationPage() {
     <div className={styles.screen}>
       <div className={styles.top}>
         <ScreenHeader>
-          <Avatar name={title} size={38} />
-          <h1 className={styles.title}>{isLoading ? 'Carregando...' : title}</h1>
+          {conversation?.type === 'group' ? (
+            // Em grupo, tocar no nome abre os dados e participantes
+            <Link to={groupInfoPath(conversation.id)} className={styles.headerLink} aria-label={`Dados do grupo ${title}`}>
+              <Avatar name={title} size={38} />
+              <span className={styles.headerText}>
+                <span className={styles.title}>{title}</span>
+                <span className={styles.subtitle}>Toque para ver os participantes</span>
+              </span>
+            </Link>
+          ) : (
+            <>
+              <Avatar name={title} size={38} />
+              <h1 className={styles.title}>{isLoading ? 'Carregando...' : title}</h1>
+            </>
+          )}
         </ScreenHeader>
         {canSend && <ConnectionBanner status={connectionStatus} />}
       </div>
