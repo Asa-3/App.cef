@@ -1,5 +1,18 @@
 export type ConversationType = 'direct' | 'group';
 
+/** Estado da conexão em tempo real, mostrado ao usuário quando não está tudo bem. */
+export type ConnectionStatus = 'connecting' | 'connected' | 'reconnecting' | 'offline';
+
+export type ConversationSummary = {
+  conversationId: string;
+  title: string;
+  conversationType: ConversationType;
+  lastActivityAt: string;
+  lastMessageBody: string | null;
+  lastSenderId: string | null;
+  lastSenderName: string | null;
+};
+
 export type MessageSearchResult = {
   messageId: string;
   conversationId: string;

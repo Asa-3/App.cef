@@ -84,13 +84,80 @@
   .target { animation: none; }
 }
 
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
 .composer {
   position: sticky;
   bottom: 0;
-  padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-3));
+  z-index: 5;
+  padding: var(--space-2) var(--space-2) calc(env(safe-area-inset-bottom) + var(--space-2));
+  background: var(--color-bg);
+}
+.sendError {
+  margin: 0 var(--space-1) var(--space-2);
+}
+.composerForm {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-target);
+  max-height: 140px;
+  padding: 12px var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: 24px;
   background: var(--color-surface);
-  border-top: 1px solid var(--color-border);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  text-align: center;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px; /* evita zoom no iPhone */
+  line-height: 1.35;
+  resize: none;
+  outline: none;
+}
+.input:focus {
+  border-color: var(--color-primary);
+}
+.sendButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(225, 29, 116, 0.3);
+  transition: transform 0.1s ease;
+}
+.sendButton:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.sendButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sendButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }

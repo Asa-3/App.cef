@@ -2,6 +2,7 @@ import { createContext, useEffect, useMemo, useState, type ReactNode } from 'rea
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured } from '@/config/env';
 import { getCurrentSession, onAuthChange } from '@/services/authService';
+import { closeAllSubscriptions } from '@/services/realtimeService';
 
 export type AuthContextValue = {
   session: Session | null;
@@ -25,7 +26,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => setSession(null))
       .finally(() => setIsInitializing(false));
 
-    return onAuthChange((_event, newSession) => setSession(newSession));
+    return onAuthChange((event, newSession) => {
+      // Sessão encerrada (logout, expiração ou outro aparelho): fecha as assinaturas em tempo real
+      if (event === 'SIGNED_OUT') void closeAllSubscriptions();
+      setSession(newSession);
+    });
   }, []);
 
   const value = useMemo(

@@ -1,11 +1,62 @@
-import { EmptyState } from '@/components/feedback';
-import styles from '../Page.module.css';
+import { Link } from 'react-router';
+import { ConnectionBanner, EmptyState, ErrorState, LoadingState } from '@/components/feedback';
+import { Avatar } from '@/components/ui/Avatar';
+import { useAuth } from '@/hooks/useAuth';
+import { useConversationList } from '@/hooks/useConversationList';
+import { getDataErrorMessage } from '@/services/searchService';
+import type { ConversationSummary } from '@/types';
+import { formatMessageDate } from '@/utils/format';
+import { conversationPath } from '@/app/routes';
+import styles from './MessagesPage.module.css';
 
+function previewText(item: ConversationSummary, myId: string | undefined): string {
+  if (!item.lastMessageBody) return 'Nenhuma mensagem ainda';
+  if (item.lastSenderId === myId) return `Você: ${item.lastMessageBody}`;
+  if (item.conversationType === 'group' && item.lastSenderName) {
+    return `${item.lastSenderName.split(' ')[0]}: ${item.lastMessageBody}`;
+  }
+  return item.lastMessageBody;
+}
+
+/** Lista de conversas (estilo WhatsApp) que se atualiza em tempo real. */
 export function MessagesPage() {
+  const { user } = useAuth();
+  const { items, isLoading, error, reload, connectionStatus } = useConversationList();
+
+  if (isLoading) return <LoadingState message="Carregando conversas..." />;
+  if (error) return <ErrorState title="Erro ao carregar" error={getDataErrorMessage(error)} onRetry={reload} />;
+
   return (
     <section className={styles.page}>
-      <h2 className={styles.heading}>Mensagens</h2>
-      <EmptyState title="Nenhuma mensagem" description="Quando alguém enviar uma mensagem, ela aparecerá aqui." icon="💬" />
+      <div className={styles.banner}>
+        <ConnectionBanner status={connectionStatus} />
+      </div>
+      {items.length === 0 ? (
+        <EmptyState
+          icon="💬"
+          title="Nenhuma conversa ainda"
+          description="Quando você participar de uma conversa, ela aparecerá aqui."
+        />
+      ) : (
+        <ul className={styles.list}>
+          {items.map((item) => (
+            <li key={item.conversationId}>
+              <Link to={conversationPath(item.conversationId)} className={styles.item}>
+                <Avatar name={item.title} size={50} />
+                <div className={styles.body}>
+                  <div className={styles.top}>
+                    <span className={styles.title}>{item.title}</span>
+                    <time className={styles.time} dateTime={item.lastActivityAt}>
+                      {formatMessageDate(item.lastActivityAt)}
+                    </time>
+                  </div>
+                  <p className={styles.preview}>{previewText(item, user?.id)}</p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
