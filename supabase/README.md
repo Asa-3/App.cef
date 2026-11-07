@@ -1,5 +1,7 @@
 # Banco de dados (Supabase)
 
+> **Atalho:** `APLICAR_NAO_LIDAS_E_GRUPOS.sql` junta filtros, não lidas e grupos num script só.
+>
 > **Atalho:** `APLICAR_PERFIL_E_FOTO.sql` junta as migrações de perfil e foto num script só, com checagem de permissão no início.
 
 As mudanças no banco ficam versionadas em `migrations/`, em ordem de data.
