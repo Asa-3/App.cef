@@ -10,6 +10,7 @@ Como o projeto usa só a nuvem, elas são aplicadas pelo painel do Supabase:
 | Migração | O que faz |
 |---|---|
 | `20261106120000_conversas_mensagens_busca.sql` | Perfis, conversas, participantes, mensagens, regras de acesso (RLS) e funções de busca |
+| `20261107090000_tempo_real_lista_conversas.sql` | Liga o tempo real nas mensagens e cria a função da lista de conversas |
 
 `seed_teste_busca.sql` cria conversas de exemplo para testar a busca. Use só em ambiente de teste.
 
@@ -19,3 +20,4 @@ Como o projeto usa só a nuvem, elas são aplicadas pelo painel do Supabase:
 - Cada pessoa só vê as conversas **de que participa**, e as mensagens delas.
 - A busca usa as mesmas regras, então nunca mostra conversas de outras pessoas.
 - Mensagens não podem ser apagadas de verdade (auditoria, decisão D2).
+- O tempo real (Realtime) também respeita essas regras: cada pessoa só recebe mensagens das próprias conversas.

@@ -8,6 +8,8 @@ export async function signIn(email: string, password: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
+  // Encerra as assinaturas em tempo real antes de sair da conta
+  await getSupabase().removeAllChannels();
   const { error } = await getSupabase().auth.signOut();
   if (error) throw error;
 }
