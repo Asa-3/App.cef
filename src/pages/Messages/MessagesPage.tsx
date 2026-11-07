@@ -202,7 +202,7 @@ export function MessagesPage() {
     <section className={styles.page}>
       {/* Botão flutuante "Nova conversa", como no WhatsApp */}
       {!isSearching && (
-        <Link to={ROUTES.people} className={styles.fab} aria-label="Nova conversa: escolher colaborador">
+        <Link to={ROUTES.newChat} className={styles.fab} aria-label="Nova conversa ou novo grupo">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
             <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
@@ -232,28 +232,16 @@ export function MessagesPage() {
         )}
       </form>
 
-      {/* Atalhos sempre à vista no topo da lista */}
-      {!isSearching && (
-        <nav className={styles.quickActions} aria-label="Começar">
-          <Link to={ROUTES.newGroup} className={`${styles.quickAction} ${styles.quickActionMain}`}>
-            <span aria-hidden="true">👥</span> Novo grupo
-          </Link>
-          <Link to={ROUTES.people} className={styles.quickAction}>
-            <span aria-hidden="true">💬</span> Nova conversa
-          </Link>
-        </nav>
-      )}
-
       {isSearching ? (
         renderSearchResults()
       ) : items.length === 0 ? (
         <EmptyState
           icon="💬"
           title="Nenhuma conversa ainda"
-          description="Pesquise o nome de um colega acima, ou encontre na aba Pessoas."
+          description="Toque no + para conversar com um colega ou criar um grupo."
           action={
-            <Link to={ROUTES.people} className={styles.emptyAction}>
-              👥 Encontrar colaboradores
+            <Link to={ROUTES.newChat} className={styles.emptyAction}>
+              💬 Nova conversa ou grupo
             </Link>
           }
         />
