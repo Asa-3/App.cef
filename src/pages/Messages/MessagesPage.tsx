@@ -232,6 +232,22 @@ export function MessagesPage() {
         )}
       </form>
 
+      {/* Destaque: criar grupo direto da aba de conversas */}
+      {!isSearching && (
+        <Link to={ROUTES.newGroup} className={styles.groupCta}>
+          <span className={styles.groupCtaIcon} aria-hidden="true">
+            👥
+          </span>
+          <span className={styles.groupCtaText}>
+            <strong>Criar grupo</strong>
+            <span>Converse com várias pessoas ao mesmo tempo</span>
+          </span>
+          <span className={styles.groupCtaArrow} aria-hidden="true">
+            ›
+          </span>
+        </Link>
+      )}
+
       {isSearching ? (
         renderSearchResults()
       ) : items.length === 0 ? (
