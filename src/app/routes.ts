@@ -13,7 +13,20 @@ export const ROUTES = {
   colleague: '/pessoas/:userId',
   search: '/busca',
   conversation: '/conversas/:conversationId',
+  newGroup: '/grupos/novo',
+  groupInfo: '/conversas/:conversationId/grupo',
+  groupAddMembers: '/conversas/:conversationId/grupo/adicionar',
 } as const;
+
+/** Dados e participantes de um grupo. */
+export function groupInfoPath(conversationId: string): string {
+  return `/conversas/${encodeURIComponent(conversationId)}/grupo`;
+}
+
+/** Tela para adicionar participantes a um grupo. */
+export function groupAddMembersPath(conversationId: string): string {
+  return `${groupInfoPath(conversationId)}/adicionar`;
+}
 
 /** Endereço de uma conversa; com messageId, abre no ponto da mensagem. */
 export function conversationPath(conversationId: string, messageId?: string): string {

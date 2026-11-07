@@ -38,6 +38,14 @@
 | 3.2 | Lista de conversas (aba Mensagens) atualizada em tempo real | ✅ em produção |
 | 3.3 | Lista de conversas: não lidas em destaque (contador), foto do contato, busca por participantes | 🔄 em revisão (PR + script 20261107150000) |
 
+## Sprint 4: Grupos
+| # | História | Status |
+|---|---|---|
+| 4.1 | Criar grupo (escolher participantes e nome) e gerenciar participantes: adicionar, remover, administradores, renomear e sair | 🔄 em revisão (PR + script 20261107160000) |
+| 4.2 | Avisos no grupo ("Fulano adicionou Ciclano", "Fulano saiu") | ⏳ |
+| 4.3 | Foto do grupo | ⏳ |
+| 4.4 | Grupos por setor (criados automaticamente) | ⏳ |
+
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.
 2. **Conversas 1:1:** lista de conversas, tela de chat, envio e recebimento em tempo real.
