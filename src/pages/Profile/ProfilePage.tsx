@@ -1,17 +1,19 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthErrorMessage, signOut } from '@/services/authService';
-import { getProfileErrorMessage, updateMyProfile } from '@/services/profileService';
+import { getProfileErrorMessage, removeMyAvatar, updateMyProfile, uploadMyAvatar } from '@/services/profileService';
 import { calculateAge, formatBirthDate, formatPhone } from '@/utils/format';
 import styles from './ProfilePage.module.css';
 
-type FieldErrors = { fullName?: string; birthDate?: string; phone?: string };
+const BIO_MAX_LENGTH = 140;
 
-function validate(fullName: string, birthDate: string, phone: string): FieldErrors {
+type FieldErrors = { fullName?: string; birthDate?: string; phone?: string; bio?: string };
+
+function validate(fullName: string, birthDate: string, phone: string, bio: string): FieldErrors {
   const errors: FieldErrors = {};
   if (fullName.trim().length < 3) errors.fullName = 'Informe seu nome completo.';
   if (birthDate) {
@@ -20,28 +22,81 @@ function validate(fullName: string, birthDate: string, phone: string): FieldErro
   }
   const digits = phone.replace(/\D/g, '');
   if (phone && (digits.length < 10 || digits.length > 13)) errors.phone = 'Use DDD + número, como (11) 99999-8888.';
+  if (bio.trim().length > BIO_MAX_LENGTH) errors.bio = `O recado pode ter no máximo ${BIO_MAX_LENGTH} caracteres.`;
   return errors;
 }
 
 export function ProfilePage() {
   const { user, profile, refreshProfile } = useAuth();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Foto
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [isPhotoBusy, setIsPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string>();
+
+  // Edição dos dados
   const [isEditing, setIsEditing] = useState(false);
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [phone, setPhone] = useState('');
+  const [bio, setBio] = useState('');
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string>();
   const [isSaving, setIsSaving] = useState(false);
   const [savedMessage, setSavedMessage] = useState<string>();
+
   const [isLeaving, setIsLeaving] = useState(false);
   const [signOutError, setSignOutError] = useState<string>();
 
   const name = profile?.fullName || user?.email || '';
 
+  // Libera a memória da prévia da foto
+  useEffect(() => () => {
+    if (photoPreview) URL.revokeObjectURL(photoPreview);
+  }, [photoPreview]);
+
+  async function handlePhotoChosen(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = ''; // permite escolher a mesma foto de novo
+    if (!file || !user) return;
+
+    setPhotoError(undefined);
+    setSavedMessage(undefined);
+    setPhotoPreview(URL.createObjectURL(file)); // mostra na hora, antes de terminar o envio
+    setIsPhotoBusy(true);
+    try {
+      await uploadMyAvatar(user.id, file, profile?.avatarPath ?? null);
+      await refreshProfile();
+      setSavedMessage('Foto atualizada!');
+    } catch (err) {
+      setPhotoError(getProfileErrorMessage(err));
+    } finally {
+      setPhotoPreview(null);
+      setIsPhotoBusy(false);
+    }
+  }
+
+  async function handleRemovePhoto() {
+    setPhotoError(undefined);
+    setSavedMessage(undefined);
+    setIsPhotoBusy(true);
+    try {
+      await removeMyAvatar(profile?.avatarPath ?? null);
+      await refreshProfile();
+      setSavedMessage('Foto removida.');
+    } catch (err) {
+      setPhotoError(getProfileErrorMessage(err));
+    } finally {
+      setIsPhotoBusy(false);
+    }
+  }
+
   function startEditing() {
     setFullName(profile?.fullName ?? '');
     setBirthDate(profile?.birthDate ?? '');
     setPhone(profile?.phone ? formatPhone(profile.phone) : '');
+    setBio(profile?.bio ?? '');
     setFieldErrors({});
     setFormError(undefined);
     setSavedMessage(undefined);
@@ -50,14 +105,19 @@ export function ProfilePage() {
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const errors = validate(fullName, birthDate, phone);
+    const errors = validate(fullName, birthDate, phone, bio);
     setFieldErrors(errors);
     setFormError(undefined);
     if (Object.keys(errors).length > 0) return;
 
     setIsSaving(true);
     try {
-      await updateMyProfile({ fullName: fullName.trim(), birthDate: birthDate || null, phone: phone || null });
+      await updateMyProfile({
+        fullName: fullName.trim(),
+        birthDate: birthDate || null,
+        phone: phone || null,
+        bio: bio.trim() || null,
+      });
       await refreshProfile();
       setIsEditing(false);
       setSavedMessage('Dados atualizados!');
@@ -92,13 +152,40 @@ export function ProfilePage() {
   return (
     <section className={styles.page}>
       <div className={styles.header}>
-        <Avatar name={name} size={88} />
+        <div className={styles.photoWrapper}>
+          <Avatar name={name} size={104} photoPath={profile?.avatarPath} photoUrl={photoPreview} />
+          <button
+            type="button"
+            className={styles.photoButton}
+            onClick={() => fileInputRef.current?.click()}
+            disabled={!profile || isPhotoBusy}
+            aria-label={profile?.avatarPath ? 'Trocar foto de perfil' : 'Adicionar foto de perfil'}
+          >
+            {isPhotoBusy ? <span className={styles.spinner} aria-hidden="true" /> : '📷'}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            className={styles.fileInput}
+            onChange={handlePhotoChosen}
+            tabIndex={-1}
+            aria-hidden="true"
+          />
+        </div>
         <h2 className={styles.name}>{name}</h2>
         {(profile?.jobTitle || profile?.department) && (
           <p className={styles.subtitle}>{[profile?.jobTitle, profile?.department].filter(Boolean).join(' · ')}</p>
         )}
+        {profile?.bio && <p className={styles.bio}>“{profile.bio}”</p>}
+        {profile?.avatarPath && !isPhotoBusy && (
+          <button type="button" className={styles.removePhoto} onClick={handleRemovePhoto}>
+            Remover foto
+          </button>
+        )}
       </div>
 
+      {photoError && <Alert variant="error">{photoError}</Alert>}
       {savedMessage && <Alert variant="success">{savedMessage}</Alert>}
 
       {isEditing ? (
@@ -111,6 +198,15 @@ export function ProfilePage() {
             value={fullName}
             error={fieldErrors.fullName}
             onChange={(e) => setFullName(e.target.value)}
+          />
+          <TextField
+            label="Recado (opcional)"
+            placeholder="Ex.: Disponível · Em reunião até 15h"
+            maxLength={BIO_MAX_LENGTH}
+            hint={`${bio.length}/${BIO_MAX_LENGTH} caracteres`}
+            value={bio}
+            error={fieldErrors.bio}
+            onChange={(e) => setBio(e.target.value)}
           />
           <TextField
             label="Data de nascimento"
