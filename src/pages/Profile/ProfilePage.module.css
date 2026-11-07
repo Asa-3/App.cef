@@ -15,8 +15,68 @@
   text-align: center;
   box-shadow: var(--shadow-card);
 }
-.header > span {
-  border: 3px solid rgba(255, 255, 255, 0.7);
+.photoWrapper {
+  position: relative;
+}
+.photoWrapper > span {
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+.photoButton {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-highlight);
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.photoButton:disabled {
+  cursor: wait;
+}
+.photoButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8);
+}
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.bio {
+  max-width: 32ch;
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  opacity: 0.95;
+  word-break: break-word;
+}
+.removePhoto {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 .name {
   font-size: var(--font-size-lg);

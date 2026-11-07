@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { EmptyState } from '@/components/feedback';
+import { Avatar } from '@/components/ui/Avatar';
 import { useAuth } from '@/hooks/useAuth';
 import { calculateAge, getFirstName } from '@/utils/format';
 import { ROUTES } from '@/app/routes';
@@ -25,6 +26,9 @@ export function HomePage() {
   return (
     <section className={styles.page}>
       <div className={styles.hero}>
+        <div className={styles.heroAvatar}>
+          <Avatar name={profile?.fullName || user?.email || ''} size={56} photoPath={profile?.avatarPath} />
+        </div>
         <p className={styles.heroSmall}>Olá,</p>
         <h2 className={styles.heroTitle}>{firstName} 👋</h2>
         {details && <p className={styles.heroSmall}>{details}</p>}

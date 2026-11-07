@@ -17,7 +17,8 @@
 | 1.1 | Telas de autenticação: login, recuperar acesso, criar senha (convite/recuperação), sessão persistente e rotas protegidas | ✅ em produção (PR #1) |
 | 1.2 | Tabelas de colaboradores e auditoria (RLS) | ⏳ |
 | 1.3 | Painel da TI: cadastrar e desativar colaboradores | ⏳ |
-| 1.4 | Perfil do colaborador: nome, idade (pela data de nascimento), setor, cargo e telefone; saudação pelo nome | 🔄 PR aberto (foto fica para depois) |
+| 1.4 | Perfil do colaborador: nome, idade (pela data de nascimento), setor, cargo e telefone; saudação pelo nome | 🔄 PR aberto |
+| 1.5 | Foto de perfil e recado, editados pelo colaborador | 🔄 PR aberto |
 
 ## Sprint 2: Busca
 | # | História | Status |
