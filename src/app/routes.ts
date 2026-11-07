@@ -5,6 +5,7 @@ export const ROUTES = {
   forgotPassword: '/esqueci-senha',
   resetPassword: '/redefinir-senha',
   // Privadas (exigem login)
+  welcome: '/bem-vindo',
   home: '/',
   messages: '/mensagens',
   profile: '/perfil',

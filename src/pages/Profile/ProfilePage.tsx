@@ -7,24 +7,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { getAuthErrorMessage, signOut } from '@/services/authService';
 import { getProfileErrorMessage, removeMyAvatar, updateMyProfile, uploadMyAvatar } from '@/services/profileService';
 import { calculateAge, formatBirthDate, formatPhone } from '@/utils/format';
+import {
+  BIO_MAX_LENGTH,
+  validateProfileFields as validate,
+  type ProfileFieldErrors as FieldErrors,
+} from '@/utils/profileValidation';
 import styles from './ProfilePage.module.css';
-
-const BIO_MAX_LENGTH = 140;
-
-type FieldErrors = { fullName?: string; birthDate?: string; phone?: string; bio?: string };
-
-function validate(fullName: string, birthDate: string, phone: string, bio: string): FieldErrors {
-  const errors: FieldErrors = {};
-  if (fullName.trim().length < 3) errors.fullName = 'Informe seu nome completo.';
-  if (birthDate) {
-    const age = calculateAge(birthDate);
-    if (Number.isNaN(age) || age < 14 || age > 110) errors.birthDate = 'Confira a data de nascimento.';
-  }
-  const digits = phone.replace(/\D/g, '');
-  if (phone && (digits.length < 10 || digits.length > 13)) errors.phone = 'Use DDD + número, como (11) 99999-8888.';
-  if (bio.trim().length > BIO_MAX_LENGTH) errors.bio = `O recado pode ter no máximo ${BIO_MAX_LENGTH} caracteres.`;
-  return errors;
-}
 
 export function ProfilePage() {
   const { user, profile, refreshProfile } = useAuth();

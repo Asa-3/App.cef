@@ -15,6 +15,7 @@ Como o projeto usa só a nuvem, elas são aplicadas pelo painel do Supabase:
 | `20261107090000_tempo_real_lista_conversas.sql` | Liga o tempo real nas mensagens e cria a função da lista de conversas |
 | `20261107100000_perfil_colaborador.sql` | Nascimento e telefone no perfil; o colaborador edita nome, nascimento e telefone |
 | `20261107110000_foto_e_recado.sql` | Foto de perfil (Storage privado `avatars`) e recado |
+| `20261107120000_boas_vindas.sql` | Tela de boas-vindas: registra quando a pessoa respondeu as perguntas do perfil (uma única vez) |
 
 `ti_preencher_dados_colaborador.sql`: modelo para a TI preencher nome, nascimento, setor, cargo e telefone de um colaborador.
 

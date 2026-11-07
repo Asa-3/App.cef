@@ -1,0 +1,206 @@
+.screen {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(env(safe-area-inset-top) + var(--space-6)) var(--space-4)
+    calc(env(safe-area-inset-bottom) + var(--space-6));
+  background: var(--gradient-hero);
+  color: #fff;
+}
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.blobOne {
+  width: 240px;
+  height: 240px;
+  top: -70px;
+  left: -80px;
+  background: #22d3ee;
+}
+.blobTwo {
+  width: 280px;
+  height: 280px;
+  bottom: -110px;
+  right: -100px;
+  background: #facc15;
+}
+
+.intro {
+  position: relative;
+  text-align: center;
+  margin-bottom: var(--space-4);
+}
+.kicker {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  opacity: 0.95;
+}
+.title {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.lead {
+  font-size: var(--font-size-sm);
+  opacity: 0.9;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-card);
+}
+
+/* Indicador de passos */
+.progress {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+  position: relative;
+}
+.progress::before {
+  content: '';
+  position: absolute;
+  top: 15px;
+  left: 16%;
+  right: 16%;
+  height: 2px;
+  background: var(--color-border);
+}
+.dot {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.dotNumber {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-weight: 800;
+  font-size: var(--font-size-sm);
+}
+.dotLabel {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+.current .dotNumber,
+.done .dotNumber {
+  border-color: transparent;
+  background: var(--gradient-brand);
+  color: #fff;
+}
+.current .dotLabel {
+  color: var(--color-accent);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.stepTitle {
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+}
+.stepText {
+  margin-top: calc(var(--space-2) * -1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Foto */
+.photoArea {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.photoWrapper {
+  position: relative;
+}
+.photoWrapper > span {
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.3);
+}
+.photoButton {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 3px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-highlight);
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+.photoButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.photoHint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.actionsRight {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.footnote {
+  position: relative;
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  opacity: 0.9;
+  text-align: center;
+}

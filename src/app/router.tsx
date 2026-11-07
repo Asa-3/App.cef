@@ -10,7 +10,8 @@ import { ProfilePage } from '@/pages/Profile/ProfilePage';
 import { NotFoundPage } from '@/pages/NotFound/NotFoundPage';
 import { SearchPage } from '@/pages/Search/SearchPage';
 import { ConversationPage } from '@/pages/Conversation/ConversationPage';
-import { RedirectIfAuthenticated, RequireAuth, RootRoute } from './guards/AuthGuards';
+import { WelcomePage } from '@/pages/Welcome/WelcomePage';
+import { RedirectIfAuthenticated, RequireAuth, RequireOnboarding, RootRoute } from './guards/AuthGuards';
 import { ROUTES } from './routes';
 
 export const router = createBrowserRouter([
@@ -40,18 +41,25 @@ export const router = createBrowserRouter([
       {
         element: <RequireAuth />,
         children: [
+          // Boas-vindas: perguntas do perfil no primeiro acesso (uma única vez)
+          { path: ROUTES.welcome, element: <WelcomePage /> },
           {
-            element: <MainLayout />,
+            element: <RequireOnboarding />,
             children: [
-              { path: ROUTES.home, element: <HomePage /> },
-              { path: ROUTES.messages, element: <MessagesPage /> },
-              { path: ROUTES.profile, element: <ProfilePage /> },
-              { path: '*', element: <NotFoundPage /> },
+              {
+                element: <MainLayout />,
+                children: [
+                  { path: ROUTES.home, element: <HomePage /> },
+                  { path: ROUTES.messages, element: <MessagesPage /> },
+                  { path: ROUTES.profile, element: <ProfilePage /> },
+                  { path: '*', element: <NotFoundPage /> },
+                ],
+              },
+              // Telas cheias (cabeçalho próprio, sem barra inferior)
+              { path: ROUTES.search, element: <SearchPage /> },
+              { path: ROUTES.conversation, element: <ConversationPage /> },
             ],
           },
-          // Telas cheias (cabeçalho próprio, sem barra inferior)
-          { path: ROUTES.search, element: <SearchPage /> },
-          { path: ROUTES.conversation, element: <ConversationPage /> },
         ],
       },
     ],

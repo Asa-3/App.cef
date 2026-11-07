@@ -19,6 +19,7 @@
 | 1.3 | Painel da TI: cadastrar e desativar colaboradores | ⏳ |
 | 1.4 | Perfil do colaborador: nome, idade (pela data de nascimento), setor, cargo e telefone; saudação pelo nome | ✅ em produção |
 | 1.5 | Foto de perfil e recado, editados pelo colaborador | ✅ em produção |
+| 1.6 | Boas-vindas no primeiro acesso: perguntas do perfil uma única vez | 🔄 PR aberto |
 
 ## Sprint 2: Busca
 | # | História | Status |

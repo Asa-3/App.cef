@@ -13,6 +13,8 @@ export type Profile = {
   avatarPath: string | null;
   role: 'colaborador' | 'admin_ti';
   isActive: boolean;
+  /** true depois que a pessoa passou pela tela de boas-vindas (primeiro acesso) */
+  onboardingCompleted: boolean;
 };
 
 export type ProfileUpdate = {
