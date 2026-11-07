@@ -17,6 +17,22 @@
   box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
 }
 
+.headerAction {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 50%;
+  color: inherit;
+}
+.headerAction:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+.headerAction:focus-visible {
+  outline: 2px solid #fff;
+}
+
 .title {
   font-size: var(--font-size-lg);
   font-weight: 800;

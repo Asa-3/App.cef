@@ -1,0 +1,96 @@
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(124, 58, 237, 0.08), transparent 40%),
+    radial-gradient(circle at 90% 70%, rgba(225, 29, 116, 0.08), transparent 40%),
+    var(--color-bg);
+}
+.title {
+  font-size: var(--font-size-md);
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.body {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+}
+.notice {
+  margin-bottom: var(--space-3);
+}
+.messages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.row {
+  display: flex;
+}
+.mine {
+  justify-content: flex-end;
+}
+.bubble {
+  max-width: 82%;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.theirs .bubble {
+  background: var(--color-surface);
+  border-top-left-radius: 4px;
+}
+.mine .bubble {
+  background: var(--gradient-brand);
+  color: #fff;
+  border-top-right-radius: 4px;
+}
+.sender {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+.text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.time {
+  display: block;
+  text-align: right;
+  font-size: 0.6875rem;
+  opacity: 0.75;
+}
+
+/* Mensagem aberta pela busca: pisca em laranja para chamar atenção */
+.target {
+  animation: highlight 2.4s ease-out 1;
+  outline: 3px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+@keyframes highlight {
+  0%, 30% { box-shadow: 0 0 0 8px rgba(255, 159, 28, 0.45); }
+  100% { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .target { animation: none; }
+}
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-3));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}

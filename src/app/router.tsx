@@ -8,6 +8,8 @@ import { HomePage } from '@/pages/Home/HomePage';
 import { MessagesPage } from '@/pages/Messages/MessagesPage';
 import { ProfilePage } from '@/pages/Profile/ProfilePage';
 import { NotFoundPage } from '@/pages/NotFound/NotFoundPage';
+import { SearchPage } from '@/pages/Search/SearchPage';
+import { ConversationPage } from '@/pages/Conversation/ConversationPage';
 import { RedirectIfAuthenticated, RequireAuth, RootRoute } from './guards/AuthGuards';
 import { ROUTES } from './routes';
 
@@ -47,6 +49,9 @@ export const router = createBrowserRouter([
               { path: '*', element: <NotFoundPage /> },
             ],
           },
+          // Telas cheias (cabeçalho próprio, sem barra inferior)
+          { path: ROUTES.search, element: <SearchPage /> },
+          { path: ROUTES.conversation, element: <ConversationPage /> },
         ],
       },
     ],

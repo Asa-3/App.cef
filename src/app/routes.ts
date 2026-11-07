@@ -8,4 +8,12 @@ export const ROUTES = {
   home: '/',
   messages: '/mensagens',
   profile: '/perfil',
+  search: '/busca',
+  conversation: '/conversas/:conversationId',
 } as const;
+
+/** Endereço de uma conversa; com messageId, abre no ponto da mensagem. */
+export function conversationPath(conversationId: string, messageId?: string): string {
+  const path = `/conversas/${encodeURIComponent(conversationId)}`;
+  return messageId ? `${path}?mensagem=${encodeURIComponent(messageId)}` : path;
+}
