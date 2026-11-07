@@ -38,11 +38,22 @@ function toProfile(row: ProfileRow): Profile {
   };
 }
 
+// Colunas da primeira versão do banco: usadas se os scripts de perfil/foto ainda não rodaram
+const BASIC_PROFILE_COLUMNS = 'id, email, full_name, department, job_title, role, is_active';
+const UNDEFINED_COLUMN = '42703';
+
 /** Perfil do usuário logado (dados cadastrados pela TI + o que ele completou). */
 export async function getMyProfile(userId: string): Promise<Profile | null> {
-  const { data, error } = await getSupabase().from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle();
-  if (error) throw error;
-  return data ? toProfile(data as ProfileRow) : null;
+  const supabase = getSupabase();
+  const { data, error } = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle();
+  if (!error) return data ? toProfile(data as ProfileRow) : null;
+  if (error.code !== UNDEFINED_COLUMN) throw error;
+
+  // Banco ainda sem os campos novos: mostra pelo menos nome, setor e cargo
+  const basic = await supabase.from('profiles').select(BASIC_PROFILE_COLUMNS).eq('id', userId).maybeSingle();
+  if (basic.error) throw basic.error;
+  if (!basic.data) return null;
+  return toProfile({ ...(basic.data as ProfileRow), birth_date: null, phone: null, bio: null, avatar_path: null });
 }
 
 /** Atualiza só os campos que o próprio colaborador pode mudar. */
