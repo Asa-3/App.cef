@@ -49,7 +49,46 @@ export function ProfilePage() {
   const [isLeaving, setIsLeaving] = useState(false);
   const [signOutError, setSignOutError] = useState<string>();
 
+  // Edição rápida só do nome (lápis ao lado do nome)
+  const [isEditingName, setIsEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const [nameError, setNameError] = useState<string>();
+  const [isSavingName, setIsSavingName] = useState(false);
+
   const name = profile?.fullName || user?.email || '';
+
+  function startEditingName() {
+    setNameDraft(profile?.fullName ?? '');
+    setNameError(undefined);
+    setSavedMessage(undefined);
+    setIsEditing(false);
+    setIsEditingName(true);
+  }
+
+  async function handleSaveName(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const error = validate(nameDraft, '', '', '').fullName;
+    setNameError(error);
+    if (error || !profile) return;
+
+    setIsSavingName(true);
+    try {
+      // Mantém os outros dados como estão; muda só o nome
+      await updateMyProfile({
+        fullName: nameDraft.trim(),
+        birthDate: profile.birthDate,
+        phone: profile.phone,
+        bio: profile.bio,
+      });
+      await refreshProfile();
+      setIsEditingName(false);
+      setSavedMessage('Nome atualizado!');
+    } catch (err) {
+      setNameError(getProfileErrorMessage(err));
+    } finally {
+      setIsSavingName(false);
+    }
+  }
 
   // Libera a memória da prévia da foto
   useEffect(() => () => {
@@ -173,7 +212,48 @@ export function ProfilePage() {
             aria-hidden="true"
           />
         </div>
-        <h2 className={styles.name}>{name}</h2>
+        {isEditingName ? (
+          <form className={styles.nameForm} onSubmit={handleSaveName} noValidate>
+            <input
+              className={styles.nameInput}
+              aria-label="Nome completo"
+              autoComplete="name"
+              autoFocus
+              maxLength={120}
+              value={nameDraft}
+              onChange={(e) => {
+                setNameDraft(e.target.value);
+                if (nameError) setNameError(undefined);
+              }}
+            />
+            {nameError && (
+              <p className={styles.nameError} role="alert">
+                {nameError}
+              </p>
+            )}
+            <div className={styles.nameActions}>
+              <button type="button" className={styles.nameCancel} onClick={() => setIsEditingName(false)} disabled={isSavingName}>
+                Cancelar
+              </button>
+              <button type="submit" className={styles.nameSave} disabled={isSavingName}>
+                {isSavingName ? 'Salvando...' : 'Salvar nome'}
+              </button>
+            </div>
+          </form>
+        ) : (
+          <div className={styles.nameRow}>
+            <h2 className={styles.name}>{name}</h2>
+            <button
+              type="button"
+              className={styles.nameEdit}
+              onClick={startEditingName}
+              disabled={!profile}
+              aria-label="Alterar nome"
+            >
+              ✏️
+            </button>
+          </div>
+        )}
         {(profile?.jobTitle || profile?.department) && (
           <p className={styles.subtitle}>{[profile?.jobTitle, profile?.department].filter(Boolean).join(' · ')}</p>
         )}
