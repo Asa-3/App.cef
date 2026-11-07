@@ -17,21 +17,21 @@
 | 1.1 | Telas de autenticação: login, recuperar acesso, criar senha (convite/recuperação), sessão persistente e rotas protegidas | ✅ em produção (PR #1) |
 | 1.2 | Tabelas de colaboradores e auditoria (RLS) | ⏳ |
 | 1.3 | Painel da TI: cadastrar e desativar colaboradores | ⏳ |
-| 1.4 | Perfil do colaborador: nome, idade (pela data de nascimento), setor, cargo e telefone; saudação pelo nome | 🔄 PR aberto |
-| 1.5 | Foto de perfil e recado, editados pelo colaborador | 🔄 PR aberto |
+| 1.4 | Perfil do colaborador: nome, idade (pela data de nascimento), setor, cargo e telefone; saudação pelo nome | ✅ em produção |
+| 1.5 | Foto de perfil e recado, editados pelo colaborador | ✅ em produção |
 
 ## Sprint 2: Busca
 | # | História | Status |
 |---|---|---|
 | 2.1 | Busca de conversas e mensagens, com resultados por conversa e abertura no ponto da mensagem | ✅ em produção (PR #2) |
 | 2.2 | Base de dados de conversas e mensagens com RLS (pré-requisito da busca) | ✅ migração aplicada no Supabase |
-| 2.3 | Tela de conversa: leitura e envio de mensagens | 🔄 PR aberto |
+| 2.3 | Tela de conversa: leitura e envio de mensagens | ✅ em produção |
 
 ## Sprint 3: Tempo real
 | # | História | Status |
 |---|---|---|
-| 3.1 | Mensagens em tempo real: assinatura, sem duplicadas, encerramento, recuperação após reconexão e aviso de conexão | 🔄 PR aberto |
-| 3.2 | Lista de conversas (aba Mensagens) atualizada em tempo real | 🔄 PR aberto |
+| 3.1 | Mensagens em tempo real: assinatura, sem duplicadas, encerramento, recuperação após reconexão e aviso de conexão | ✅ em produção |
+| 3.2 | Lista de conversas (aba Mensagens) atualizada em tempo real | ✅ em produção |
 
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.
