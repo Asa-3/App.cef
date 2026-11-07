@@ -17,6 +17,7 @@ Como o projeto usa só a nuvem, elas são aplicadas pelo painel do Supabase:
 | `20261107110000_foto_e_recado.sql` | Foto de perfil (Storage privado `avatars`) e recado |
 | `20261107120000_boas_vindas.sql` | Tela de boas-vindas: registra quando a pessoa respondeu as perguntas do perfil (uma única vez) |
 | `20261107130000_colaboradores.sql` | Diretório de colaboradores (busca e perfil do colega) e início de conversa individual |
+| `20261107140000_filtros_colaboradores.sql` | Busca de colaboradores por nome com filtros de setor e cargo |
 
 `ti_preencher_dados_colaborador.sql`: modelo para a TI preencher nome, nascimento, setor, cargo e telefone de um colaborador.
 
