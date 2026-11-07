@@ -17,6 +17,8 @@ type ProfileRow = {
   avatar_path: string | null;
   role: Profile['role'];
   is_active: boolean;
+  /** undefined quando o banco ainda não tem a coluna (script de boas-vindas não rodou) */
+  onboarding_completed_at?: string | null;
 };
 
 const PROFILE_COLUMNS =
@@ -35,6 +37,8 @@ function toProfile(row: ProfileRow): Profile {
     avatarPath: row.avatar_path,
     role: row.role,
     isActive: row.is_active,
+    // Sem a coluna no banco, não mostra as boas-vindas (para não travar ninguém)
+    onboardingCompleted: row.onboarding_completed_at !== null,
   };
 }
 
@@ -42,18 +46,36 @@ function toProfile(row: ProfileRow): Profile {
 const BASIC_PROFILE_COLUMNS = 'id, email, full_name, department, job_title, role, is_active';
 const UNDEFINED_COLUMN = '42703';
 
-/** Perfil do usuário logado (dados cadastrados pela TI + o que ele completou). */
+/**
+ * Perfil do usuário logado (dados cadastrados pela TI + o que ele completou).
+ * Tenta da versão mais nova do banco para a mais antiga, para o app nunca quebrar
+ * se algum script do Supabase ainda não tiver sido rodado.
+ */
 export async function getMyProfile(userId: string): Promise<Profile | null> {
   const supabase = getSupabase();
-  const { data, error } = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle();
-  if (!error) return data ? toProfile(data as ProfileRow) : null;
-  if (error.code !== UNDEFINED_COLUMN) throw error;
+  const attempts = [`${PROFILE_COLUMNS}, onboarding_completed_at`, PROFILE_COLUMNS, BASIC_PROFILE_COLUMNS];
 
-  // Banco ainda sem os campos novos: mostra pelo menos nome, setor e cargo
-  const basic = await supabase.from('profiles').select(BASIC_PROFILE_COLUMNS).eq('id', userId).maybeSingle();
-  if (basic.error) throw basic.error;
-  if (!basic.data) return null;
-  return toProfile({ ...(basic.data as ProfileRow), birth_date: null, phone: null, bio: null, avatar_path: null });
+  for (const columns of attempts) {
+    const { data, error } = await supabase.from('profiles').select(columns).eq('id', userId).maybeSingle();
+    if (error?.code === UNDEFINED_COLUMN) continue; // coluna ainda não existe: tenta a versão anterior
+    if (error) throw error;
+    if (!data) return null;
+    const row = data as unknown as Partial<ProfileRow> & Omit<ProfileRow, 'birth_date' | 'phone' | 'bio' | 'avatar_path'>;
+    return toProfile({
+      ...row,
+      birth_date: row.birth_date ?? null,
+      phone: row.phone ?? null,
+      bio: row.bio ?? null,
+      avatar_path: row.avatar_path ?? null,
+    });
+  }
+  return null;
+}
+
+/** Registra que a pessoa concluiu as boas-vindas (não aparece mais). */
+export async function completeMyOnboarding(): Promise<void> {
+  const { error } = await getSupabase().rpc('complete_my_onboarding');
+  if (error) throw error;
 }
 
 /** Atualiza só os campos que o próprio colaborador pode mudar. */

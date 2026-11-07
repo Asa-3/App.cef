@@ -34,6 +34,19 @@ export function RequireAuth() {
   return <Outlet />;
 }
 
+/** Primeiro acesso: antes de usar o app, a pessoa passa uma única vez pelas boas-vindas. */
+export function RequireOnboarding() {
+  const { profile, isProfileLoading } = useAuth();
+  const location = useLocation();
+
+  if (isProfileLoading) return <LoadingState message="Abrindo o App.cef..." />;
+  if (profile && !profile.onboardingCompleted) {
+    const state: RedirectState = { from: location.pathname + location.search };
+    return <Navigate to={ROUTES.welcome} replace state={state} />;
+  }
+  return <Outlet />;
+}
+
 /** Telas de login: quem já está logado vai direto para o app. */
 export function RedirectIfAuthenticated() {
   const { session, isInitializing } = useAuth();
