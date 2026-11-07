@@ -36,6 +36,7 @@
 |---|---|---|
 | 3.1 | Mensagens em tempo real: assinatura, sem duplicadas, encerramento, recuperação após reconexão e aviso de conexão | ✅ em produção |
 | 3.2 | Lista de conversas (aba Mensagens) atualizada em tempo real | ✅ em produção |
+| 3.3 | Lista de conversas: não lidas em destaque (contador), foto do contato, busca por participantes | 🔄 em revisão (PR + script 20261107150000) |
 
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.

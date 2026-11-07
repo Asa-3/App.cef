@@ -25,6 +25,11 @@ function previewText(item: ConversationSummary, myId: string | undefined): strin
   return item.lastMessageBody;
 }
 
+/** "3", ou "99+" a partir de 100 (o servidor para de contar em 100). */
+function formatUnread(count: number): string {
+  return count > 99 ? '99+' : String(count);
+}
+
 /** Lista de conversas (estilo WhatsApp) com pesquisa de pessoas e conversas. */
 export function MessagesPage() {
   const { user } = useAuth();
@@ -39,7 +44,10 @@ export function MessagesPage() {
   const filteredConversations = useMemo(() => {
     const query = normalizeText(text);
     if (!query) return items;
-    return items.filter((item) => normalizeText(item.title).includes(query));
+    // Pelo nome da conversa ou de qualquer participante (ex.: alguém de um grupo)
+    return items.filter(
+      (item) => normalizeText(item.title).includes(query) || normalizeText(item.memberNames).includes(query),
+    );
   }, [items, text]);
 
   const people = useAsync<Colleague[]>(
@@ -76,22 +84,38 @@ export function MessagesPage() {
   function renderConversations(list: ConversationSummary[]) {
     return (
       <ul className={styles.list}>
-        {list.map((item) => (
-          <li key={item.conversationId}>
-            <Link to={conversationPath(item.conversationId)} className={styles.item}>
-              <Avatar name={item.title} size={50} />
-              <div className={styles.body}>
-                <div className={styles.top}>
-                  <span className={styles.title}>{item.title}</span>
-                  <time className={styles.time} dateTime={item.lastActivityAt}>
-                    {formatMessageDate(item.lastActivityAt)}
-                  </time>
+        {list.map((item) => {
+          const hasUnread = item.unreadCount > 0;
+          return (
+            <li key={item.conversationId}>
+              <Link
+                to={conversationPath(item.conversationId)}
+                className={hasUnread ? `${styles.item} ${styles.unread}` : styles.item}
+              >
+                <Avatar name={item.title} size={50} photoPath={item.avatarPath} />
+                <div className={styles.body}>
+                  <div className={styles.top}>
+                    <span className={styles.title}>{item.title}</span>
+                    <time className={styles.time} dateTime={item.lastActivityAt}>
+                      {formatMessageDate(item.lastActivityAt)}
+                    </time>
+                  </div>
+                  <div className={styles.bottom}>
+                    <p className={styles.preview}>{previewText(item, user?.id)}</p>
+                    {hasUnread && (
+                      <span className={styles.badge}>
+                        <span aria-hidden="true">{formatUnread(item.unreadCount)}</span>
+                        <span className={styles.srOnly}>
+                          {item.unreadCount === 1 ? '1 mensagem não lida' : `${formatUnread(item.unreadCount)} mensagens não lidas`}
+                        </span>
+                      </span>
+                    )}
+                  </div>
                 </div>
-                <p className={styles.preview}>{previewText(item, user?.id)}</p>
-              </div>
-            </Link>
-          </li>
-        ))}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     );
   }
@@ -155,6 +179,10 @@ export function MessagesPage() {
               </ul>
             )}
           </section>
+        )}
+
+        {filteredConversations.length === 0 && text.trim().length < PEOPLE_MIN_LENGTH && (
+          <p className={styles.hint}>Nenhuma conversa com “{text.trim()}”. Digite mais letras para buscar pessoas.</p>
         )}
 
         {nothingFound && term.length >= PEOPLE_MIN_LENGTH && (

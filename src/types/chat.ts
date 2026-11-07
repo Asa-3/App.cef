@@ -11,6 +11,12 @@ export type ConversationSummary = {
   lastMessageBody: string | null;
   lastSenderId: string | null;
   lastSenderName: string | null;
+  /** Mensagens de outras pessoas ainda não lidas (o servidor conta até 100). */
+  unreadCount: number;
+  /** Foto da outra pessoa (só em conversa individual). */
+  avatarPath: string | null;
+  /** Nomes dos outros participantes, separados por vírgula (para a pesquisa). */
+  memberNames: string;
 };
 
 export type MessageSearchResult = {
