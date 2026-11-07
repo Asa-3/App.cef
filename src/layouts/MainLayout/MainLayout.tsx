@@ -6,6 +6,7 @@ import styles from './MainLayout.module.css';
 const NAV_ITEMS = [
   { to: ROUTES.home, label: 'Início', icon: '🏠' },
   { to: ROUTES.messages, label: 'Mensagens', icon: '💬' },
+  { to: ROUTES.people, label: 'Pessoas', icon: '👥' },
   { to: ROUTES.profile, label: 'Perfil', icon: '👤' },
 ];
 

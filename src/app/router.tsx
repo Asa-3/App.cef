@@ -11,6 +11,8 @@ import { NotFoundPage } from '@/pages/NotFound/NotFoundPage';
 import { SearchPage } from '@/pages/Search/SearchPage';
 import { ConversationPage } from '@/pages/Conversation/ConversationPage';
 import { WelcomePage } from '@/pages/Welcome/WelcomePage';
+import { PeoplePage } from '@/pages/People/PeoplePage';
+import { ColleaguePage } from '@/pages/Colleague/ColleaguePage';
 import { RedirectIfAuthenticated, RequireAuth, RequireOnboarding, RootRoute } from './guards/AuthGuards';
 import { ROUTES } from './routes';
 
@@ -52,12 +54,14 @@ export const router = createBrowserRouter([
                   { path: ROUTES.home, element: <HomePage /> },
                   { path: ROUTES.messages, element: <MessagesPage /> },
                   { path: ROUTES.profile, element: <ProfilePage /> },
+                  { path: ROUTES.people, element: <PeoplePage /> },
                   { path: '*', element: <NotFoundPage /> },
                 ],
               },
               // Telas cheias (cabeçalho próprio, sem barra inferior)
               { path: ROUTES.search, element: <SearchPage /> },
               { path: ROUTES.conversation, element: <ConversationPage /> },
+              { path: ROUTES.colleague, element: <ColleaguePage /> },
             ],
           },
         ],

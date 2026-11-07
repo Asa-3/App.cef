@@ -1,0 +1,61 @@
+import { getSupabase } from '@/lib/supabase';
+import type { Colleague, ColleagueDetail } from '@/types';
+
+type ColleagueRow = {
+  user_id: string;
+  full_name: string;
+  email: string;
+  department: string | null;
+  job_title: string | null;
+  avatar_path: string | null;
+  bio: string | null;
+};
+
+type ColleagueDetailRow = ColleagueRow & {
+  phone: string | null;
+  birthday: string | null;
+  is_active: boolean;
+};
+
+function toColleague(row: ColleagueRow): Colleague {
+  return {
+    userId: row.user_id,
+    fullName: row.full_name,
+    email: row.email,
+    department: row.department,
+    jobTitle: row.job_title,
+    avatarPath: row.avatar_path,
+    bio: row.bio,
+  };
+}
+
+/** Colaboradores ativos (exceto você). Sem texto, lista todos em ordem alfabética. */
+export async function searchColleagues(query: string): Promise<Colleague[]> {
+  const { data, error } = await getSupabase().rpc('search_colleagues', { p_query: query.trim() || null, p_limit: 100 });
+  if (error) throw error;
+  return ((data ?? []) as ColleagueRow[]).map(toColleague);
+}
+
+/** Perfil de um colega, ou null se não existir. */
+export async function getColleague(userId: string): Promise<ColleagueDetail | null> {
+  const { data, error } = await getSupabase().rpc('get_colleague', { p_user_id: userId });
+  if (error) throw error;
+  const row = ((data ?? []) as ColleagueDetailRow[])[0];
+  if (!row) return null;
+  return { ...toColleague(row), phone: row.phone, birthday: row.birthday, isActive: row.is_active };
+}
+
+/** Abre a conversa individual com o colega (cria se ainda não existir). Devolve o id da conversa. */
+export async function startDirectConversation(otherUserId: string): Promise<string> {
+  const { data, error } = await getSupabase().rpc('start_direct_conversation', { p_other_user_id: otherUserId });
+  if (error) throw error;
+  return data as string;
+}
+
+export function getColleagueErrorMessage(error: unknown): string {
+  const err = error as { code?: string; message?: string } | undefined;
+  if (err?.code === '22023' && err.message) return err.message;
+  if (!navigator.onLine || err?.message === 'Failed to fetch') return 'Sem conexão com a internet. Tente novamente.';
+  if (err?.code === 'PGRST202') return 'O diretório de colaboradores ainda não foi ativado no servidor. Avise a equipe de TI.';
+  return 'Não foi possível carregar agora. Tente novamente em instantes.';
+}

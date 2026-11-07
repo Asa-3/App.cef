@@ -9,6 +9,8 @@ export const ROUTES = {
   home: '/',
   messages: '/mensagens',
   profile: '/perfil',
+  people: '/pessoas',
+  colleague: '/pessoas/:userId',
   search: '/busca',
   conversation: '/conversas/:conversationId',
 } as const;
@@ -17,4 +19,9 @@ export const ROUTES = {
 export function conversationPath(conversationId: string, messageId?: string): string {
   const path = `/conversas/${encodeURIComponent(conversationId)}`;
   return messageId ? `${path}?mensagem=${encodeURIComponent(messageId)}` : path;
+}
+
+/** Endereço do perfil de um colega. */
+export function colleaguePath(userId: string): string {
+  return `/pessoas/${encodeURIComponent(userId)}`;
 }

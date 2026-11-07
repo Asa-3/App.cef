@@ -6,7 +6,7 @@ import { useConversationList } from '@/hooks/useConversationList';
 import { getDataErrorMessage } from '@/services/searchService';
 import type { ConversationSummary } from '@/types';
 import { formatMessageDate } from '@/utils/format';
-import { conversationPath } from '@/app/routes';
+import { conversationPath, ROUTES } from '@/app/routes';
 import styles from './MessagesPage.module.css';
 
 function previewText(item: ConversationSummary, myId: string | undefined): string {
@@ -28,6 +28,12 @@ export function MessagesPage() {
 
   return (
     <section className={styles.page}>
+      {/* Botão flutuante "Nova conversa", como no WhatsApp */}
+      <Link to={ROUTES.people} className={styles.fab} aria-label="Nova conversa: escolher colaborador">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+        </svg>
+      </Link>
       <div className={styles.banner}>
         <ConnectionBanner status={connectionStatus} />
       </div>
@@ -35,7 +41,12 @@ export function MessagesPage() {
         <EmptyState
           icon="💬"
           title="Nenhuma conversa ainda"
-          description="Quando você participar de uma conversa, ela aparecerá aqui."
+          description="Encontre um colega na aba Pessoas e toque em “Enviar mensagem”."
+          action={
+            <Link to={ROUTES.people} className={styles.emptyAction}>
+              👥 Encontrar colaboradores
+            </Link>
+          }
         />
       ) : (
         <ul className={styles.list}>

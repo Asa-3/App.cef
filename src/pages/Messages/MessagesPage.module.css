@@ -55,3 +55,36 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Botão flutuante "Nova conversa" (acima da barra inferior) */
+.fab {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-4));
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: var(--gradient-brand);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(225, 29, 116, 0.4);
+}
+.fab:active {
+  transform: scale(0.95);
+}
+.fab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.emptyAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--gradient-brand);
+  color: #fff;
+  font-weight: 700;
+}
