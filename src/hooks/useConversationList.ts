@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { listMyConversations } from '@/services/conversationService';
 import type { MessageInsertEvent } from '@/services/realtimeService';
 import type { ConversationSummary } from '@/types';
+import { useAuth } from './useAuth';
 import { useRealtimeMessages } from './useRealtimeMessages';
 
 /** Lista de conversas que se atualiza sozinha quando chega mensagem nova. */
@@ -10,6 +11,11 @@ export function useConversationList() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<unknown>();
   const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const { user } = useAuth();
+  const myIdRef = useRef(user?.id);
+  useEffect(() => {
+    myIdRef.current = user?.id;
+  }, [user?.id]);
 
   const load = useCallback(async (silent: boolean) => {
     if (!silent) {
@@ -43,8 +49,11 @@ export function useConversationList() {
       setItems((current) => {
         const index = current.findIndex((item) => item.conversationId === row.conversation_id);
         if (index < 0) return current; // conversa nova: aparece no refresh
+        const isFromOther = row.sender_id !== myIdRef.current;
         const updated: ConversationSummary = {
           ...current[index],
+          // Mensagem de outra pessoa conta como não lida; a minha zera (eu respondi, então li)
+          unreadCount: isFromOther ? Math.min(current[index].unreadCount + 1, 100) : 0,
           lastActivityAt: row.created_at,
           lastMessageBody: row.body,
           lastSenderId: row.sender_id,

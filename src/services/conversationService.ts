@@ -143,6 +143,10 @@ type ConversationSummaryRow = {
   last_message_body: string | null;
   last_sender_id: string | null;
   last_sender_name: string | null;
+  // Campos novos: podem faltar enquanto o script 20261107150000 não for aplicado
+  unread_count?: number | null;
+  avatar_path?: string | null;
+  member_names?: string | null;
 };
 
 /** Conversas de que o usuário participa, da mais recente para a mais antiga. */
@@ -157,5 +161,14 @@ export async function listMyConversations(): Promise<ConversationSummary[]> {
     lastMessageBody: row.last_message_body,
     lastSenderId: row.last_sender_id,
     lastSenderName: row.last_sender_name,
+    unreadCount: Math.max(0, Number(row.unread_count ?? 0) || 0),
+    avatarPath: row.avatar_path ?? null,
+    memberNames: row.member_names ?? '',
   }));
+}
+
+/** Marca a conversa como lida pelo usuário logado (o servidor confere se ele participa). */
+export async function markConversationRead(conversationId: string): Promise<void> {
+  const { error } = await getSupabase().rpc('mark_conversation_read', { p_conversation_id: conversationId });
+  if (error) throw error;
 }

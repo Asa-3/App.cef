@@ -4,6 +4,7 @@ import {
   getMessageById,
   getMessagesAround,
   getMessagesSince,
+  markConversationRead,
   mergeMessages,
   sendMessage,
 } from '@/services/conversationService';
@@ -84,11 +85,55 @@ export function useConversationMessages(conversationId: string, targetMessageId?
       .catch(() => undefined); // o aviso de conexão já informa o usuário
   }, [conversationId, applyMessages]);
 
+  // Marcar como lida: ao abrir, ao chegar mensagem com a tela visível e ao voltar para o app.
+  // Vários eventos seguidos viram uma única chamada. Falha aqui não atrapalha a conversa
+  // (ex.: script do banco ainda não aplicado); a lista só continua mostrando como não lida.
+  const readTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const isReady = !isLoading && !error && conversation !== null;
+  const scheduleMarkRead = useCallback(() => {
+    if (document.visibilityState !== 'visible') return;
+    clearTimeout(readTimer.current);
+    readTimer.current = setTimeout(() => {
+      readTimer.current = undefined;
+      markConversationRead(conversationId).catch(() => undefined);
+    }, 800);
+  }, [conversationId]);
+
+  useEffect(() => {
+    if (!isReady) return;
+    scheduleMarkRead();
+    const onVisible = () => scheduleMarkRead();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      // Saiu da conversa antes do intervalo: marca na hora para a lista já voltar sem o destaque
+      if (readTimer.current !== undefined) {
+        clearTimeout(readTimer.current);
+        readTimer.current = undefined;
+        markConversationRead(conversationId).catch(() => undefined);
+      }
+    };
+  }, [isReady, scheduleMarkRead, conversationId]);
+
+  const handleInsertAndRead = useCallback(
+    (row: MessageInsertEvent) => {
+      handleInsert(row);
+      scheduleMarkRead();
+    },
+    [handleInsert, scheduleMarkRead],
+  );
+
+  // Ao reconectar, as mensagens que faltavam aparecem na tela: também contam como lidas
+  const handleResyncAndRead = useCallback(() => {
+    handleResync();
+    scheduleMarkRead();
+  }, [handleResync, scheduleMarkRead]);
+
   const connectionStatus = useRealtimeMessages({
     conversationId,
-    enabled: !isLoading && !error && conversation !== null,
-    onInsert: handleInsert,
-    onResync: handleResync,
+    enabled: isReady,
+    onInsert: handleInsertAndRead,
+    onResync: handleResyncAndRead,
   });
 
   const send = useCallback(

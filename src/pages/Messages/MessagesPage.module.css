@@ -56,6 +56,50 @@
   white-space: nowrap;
 }
 
+.bottom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.bottom .preview {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Conversa com mensagens não lidas: nome e prévia em destaque, horário colorido e contador */
+.unread .title,
+.unread .preview {
+  color: var(--color-text);
+  font-weight: 700;
+}
+.unread .time {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.badge {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--gradient-brand);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1;
+}
+/* Texto só para leitor de tela */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* Botão flutuante "Nova conversa" (acima da barra inferior) */
 .fab {
   position: fixed;
