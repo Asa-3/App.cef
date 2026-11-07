@@ -11,6 +11,9 @@ Como o projeto usa só a nuvem, elas são aplicadas pelo painel do Supabase:
 |---|---|
 | `20261106120000_conversas_mensagens_busca.sql` | Perfis, conversas, participantes, mensagens, regras de acesso (RLS) e funções de busca |
 | `20261107090000_tempo_real_lista_conversas.sql` | Liga o tempo real nas mensagens e cria a função da lista de conversas |
+| `20261107100000_perfil_colaborador.sql` | Nascimento e telefone no perfil; o colaborador edita nome, nascimento e telefone |
+
+`ti_preencher_dados_colaborador.sql`: modelo para a TI preencher nome, nascimento, setor, cargo e telefone de um colaborador.
 
 `seed_teste_busca.sql` cria conversas de exemplo para testar a busca. Use só em ambiente de teste.
 

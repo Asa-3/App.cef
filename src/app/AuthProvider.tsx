@@ -1,22 +1,30 @@
-import { createContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured } from '@/config/env';
 import { getCurrentSession, onAuthChange } from '@/services/authService';
+import { getMyProfile } from '@/services/profileService';
 import { closeAllSubscriptions } from '@/services/realtimeService';
+import type { Profile } from '@/types';
 
 export type AuthContextValue = {
   session: Session | null;
   user: User | null;
+  /** Dados do colaborador (nome, setor, nascimento...). Null enquanto carrega ou se não existir. */
+  profile: Profile | null;
+  /** Recarrega o perfil (ex.: depois de editar). */
+  refreshProfile: () => Promise<void>;
   /** true enquanto a sessão salva ainda está sendo restaurada */
   isInitializing: boolean;
 };
 
 export const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-/** Restaura a sessão salva e acompanha login, logout e renovação do token. */
+/** Restaura a sessão salva, acompanha login/logout e carrega o perfil do colaborador. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [isInitializing, setIsInitializing] = useState(isSupabaseConfigured);
+  const userId = session?.user.id;
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -33,9 +41,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const refreshProfile = useCallback(async () => {
+    if (!userId) {
+      setProfile(null);
+      return;
+    }
+    try {
+      setProfile(await getMyProfile(userId));
+    } catch {
+      // Sem perfil o app continua funcionando (mostra o e-mail como nome)
+    }
+  }, [userId]);
+
+  // Carrega o perfil quando a pessoa entra (ou troca de conta)
+  useEffect(() => {
+    void refreshProfile();
+  }, [refreshProfile]);
+
   const value = useMemo(
-    () => ({ session, user: session?.user ?? null, isInitializing }),
-    [session, isInitializing],
+    () => ({ session, user: session?.user ?? null, profile, refreshProfile, isInitializing }),
+    [session, profile, refreshProfile, isInitializing],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
