@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 import { env } from '@/config/env';
 import { ROUTES } from '@/app/routes';
 import styles from './MainLayout.module.css';
@@ -15,6 +15,12 @@ export function MainLayout() {
     <div className={styles.shell}>
       <header className={styles.header}>
         <h1 className={styles.title}>{env.appName}</h1>
+        <Link to={ROUTES.search} className={styles.headerAction} aria-label="Buscar conversas e mensagens">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.5" />
+            <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+          </svg>
+        </Link>
       </header>
 
       <main className={styles.content}>

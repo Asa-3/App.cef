@@ -19,6 +19,13 @@
 | 1.3 | Painel da TI: cadastrar e desativar colaboradores | ⏳ |
 | 1.4 | Perfil do colaborador (nome, foto, setor, cargo) | ⏳ |
 
+## Sprint 2: Busca
+| # | História | Status |
+|---|---|---|
+| 2.1 | Busca de conversas e mensagens, com resultados por conversa e abertura no ponto da mensagem | 🔄 PR aberto |
+| 2.2 | Base de dados de conversas e mensagens com RLS (pré-requisito da busca) | 🔄 PR aberto |
+| 2.3 | Tela de conversa: leitura (feita) e envio de mensagens (próxima entrega) | 🔄 |
+
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.
 2. **Conversas 1:1:** lista de conversas, tela de chat, envio e recebimento em tempo real.
@@ -27,7 +34,7 @@
 5. **Mídia:** fotos, documentos e áudio (Supabase Storage).
 6. **Comunicados:** canal oficial da empresa em que só pessoas autorizadas publicam.
 7. **Notificações push:** avisar sobre nova mensagem com o app fechado (PWA).
-8. **Busca:** buscar conversas, contatos e mensagens.
+8. **Busca:** buscar conversas, contatos e mensagens. (adiantada para a Sprint 2)
 9. **Compliance:** retenção, exclusão lógica e consulta da trilha de auditoria.
 
 ## Decisões tomadas (Gestor de Tecnologia, 2026-11-06)
