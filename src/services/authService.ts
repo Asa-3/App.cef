@@ -1,6 +1,7 @@
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
 import { getSupabase } from '@/lib/supabase';
 import { ROUTES } from '@/app/routes';
+import { disablePush } from './pushService';
 
 export async function signIn(email: string, password: string): Promise<void> {
   const { error } = await getSupabase().auth.signInWithPassword({ email: email.trim(), password });
@@ -8,6 +9,8 @@ export async function signIn(email: string, password: string): Promise<void> {
 }
 
 export async function signOut(): Promise<void> {
+  // Este aparelho para de receber notificações desta conta (antes de deslogar, para ter permissão)
+  await disablePush().catch(() => undefined);
   // Encerra as assinaturas em tempo real antes de sair da conta
   await getSupabase().removeAllChannels();
   const { error } = await getSupabase().auth.signOut();

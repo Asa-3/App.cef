@@ -36,15 +36,21 @@
 |---|---|---|
 | 3.1 | Mensagens em tempo real: assinatura, sem duplicadas, encerramento, recuperação após reconexão e aviso de conexão | ✅ em produção |
 | 3.2 | Lista de conversas (aba Mensagens) atualizada em tempo real | ✅ em produção |
-| 3.3 | Lista de conversas: não lidas em destaque (contador), foto do contato, busca por participantes | 🔄 em revisão (PR + script 20261107150000) |
+| 3.3 | Lista de conversas: não lidas em destaque (contador), foto do contato, busca por participantes | ✅ em produção |
 
 ## Sprint 4: Grupos
 | # | História | Status |
 |---|---|---|
-| 4.1 | Criar grupo (escolher participantes e nome) e gerenciar participantes: adicionar, remover, administradores, renomear e sair | 🔄 em revisão (PR + script 20261107160000) |
+| 4.1 | Criar grupo (escolher participantes e nome) e gerenciar participantes: adicionar, remover, administradores, renomear e sair | ✅ em produção |
 | 4.2 | Avisos no grupo ("Fulano adicionou Ciclano", "Fulano saiu") | ⏳ |
-| 4.3 | Dados do grupo: nome, descrição e foto (só administradores editam) | 🔄 em revisão (PR + script 20261107170000) |
+| 4.3 | Dados do grupo: nome, descrição e foto (só administradores editam) | ✅ em produção |
 | 4.4 | Grupos por setor (criados automaticamente) | ⏳ |
+
+## Sprint 5: Notificações
+| # | História | Status |
+|---|---|---|
+| 5.1 | Com o app aberto: contador de não lidas na aba Mensagens, aviso no topo da tela, número na aba do navegador e no ícone do app | 🔄 em revisão |
+| 5.2 | Com o app fechado: notificações push (Android, computador; iPhone com o app instalado na tela inicial) | 🔄 em revisão (script 20261107180000 + função send-push) |
 
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.

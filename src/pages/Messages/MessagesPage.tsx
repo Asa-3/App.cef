@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { ConnectionBanner, EmptyState, ErrorState, LoadingState } from '@/components/feedback';
 import { Alert } from '@/components/ui/Alert';
+import { PushPrompt } from '@/components/notifications/PushSettings';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
@@ -213,6 +214,8 @@ export function MessagesPage() {
           </svg>
         </Link>
       )}
+
+      <PushPrompt />
 
       <div className={styles.banner}>
         <ConnectionBanner status={connectionStatus} />

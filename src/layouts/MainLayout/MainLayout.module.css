@@ -121,3 +121,17 @@
   outline: none;
   box-shadow: inset var(--focus-ring);
 }
+
+/* Ícone da aba com espaço para a bolinha de não lidas */
+.navIcon {
+  position: relative;
+  display: inline-block;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
