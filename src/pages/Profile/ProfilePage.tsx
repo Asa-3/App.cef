@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthErrorMessage, signOut } from '@/services/authService';
+import { PushSettingsCard } from '@/components/notifications/PushSettings';
 import { getProfileErrorMessage, removeMyAvatar, updateMyProfile, uploadMyAvatar } from '@/services/profileService';
 import { calculateAge, formatBirthDate, formatPhone } from '@/utils/format';
 import {
@@ -319,6 +320,8 @@ export function ProfilePage() {
           </Button>
         </div>
       )}
+
+      <PushSettingsCard />
 
       {signOutError && <Alert variant="error">{signOutError}</Alert>}
       <Button variant="ghost" fullWidth isLoading={isLeaving} onClick={handleSignOut}>

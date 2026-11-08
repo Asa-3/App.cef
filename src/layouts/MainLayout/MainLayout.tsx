@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { env } from '@/config/env';
 import { ROUTES } from '@/app/routes';
+import { useNotifications } from '@/components/notifications/NotificationsLayout';
+import notificationStyles from '@/components/notifications/Notifications.module.css';
 import styles from './MainLayout.module.css';
 
 const NAV_ITEMS = [
@@ -66,6 +68,7 @@ function HeaderMenu() {
 /** Estrutura padrão das telas: cabeçalho fixo, conteúdo e navegação inferior (padrão mobile). */
 export function MainLayout() {
   const { pathname } = useLocation();
+  const { totalUnread } = useNotifications();
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -92,8 +95,18 @@ export function MainLayout() {
             end={item.to === ROUTES.home}
             className={({ isActive }) => (isActive ? `${styles.navItem} ${styles.active}` : styles.navItem)}
           >
-            <span aria-hidden="true">{item.icon}</span>
-            <span className={styles.navLabel}>{item.label}</span>
+            <span aria-hidden="true" className={styles.navIcon}>
+              {item.icon}
+              {item.to === ROUTES.messages && totalUnread > 0 && (
+                <span className={notificationStyles.badge}>{totalUnread > 99 ? '99+' : totalUnread}</span>
+              )}
+            </span>
+            <span className={styles.navLabel}>
+              {item.label}
+              {item.to === ROUTES.messages && totalUnread > 0 && (
+                <span className={styles.srOnly}>, {totalUnread} não lidas</span>
+              )}
+            </span>
           </NavLink>
         ))}
       </nav>

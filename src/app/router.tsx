@@ -15,6 +15,7 @@ import { PeoplePage } from '@/pages/People/PeoplePage';
 import { ColleaguePage } from '@/pages/Colleague/ColleaguePage';
 import { NewGroupPage } from '@/pages/Group/NewGroupPage';
 import { NewChatPage } from '@/pages/NewChat/NewChatPage';
+import { NotificationsLayout } from '@/components/notifications/NotificationsLayout';
 import { GroupInfoPage } from '@/pages/Group/GroupInfoPage';
 import { AddGroupMembersPage } from '@/pages/Group/AddGroupMembersPage';
 import { RedirectIfAuthenticated, RequireAuth, RequireOnboarding, RootRoute } from './guards/AuthGuards';
@@ -53,23 +54,29 @@ export const router = createBrowserRouter([
             element: <RequireOnboarding />,
             children: [
               {
-                element: <MainLayout />,
+                // Avisos de mensagem nova em todas as telas do app
+                element: <NotificationsLayout />,
                 children: [
-                  { path: ROUTES.home, element: <HomePage /> },
-                  { path: ROUTES.messages, element: <MessagesPage /> },
-                  { path: ROUTES.profile, element: <ProfilePage /> },
-                  { path: ROUTES.people, element: <PeoplePage /> },
-                  { path: '*', element: <NotFoundPage /> },
+                  {
+                    element: <MainLayout />,
+                    children: [
+                      { path: ROUTES.home, element: <HomePage /> },
+                      { path: ROUTES.messages, element: <MessagesPage /> },
+                      { path: ROUTES.profile, element: <ProfilePage /> },
+                      { path: ROUTES.people, element: <PeoplePage /> },
+                      { path: '*', element: <NotFoundPage /> },
+                    ],
+                  },
+                  // Telas cheias (cabeçalho próprio, sem barra inferior)
+                  { path: ROUTES.search, element: <SearchPage /> },
+                  { path: ROUTES.conversation, element: <ConversationPage /> },
+                  { path: ROUTES.colleague, element: <ColleaguePage /> },
+                  { path: ROUTES.newChat, element: <NewChatPage /> },
+                  { path: ROUTES.newGroup, element: <NewGroupPage /> },
+                  { path: ROUTES.groupInfo, element: <GroupInfoPage /> },
+                  { path: ROUTES.groupAddMembers, element: <AddGroupMembersPage /> },
                 ],
               },
-              // Telas cheias (cabeçalho próprio, sem barra inferior)
-              { path: ROUTES.search, element: <SearchPage /> },
-              { path: ROUTES.conversation, element: <ConversationPage /> },
-              { path: ROUTES.colleague, element: <ColleaguePage /> },
-              { path: ROUTES.newChat, element: <NewChatPage /> },
-              { path: ROUTES.newGroup, element: <NewGroupPage /> },
-              { path: ROUTES.groupInfo, element: <GroupInfoPage /> },
-              { path: ROUTES.groupAddMembers, element: <AddGroupMembersPage /> },
             ],
           },
         ],

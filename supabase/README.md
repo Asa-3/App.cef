@@ -23,6 +23,7 @@ Como o projeto usa só a nuvem, elas são aplicadas pelo painel do Supabase:
 | `20261107150000_lista_conversas_nao_lidas.sql` | Lista de conversas com não lidas, foto do contato e nomes dos participantes; marca a conversa como lida |
 | `20261107160000_grupos.sql` | Grupos: criar, adicionar/remover participantes, administradores, renomear e sair (quem sai fica registrado, sem apagar) |
 | `20261107170000_dados_do_grupo.sql` | Descrição e foto do grupo (Storage privado `group-avatars`, só participantes veem); só administradores editam |
+| `20261107180000_notificacoes_push.sql` | Notificações push: aparelhos registrados (cada um vê só os seus), aviso automático a cada mensagem nova, senha interna e chaves geradas no próprio servidor |
 
 `ti_preencher_dados_colaborador.sql`: modelo para a TI preencher nome, nascimento, setor, cargo e telefone de um colaborador.
 
@@ -37,3 +38,17 @@ Como o projeto usa só a nuvem, elas são aplicadas pelo painel do Supabase:
 - A marcação de leitura (`conversation_reads`) é privada: cada pessoa só vê a própria, e só grava pela função `mark_conversation_read`.
 - Grupos: só administradores adicionam, removem, renomeiam e mudam administradores. Quem sai ou é removido perde o acesso na hora (inclusive ao tempo real), mas o registro fica guardado (D2).
 - O tempo real (Realtime) também respeita essas regras: cada pessoa só recebe mensagens das próprias conversas.
+
+## Função de envio de notificações (`functions/send-push`)
+
+Roda no Supabase (Edge Function) e manda as notificações para os aparelhos.
+Publicar **depois** de rodar `20261107180000_notificacoes_push.sql`:
+
+- **Pelo painel:** Edge Functions → Deploy a new function → Via Editor → nome `send-push` →
+  colar `functions/send-push/index.ts` → em configurações, **desligar "Verify JWT"** → Deploy.
+- **Ou pela API**, com um token pessoal do Supabase (temporário, nunca gravado no repositório).
+
+"Verify JWT" fica desligado porque o banco chama a função sem login; a função confere
+sozinha a senha interna (chamada do banco) ou o login do colaborador (chamada do app).
+Não é preciso configurar segredo nenhum: as chaves de envio são geradas pela própria função
+na primeira vez e ficam guardadas no esquema `private` do banco.
