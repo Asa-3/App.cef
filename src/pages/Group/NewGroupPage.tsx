@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ColleaguePicker } from '@/components/group/ColleaguePicker';
 import { Alert } from '@/components/ui/Alert';
@@ -10,6 +10,7 @@ import {
   getGroupErrorMessage,
   GROUP_MAX_MEMBERS,
   GROUP_TITLE_MAX_LENGTH,
+  uploadGroupAvatar,
   validateGroupTitle,
 } from '@/services/groupService';
 import type { Colleague } from '@/types';
@@ -25,6 +26,17 @@ export function NewGroupPage() {
   const [titleError, setTitleError] = useState<string>();
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState<string>();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+
+  // Prévia local da foto escolhida (liberada da memória ao trocar ou sair)
+  const photoPreview = useMemo(() => (photoFile ? URL.createObjectURL(photoFile) : null), [photoFile]);
+  useEffect(
+    () => () => {
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
+    },
+    [photoPreview],
+  );
 
   async function handleCreate(event: FormEvent) {
     event.preventDefault();
@@ -36,6 +48,9 @@ export function NewGroupPage() {
     setCreateError(undefined);
     try {
       const conversationId = await createGroup(title, selected.map((person) => person.userId));
+      // A foto vai depois de criar (quem cria já é administrador). Se falhar, o grupo
+      // continua criado e a foto pode ser colocada depois em "Dados do grupo".
+      if (photoFile) await uploadGroupAvatar(conversationId, photoFile, null).catch(() => undefined);
       navigate(conversationPath(conversationId), { replace: true });
     } catch (err) {
       setCreateError(getGroupErrorMessage(err));
@@ -64,6 +79,41 @@ export function NewGroupPage() {
           <ColleaguePicker selected={selected} onChange={setSelected} maxSelectable={GROUP_MAX_MEMBERS - 1} />
         ) : (
           <form id="novo-grupo" className={styles.padded} onSubmit={handleCreate} noValidate>
+            {/* Foto opcional, como no WhatsApp: toque no círculo para escolher */}
+            <div className={styles.newGroupPhoto}>
+              <button
+                type="button"
+                className={styles.newGroupPhotoButton}
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isCreating}
+                aria-label={photoFile ? 'Trocar foto do grupo' : 'Adicionar foto do grupo'}
+              >
+                {photoPreview ? (
+                  <img src={photoPreview} alt="" className={styles.newGroupPhotoImg} />
+                ) : (
+                  <span aria-hidden="true">📷</span>
+                )}
+              </button>
+              <span className={styles.hint}>{photoFile ? 'Toque para trocar a foto' : 'Adicionar foto (opcional)'}</span>
+              {photoFile && (
+                <button type="button" className={styles.textButton} onClick={() => setPhotoFile(null)} disabled={isCreating}>
+                  Tirar foto
+                </button>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className={styles.fileInput}
+                tabIndex={-1}
+                aria-hidden="true"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (file) setPhotoFile(file);
+                }}
+              />
+            </div>
             <TextField
               label="Nome do grupo"
               placeholder="Ex.: Equipe Comercial"

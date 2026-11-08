@@ -10,7 +10,7 @@ import {
   searchColleagues,
   type FilterOption,
 } from '@/services/colleagueService';
-import { colleaguePath, ROUTES } from '@/app/routes';
+import { colleaguePath } from '@/app/routes';
 import styles from './PeoplePage.module.css';
 
 type FilterSelectProps = {
@@ -140,19 +140,6 @@ export function PeoplePage() {
 
   return (
     <section className={styles.page}>
-      <Link to={ROUTES.newGroup} className={styles.newGroup}>
-        <span className={styles.newGroupIcon} aria-hidden="true">
-          👥
-        </span>
-        <span className={styles.newGroupText}>
-          <strong>Novo grupo</strong>
-          <span>Converse com várias pessoas ao mesmo tempo</span>
-        </span>
-        <span className={styles.chevron} aria-hidden="true">
-          ›
-        </span>
-      </Link>
-
       <form className={styles.searchBox} role="search" onSubmit={(e) => e.preventDefault()}>
         <span aria-hidden="true">🔍</span>
         <input

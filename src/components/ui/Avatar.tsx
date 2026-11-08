@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAvatarUrl } from '@/hooks/useAvatarUrl';
+import type { PhotoBucket } from '@/services/profileService';
 import { getInitials } from '@/utils/format';
 import styles from './Avatar.module.css';
 
@@ -18,11 +19,13 @@ type AvatarProps = {
   photoPath?: string | null;
   /** Foto já carregada localmente (ex.: prévia logo após escolher). */
   photoUrl?: string | null;
+  /** Onde a foto está guardada: 'avatars' (pessoas, padrão) ou 'group-avatars' (grupos). */
+  photoBucket?: PhotoBucket;
 };
 
 /** Foto de perfil, ou um círculo com as iniciais (a cor é sempre a mesma para o mesmo nome). */
-export function Avatar({ name, size = 44, photoPath, photoUrl }: AvatarProps) {
-  const signedUrl = useAvatarUrl(photoUrl ? null : photoPath);
+export function Avatar({ name, size = 44, photoPath, photoUrl, photoBucket = 'avatars' }: AvatarProps) {
+  const signedUrl = useAvatarUrl(photoUrl ? null : photoPath, photoBucket);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const src = photoUrl ?? signedUrl;
   const hash = [...name].reduce((acc, char) => acc + char.charCodeAt(0), 0);

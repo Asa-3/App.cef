@@ -65,6 +65,7 @@ function HeaderMenu() {
 
 /** Estrutura padrão das telas: cabeçalho fixo, conteúdo e navegação inferior (padrão mobile). */
 export function MainLayout() {
+  const { pathname } = useLocation();
   return (
     <div className={styles.shell}>
       <header className={styles.header}>
@@ -75,7 +76,8 @@ export function MainLayout() {
             <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
           </svg>
         </Link>
-        <HeaderMenu />
+        {/* Menu ⋮ (novo grupo / nova conversa) só na aba Mensagens */}
+        {pathname === ROUTES.messages && <HeaderMenu />}
       </header>
 
       <main className={styles.content}>

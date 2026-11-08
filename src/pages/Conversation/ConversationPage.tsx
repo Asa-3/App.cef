@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { groupInfoPath } from '@/app/routes';
+import { useAsync } from '@/hooks/useAsync';
+import { getGroupInfo } from '@/services/groupService';
 import { ConnectionBanner, EmptyState, ErrorState, LoadingState } from '@/components/feedback';
 import { Alert } from '@/components/ui/Alert';
 import { Avatar } from '@/components/ui/Avatar';
@@ -22,6 +24,13 @@ export function ConversationPage() {
   const { user } = useAuth();
   const { conversation, messages, targetFound, isLoading, error, reload, send, connectionStatus } =
     useConversationMessages(conversationId, targetId);
+
+  // Foto do grupo no topo (se falhar, ficam as iniciais)
+  const isGroup = conversation?.type === 'group';
+  const groupInfo = useAsync(
+    () => (isGroup ? getGroupInfo(conversationId).catch(() => null) : Promise.resolve(null)),
+    [conversationId, isGroup],
+  );
 
   const targetRef = useRef<HTMLLIElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -140,7 +149,7 @@ export function ConversationPage() {
           {conversation?.type === 'group' ? (
             // Em grupo, tocar no nome abre os dados e participantes
             <Link to={groupInfoPath(conversation.id)} className={styles.headerLink} aria-label={`Dados do grupo ${title}`}>
-              <Avatar name={title} size={38} />
+              <Avatar name={title} size={38} photoPath={groupInfo.data?.avatarPath} photoBucket="group-avatars" />
               <span className={styles.headerText}>
                 <span className={styles.title}>{title}</span>
                 <span className={styles.subtitle}>Toque para ver os participantes</span>

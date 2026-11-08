@@ -92,7 +92,12 @@ export function MessagesPage() {
                 to={conversationPath(item.conversationId)}
                 className={hasUnread ? `${styles.item} ${styles.unread}` : styles.item}
               >
-                <Avatar name={item.title} size={50} photoPath={item.avatarPath} />
+                <Avatar
+                  name={item.title}
+                  size={50}
+                  photoPath={item.avatarPath}
+                  photoBucket={item.conversationType === 'group' ? 'group-avatars' : 'avatars'}
+                />
                 <div className={styles.body}>
                   <div className={styles.top}>
                     <span className={styles.title}>{item.title}</span>

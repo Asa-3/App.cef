@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { EmptyState, ErrorState, LoadingState } from '@/components/feedback';
 import { Alert } from '@/components/ui/Alert';
@@ -11,27 +11,45 @@ import { useAuth } from '@/hooks/useAuth';
 import { getConversation } from '@/services/conversationService';
 import {
   getGroupErrorMessage,
+  getGroupInfo,
+  GROUP_DESCRIPTION_MAX_LENGTH,
   GROUP_MAX_MEMBERS,
   GROUP_TITLE_MAX_LENGTH,
   leaveGroup,
   listGroupMembers,
+  removeGroupAvatar,
   removeGroupMember,
-  renameGroup,
   setGroupAdmin,
+  updateGroupDetails,
+  uploadGroupAvatar,
+  validateGroupDescription,
   validateGroupTitle,
+  type GroupInfo,
 } from '@/services/groupService';
 import type { GroupMember } from '@/types';
 import { colleaguePath, conversationPath, groupAddMembersPath, ROUTES } from '@/app/routes';
 import styles from './Group.module.css';
 
-async function loadGroup(conversationId: string) {
-  const [conversation, members] = await Promise.all([getConversation(conversationId), listGroupMembers(conversationId)]);
-  // Não existe, não é grupo ou você não participa: tratado como indisponível
-  if (!conversation || conversation.type !== 'group' || members.length === 0) return null;
-  return { conversation, members };
+/** Dados do grupo. Enquanto o script de "dados do grupo" não roda no banco, usa só o nome. */
+async function loadInfo(conversationId: string): Promise<GroupInfo | null> {
+  try {
+    return await getGroupInfo(conversationId);
+  } catch (err) {
+    if ((err as { code?: string }).code !== 'PGRST202') throw err;
+    const conversation = await getConversation(conversationId);
+    if (!conversation || conversation.type !== 'group') return null;
+    return { title: conversation.title, description: null, avatarPath: null, createdAt: null, createdByName: null };
+  }
 }
 
-/** Dados do grupo: nome, participantes e ações de administrador. */
+async function loadGroup(conversationId: string) {
+  const [info, members] = await Promise.all([loadInfo(conversationId), listGroupMembers(conversationId)]);
+  // Não existe, não é grupo ou você não participa: tratado como indisponível
+  if (!info || members.length === 0) return null;
+  return { info, members };
+}
+
+/** Dados do grupo: foto, nome, descrição, participantes e ações de administrador. */
 export function GroupInfoPage() {
   const { conversationId = '' } = useParams();
   const navigate = useNavigate();
@@ -41,9 +59,21 @@ export function GroupInfoPage() {
   const [openMemberId, setOpenMemberId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string>();
-  const [isRenaming, setIsRenaming] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [newTitle, setNewTitle] = useState('');
+  const [newDescription, setNewDescription] = useState('');
   const [titleError, setTitleError] = useState<string>();
+  const [descriptionError, setDescriptionError] = useState<string>();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+
+  // Libera a prévia da foto da memória
+  useEffect(
+    () => () => {
+      if (photoPreview) URL.revokeObjectURL(photoPreview);
+    },
+    [photoPreview],
+  );
 
   /** Executa uma ação, mostra o erro do servidor se falhar e recarrega os dados. */
   async function run(key: string, action: () => Promise<unknown>, after?: () => void) {
@@ -68,20 +98,44 @@ export function GroupInfoPage() {
       return <EmptyState icon="🔒" title="Grupo indisponível" description="Este grupo não existe ou você não participa mais dele." />;
     }
 
-    const { conversation, members } = data;
+    const { info, members } = data;
     const me = members.find((member) => member.userId === user?.id);
     const isAdmin = me?.role === 'admin';
     const adminCount = members.filter((member) => member.role === 'admin').length;
 
-    function handleRename(event: FormEvent) {
+    function startEditing() {
+      setNewTitle(info.title);
+      setNewDescription(info.description ?? '');
+      setTitleError(undefined);
+      setDescriptionError(undefined);
+      setIsEditing(true);
+    }
+
+    function handleSaveDetails(event: FormEvent) {
       event.preventDefault();
-      const problem = validateGroupTitle(newTitle);
-      setTitleError(problem ?? undefined);
-      if (problem) return;
-      void run('rename', () => renameGroup(conversationId, newTitle), () => {
-        setIsRenaming(false);
+      const titleProblem = validateGroupTitle(newTitle);
+      const descriptionProblem = validateGroupDescription(newDescription);
+      setTitleError(titleProblem ?? undefined);
+      setDescriptionError(descriptionProblem ?? undefined);
+      if (titleProblem || descriptionProblem) return;
+      void run('details', () => updateGroupDetails(conversationId, newTitle, newDescription), () => {
+        setIsEditing(false);
         reload();
       });
+    }
+
+    async function handlePhotoChosen(event: ChangeEvent<HTMLInputElement>) {
+      const file = event.target.files?.[0];
+      event.target.value = ''; // permite escolher a mesma foto de novo
+      if (!file) return;
+      setPhotoPreview(URL.createObjectURL(file)); // mostra na hora, antes de terminar o envio
+      await run('photo', () => uploadGroupAvatar(conversationId, file, info.avatarPath));
+      setPhotoPreview(null);
+    }
+
+    function handleRemovePhoto() {
+      if (!window.confirm('Remover a foto do grupo?')) return;
+      void run('photo', () => removeGroupAvatar(conversationId, info.avatarPath));
     }
 
     function handleRemove(member: GroupMember) {
@@ -106,48 +160,120 @@ export function GroupInfoPage() {
     return (
       <>
         <section className={styles.hero}>
-          <Avatar name={conversation.title} size={96} />
-          {isRenaming ? (
-            <form className={styles.renameForm} onSubmit={handleRename} noValidate>
+          <div className={styles.photoWrapper}>
+            <Avatar name={info.title} size={104} photoPath={info.avatarPath} photoUrl={photoPreview} photoBucket="group-avatars" />
+            {isAdmin && (
+              <>
+                <button
+                  type="button"
+                  className={styles.photoButton}
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={busy !== null}
+                  aria-label={info.avatarPath ? 'Trocar foto do grupo' : 'Adicionar foto do grupo'}
+                >
+                  {busy === 'photo' ? <span className={styles.photoSpinner} aria-hidden="true" /> : '📷'}
+                </button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className={styles.fileInput}
+                  onChange={handlePhotoChosen}
+                  tabIndex={-1}
+                  aria-hidden="true"
+                />
+              </>
+            )}
+          </div>
+
+          {isEditing ? (
+            <form className={styles.renameForm} onSubmit={handleSaveDetails} noValidate>
               <TextField
                 label="Nome do grupo"
                 maxLength={GROUP_TITLE_MAX_LENGTH}
                 autoFocus
                 value={newTitle}
                 error={titleError}
+                hint={`${newTitle.trim().length}/${GROUP_TITLE_MAX_LENGTH}`}
                 onChange={(e) => setNewTitle(e.target.value)}
               />
+              <label className={styles.textareaLabel} htmlFor="descricao-grupo">
+                Descrição <span className={styles.optional}>(opcional)</span>
+              </label>
+              <textarea
+                id="descricao-grupo"
+                className={styles.textarea}
+                rows={4}
+                maxLength={GROUP_DESCRIPTION_MAX_LENGTH}
+                placeholder="Para que serve este grupo?"
+                value={newDescription}
+                aria-invalid={Boolean(descriptionError)}
+                onChange={(e) => setNewDescription(e.target.value)}
+              />
+              {descriptionError ? (
+                <span className={styles.fieldError} role="alert">
+                  {descriptionError}
+                </span>
+              ) : (
+                <span className={styles.counter}>
+                  {newDescription.trim().length}/{GROUP_DESCRIPTION_MAX_LENGTH}
+                </span>
+              )}
               <div className={styles.renameActions}>
-                <Button variant="secondary" type="button" onClick={() => setIsRenaming(false)} disabled={busy === 'rename'}>
+                <Button variant="secondary" type="button" onClick={() => setIsEditing(false)} disabled={busy === 'details'}>
                   Cancelar
                 </Button>
-                <Button type="submit" isLoading={busy === 'rename'}>
+                <Button type="submit" isLoading={busy === 'details'}>
                   Salvar
                 </Button>
               </div>
             </form>
           ) : (
             <>
-              <h2 className={styles.groupName}>{conversation.title}</h2>
+              <h2 className={styles.groupName}>{info.title}</h2>
               <p className={styles.heroSub}>
                 Grupo · {members.length} {members.length === 1 ? 'participante' : 'participantes'}
               </p>
               {isAdmin && (
-                <button
-                  type="button"
-                  className={styles.linkButton}
-                  onClick={() => {
-                    setNewTitle(conversation.title);
-                    setTitleError(undefined);
-                    setIsRenaming(true);
-                  }}
-                >
-                  ✏️ Mudar nome
-                </button>
+                <div className={styles.heroActions}>
+                  <button
+                    type="button"
+                    className={styles.linkButton}
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={busy !== null}
+                  >
+                    📷 {info.avatarPath ? 'Trocar foto' : 'Adicionar foto'}
+                  </button>
+                  <button type="button" className={styles.linkButton} onClick={startEditing}>
+                    ✏️ Editar nome e descrição
+                  </button>
+                  {info.avatarPath && (
+                    <button type="button" className={styles.linkButton} onClick={handleRemovePhoto} disabled={busy !== null}>
+                      🗑️ Remover foto
+                    </button>
+                  )}
+                </div>
               )}
             </>
           )}
         </section>
+
+        {!isEditing && (
+          <section className={styles.descriptionCard} aria-label="Descrição do grupo">
+            {info.description ? (
+              <p className={styles.descriptionText}>{info.description}</p>
+            ) : (
+              <p className={styles.descriptionEmpty}>
+                {isAdmin ? 'Sem descrição. Toque em “Editar nome e descrição” para adicionar.' : 'Sem descrição.'}
+              </p>
+            )}
+            {info.createdByName && info.createdAt && (
+              <p className={styles.createdBy}>
+                Criado por {info.createdByName} em {new Date(info.createdAt).toLocaleDateString('pt-BR')}
+              </p>
+            )}
+          </section>
+        )}
 
         {actionError && (
           <div className={styles.padded}>
