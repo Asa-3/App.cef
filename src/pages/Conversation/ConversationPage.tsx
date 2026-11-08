@@ -152,7 +152,7 @@ export function ConversationPage() {
               <Avatar name={title} size={38} photoPath={groupInfo.data?.avatarPath} photoBucket="group-avatars" />
               <span className={styles.headerText}>
                 <span className={styles.title}>{title}</span>
-                <span className={styles.subtitle}>Toque para ver os participantes</span>
+                <span className={styles.subtitle}>Toque para foto, nome e participantes</span>
               </span>
             </Link>
           ) : (
@@ -160,6 +160,16 @@ export function ConversationPage() {
               <Avatar name={title} size={38} />
               <h1 className={styles.title}>{isLoading ? 'Carregando...' : title}</h1>
             </>
+          )}
+          {conversation?.type === 'group' && (
+            // Atalho visível para editar o grupo (foto, nome, descrição e participantes)
+            <Link to={groupInfoPath(conversation.id)} className={styles.headerButton} aria-label="Editar grupo: foto, nome e participantes">
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                <circle cx="12" cy="5" r="2" fill="currentColor" />
+                <circle cx="12" cy="12" r="2" fill="currentColor" />
+                <circle cx="12" cy="19" r="2" fill="currentColor" />
+              </svg>
+            </Link>
           )}
         </ScreenHeader>
         {canSend && <ConnectionBanner status={connectionStatus} />}
