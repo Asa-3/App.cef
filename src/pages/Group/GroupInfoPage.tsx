@@ -236,14 +236,6 @@ export function GroupInfoPage() {
               </p>
               {isAdmin && (
                 <div className={styles.heroActions}>
-                  <button
-                    type="button"
-                    className={styles.linkButton}
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={busy !== null}
-                  >
-                    📷 {info.avatarPath ? 'Trocar foto' : 'Adicionar foto'}
-                  </button>
                   <button type="button" className={styles.linkButton} onClick={startEditing}>
                     ✏️ Editar nome e descrição
                   </button>
