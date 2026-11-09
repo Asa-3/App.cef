@@ -9,6 +9,14 @@ export type MessageInsertEvent = {
   body: string;
   created_at: string;
   deleted_at: string | null;
+  // Fotos e áudios (podem faltar enquanto o script 20261109120000 não for aplicado)
+  kind?: string | null;
+  attachment_path?: string | null;
+  attachment_mime?: string | null;
+  attachment_size?: number | null;
+  audio_duration_ms?: number | null;
+  image_width?: number | null;
+  image_height?: number | null;
 };
 
 export type ChannelStatus = 'subscribed' | 'error' | 'closed';

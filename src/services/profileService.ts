@@ -5,7 +5,7 @@ import { prepareAvatar } from '@/utils/image';
 const AVATAR_BUCKET = 'avatars';
 
 /** Espaços privados de fotos: de pessoas ('avatars') e de grupos ('group-avatars'). */
-export type PhotoBucket = 'avatars' | 'group-avatars';
+export type PhotoBucket = 'avatars' | 'group-avatars' | 'chat-media';
 const SIGNED_URL_SECONDS = 60 * 60; // links das fotos valem 1 hora
 
 type ProfileRow = {

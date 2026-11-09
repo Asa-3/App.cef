@@ -6,7 +6,10 @@ import {
   getMessagesSince,
   markConversationRead,
   mergeMessages,
+  messageFromRow,
+  sendAttachment,
   sendMessage,
+  type AttachmentInput,
 } from '@/services/conversationService';
 import type { MessageInsertEvent } from '@/services/realtimeService';
 import type { Conversation, Message } from '@/types';
@@ -58,16 +61,7 @@ export function useConversationMessages(conversationId: string, targetMessageId?
       if (messagesRef.current.some((message) => message.id === row.id)) return; // já veio pela API
       const knownSender = messagesRef.current.find((message) => message.senderId === row.sender_id);
       if (knownSender) {
-        applyMessages([
-          {
-            id: row.id,
-            conversationId: row.conversation_id,
-            senderId: row.sender_id,
-            senderName: knownSender.senderName,
-            body: row.body,
-            createdAt: row.created_at,
-          },
-        ]);
+        applyMessages([messageFromRow(row, knownSender.senderName)]);
         return;
       }
       // Remetente ainda desconhecido nesta tela: busca a mensagem completa
@@ -145,7 +139,17 @@ export function useConversationMessages(conversationId: string, targetMessageId?
     [conversationId, applyMessages],
   );
 
+  /** Envia foto ou áudio (o arquivo sobe primeiro, depois a mensagem aparece na tela). */
+  const sendMedia = useCallback(
+    async (senderId: string, input: AttachmentInput) => {
+      const message = await sendAttachment(conversationId, senderId, input);
+      applyMessages([message]);
+      return message;
+    },
+    [conversationId, applyMessages],
+  );
+
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
-  return { conversation, messages, targetFound, isLoading, error, reload, send, connectionStatus };
+  return { conversation, messages, targetFound, isLoading, error, reload, send, sendMedia, connectionStatus };
 }

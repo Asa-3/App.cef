@@ -50,7 +50,15 @@
 | # | História | Status |
 |---|---|---|
 | 5.1 | Com o app aberto: contador de não lidas na aba Mensagens, aviso no topo da tela, número na aba do navegador e no ícone do app | 🔄 em revisão |
-| 5.2 | Com o app fechado: notificações push (Android, computador; iPhone com o app instalado na tela inicial) | 🔄 em revisão (script 20261107180000 + função send-push) |
+| 5.2 | Com o app fechado: notificações push (Android, computador; iPhone com o app instalado na tela inicial) | ✅ em produção |
+
+## Sprint 6: Mídia
+| # | História | Status |
+|---|---|---|
+| 6.1 | Enviar foto na conversa (câmera ou galeria, prévia antes de enviar, foto reduzida para economizar dados, tela cheia ao tocar) | 🔄 em revisão (script 20261109120000) |
+| 6.2 | Enviar áudio na conversa (tocar no microfone, gravar até 5 min, enviar ou descartar; player com play/pausa e progresso) | 🔄 em revisão (script 20261109120000) |
+| 6.3 | Legenda na foto | ⏳ |
+| 6.4 | Enviar documentos (PDF, planilhas) | ⏳ |
 
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.
