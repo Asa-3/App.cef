@@ -1,31 +1,85 @@
+import type { PostgrestError } from '@supabase/supabase-js';
 import { getSupabase } from '@/lib/supabase';
-import type { Conversation, ConversationSummary, ConversationType, Message } from '@/types';
+import type { Conversation, ConversationSummary, ConversationType, Message, MessageKind } from '@/types';
 
 const CONTEXT_SIZE = 25; // mensagens carregadas antes e depois da mensagem encontrada
 const CATCH_UP_LIMIT = 200; // máximo de mensagens recuperadas de uma vez após reconectar
 export const MESSAGE_MAX_LENGTH = 4000;
 
-type MessageRow = {
+/** Texto gravado nas mensagens de foto e áudio (aparece na lista, na busca e nos avisos). */
+export const IMAGE_MESSAGE_BODY = '📷 Foto';
+export const AUDIO_MESSAGE_BODY = '🎤 Áudio';
+export const CHAT_MEDIA_BUCKET = 'chat-media';
+
+/** Linha de mensagem como vem do banco (também serve para o evento de tempo real). */
+export type MessageRowData = {
   id: string;
   conversation_id: string;
   sender_id: string;
   body: string;
   created_at: string;
-  sender: { full_name: string } | null;
+  // Fotos e áudios: podem faltar enquanto o script 20261109120000 não for aplicado
+  kind?: string | null;
+  attachment_path?: string | null;
+  attachment_mime?: string | null;
+  attachment_size?: number | null;
+  audio_duration_ms?: number | null;
+  image_width?: number | null;
+  image_height?: number | null;
 };
+type MessageRow = MessageRowData & { sender: { full_name: string } | null };
 
-const MESSAGE_COLUMNS = 'id, conversation_id, sender_id, body, created_at, sender:profiles(full_name)';
+const BASE_COLUMNS = 'id, conversation_id, sender_id, body, created_at, sender:profiles(full_name)';
+const MEDIA_COLUMNS =
+  'kind, attachment_path, attachment_mime, attachment_size, audio_duration_ms, image_width, image_height';
 
-function toMessage(row: MessageRow): Message {
+// Se o banco ainda não tem as colunas de foto/áudio, o app continua funcionando só com texto
+let hasMediaColumns = true;
+const messageColumns = () => (hasMediaColumns ? `${BASE_COLUMNS}, ${MEDIA_COLUMNS}` : BASE_COLUMNS);
+const isMissingColumn = (error: PostgrestError | null) => error?.code === '42703' || error?.code === 'PGRST204';
+
+type QueryResult = { data: unknown; error: PostgrestError | null };
+
+/** Roda a consulta; se faltar coluna de foto/áudio no banco, repete só com as colunas de texto. */
+async function withMessageColumns(run: (columns: string) => PromiseLike<QueryResult>): Promise<QueryResult> {
+  const result = await run(messageColumns());
+  if (hasMediaColumns && isMissingColumn(result.error)) {
+    hasMediaColumns = false;
+    return run(messageColumns());
+  }
+  return result;
+}
+
+/** Monta a mensagem a partir da linha do banco ou do evento de tempo real. */
+export function messageFromRow(row: MessageRowData, senderName: string): Message {
+  const kind: MessageKind = row.kind === 'image' || row.kind === 'audio' ? row.kind : 'text';
   return {
     id: row.id,
     conversationId: row.conversation_id,
     senderId: row.sender_id,
-    senderName: row.sender?.full_name ?? 'Colaborador',
+    senderName,
     body: row.body,
     createdAt: row.created_at,
+    kind,
+    attachment:
+      kind !== 'text' && row.attachment_path
+        ? {
+            path: row.attachment_path,
+            mime: row.attachment_mime ?? null,
+            size: row.attachment_size ?? null,
+            durationMs: row.audio_duration_ms ?? null,
+            width: row.image_width ?? null,
+            height: row.image_height ?? null,
+          }
+        : null,
   };
 }
+
+function toMessage(row: MessageRow): Message {
+  return messageFromRow(row, row.sender?.full_name ?? 'Colaborador');
+}
+
+const toMessages = (data: unknown) => ((data ?? []) as MessageRow[]).map(toMessage);
 
 /**
  * Junta listas de mensagens sem repetir (o mesmo id pode chegar pela API e pelo tempo real)
@@ -62,8 +116,8 @@ export type MessagesWindow = {
   targetFound: boolean;
 };
 
-function messagesQuery(conversationId: string) {
-  return getSupabase().from('messages').select(MESSAGE_COLUMNS).eq('conversation_id', conversationId);
+function messagesQuery(conversationId: string, columns: string) {
+  return getSupabase().from('messages').select(columns).eq('conversation_id', conversationId);
 }
 
 /**
@@ -73,33 +127,43 @@ function messagesQuery(conversationId: string) {
 export async function getMessagesAround(conversationId: string, targetMessageId?: string): Promise<MessagesWindow> {
   let target: MessageRow | null = null;
   if (targetMessageId) {
-    const { data, error } = await messagesQuery(conversationId).eq('id', targetMessageId).maybeSingle();
+    const { data, error } = await withMessageColumns((columns) =>
+      messagesQuery(conversationId, columns).eq('id', targetMessageId).maybeSingle(),
+    );
     if (error) throw error;
-    target = data as unknown as MessageRow | null;
+    target = data as MessageRow | null;
   }
 
   if (!target) {
-    const { data, error } = await messagesQuery(conversationId)
-      .order('created_at', { ascending: false })
-      .limit(CONTEXT_SIZE * 2);
+    const { data, error } = await withMessageColumns((columns) =>
+      messagesQuery(conversationId, columns).order('created_at', { ascending: false }).limit(CONTEXT_SIZE * 2),
+    );
     if (error) throw error;
-    const messages = ((data ?? []) as unknown as MessageRow[]).reverse().map(toMessage);
-    return { messages, targetFound: !targetMessageId };
+    return { messages: toMessages(data).reverse(), targetFound: !targetMessageId };
   }
 
+  const targetCreatedAt = target.created_at;
   const [before, after] = await Promise.all([
-    messagesQuery(conversationId).lt('created_at', target.created_at).order('created_at', { ascending: false }).limit(CONTEXT_SIZE),
-    messagesQuery(conversationId).gt('created_at', target.created_at).order('created_at', { ascending: true }).limit(CONTEXT_SIZE),
+    withMessageColumns((columns) =>
+      messagesQuery(conversationId, columns)
+        .lt('created_at', targetCreatedAt)
+        .order('created_at', { ascending: false })
+        .limit(CONTEXT_SIZE),
+    ),
+    withMessageColumns((columns) =>
+      messagesQuery(conversationId, columns)
+        .gt('created_at', targetCreatedAt)
+        .order('created_at', { ascending: true })
+        .limit(CONTEXT_SIZE),
+    ),
   ]);
   if (before.error) throw before.error;
   if (after.error) throw after.error;
 
-  const rows = [
-    ...((before.data ?? []) as unknown as MessageRow[]).reverse(),
-    target,
-    ...((after.data ?? []) as unknown as MessageRow[]),
-  ];
-  return { messages: rows.map(toMessage), targetFound: true };
+  return {
+    messages: [...toMessages(before.data).reverse(), toMessage(target), ...toMessages(after.data)],
+    targetFound: true,
+  };
 }
 
 /**
@@ -107,18 +171,22 @@ export async function getMessagesAround(conversationId: string, targetMessageId?
  * a conexão em tempo real estava caída. Repetições são removidas por mergeMessages.
  */
 export async function getMessagesSince(conversationId: string, sinceIso: string | null): Promise<Message[]> {
-  let query = messagesQuery(conversationId);
-  if (sinceIso) query = query.gte('created_at', sinceIso);
-  const { data, error } = await query.order('created_at', { ascending: true }).limit(CATCH_UP_LIMIT);
+  const { data, error } = await withMessageColumns((columns) => {
+    let query = messagesQuery(conversationId, columns);
+    if (sinceIso) query = query.gte('created_at', sinceIso);
+    return query.order('created_at', { ascending: true }).limit(CATCH_UP_LIMIT);
+  });
   if (error) throw error;
-  return ((data ?? []) as unknown as MessageRow[]).map(toMessage);
+  return toMessages(data);
 }
 
 /** Busca uma mensagem completa (com nome de quem enviou). Null se não estiver acessível. */
 export async function getMessageById(messageId: string): Promise<Message | null> {
-  const { data, error } = await getSupabase().from('messages').select(MESSAGE_COLUMNS).eq('id', messageId).maybeSingle();
+  const { data, error } = await withMessageColumns((columns) =>
+    getSupabase().from('messages').select(columns).eq('id', messageId).maybeSingle(),
+  );
   if (error) throw error;
-  return data ? toMessage(data as unknown as MessageRow) : null;
+  return data ? toMessage(data as MessageRow) : null;
 }
 
 export async function sendMessage(conversationId: string, body: string): Promise<Message> {
@@ -126,13 +194,66 @@ export async function sendMessage(conversationId: string, body: string): Promise
   if (!text) throw new Error('Escreva uma mensagem antes de enviar.');
   if (text.length > MESSAGE_MAX_LENGTH) throw new Error(`A mensagem pode ter no máximo ${MESSAGE_MAX_LENGTH} caracteres.`);
 
-  const { data, error } = await getSupabase()
-    .from('messages')
-    .insert({ conversation_id: conversationId, body: text })
-    .select(MESSAGE_COLUMNS)
-    .single();
+  const { data, error } = await withMessageColumns((columns) =>
+    getSupabase().from('messages').insert({ conversation_id: conversationId, body: text }).select(columns).single(),
+  );
   if (error) throw error;
-  return toMessage(data as unknown as MessageRow);
+  return toMessage(data as MessageRow);
+}
+
+export type AttachmentInput =
+  | { kind: 'image'; blob: Blob; mime: string; width: number; height: number }
+  | { kind: 'audio'; blob: Blob; mime: string; durationMs: number };
+
+const EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'audio/webm': 'webm',
+  'audio/ogg': 'ogg',
+  'audio/mp4': 'm4a',
+  'audio/mpeg': 'mp3',
+  'audio/aac': 'aac',
+};
+
+/**
+ * Envia uma foto ou áudio: primeiro o arquivo vai para o Storage privado
+ * (pasta "<conversa>/<quem enviou>/"), depois a mensagem é gravada apontando para ele.
+ */
+export async function sendAttachment(conversationId: string, senderId: string, input: AttachmentInput): Promise<Message> {
+  if (!hasMediaColumns) {
+    throw new Error('Fotos e áudios ainda não foram ativados no servidor. Avise a equipe de TI.');
+  }
+  const mime = input.mime.split(';')[0].trim();
+  const path = `${conversationId}/${senderId}/${crypto.randomUUID()}.${EXTENSIONS[mime] ?? 'bin'}`;
+  const supabase = getSupabase();
+
+  const upload = await supabase.storage
+    .from(CHAT_MEDIA_BUCKET)
+    .upload(path, input.blob, { contentType: mime, upsert: false, cacheControl: '31536000' });
+  if (upload.error) throw upload.error;
+
+  const details =
+    input.kind === 'image'
+      ? { body: IMAGE_MESSAGE_BODY, image_width: Math.round(input.width), image_height: Math.round(input.height) }
+      : { body: AUDIO_MESSAGE_BODY, audio_duration_ms: Math.round(input.durationMs) };
+
+  const { data, error } = await withMessageColumns((columns) =>
+    supabase
+      .from('messages')
+      .insert({
+        conversation_id: conversationId,
+        kind: input.kind,
+        attachment_path: path,
+        attachment_mime: mime,
+        attachment_size: input.blob.size,
+        ...details,
+      })
+      .select(columns)
+      .single(),
+  );
+  if (error) throw error;
+  return toMessage(data as MessageRow);
 }
 
 type ConversationSummaryRow = {

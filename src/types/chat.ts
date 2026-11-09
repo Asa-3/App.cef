@@ -49,11 +49,26 @@ export type Conversation = {
   title: string;
 };
 
+export type MessageKind = 'text' | 'image' | 'audio';
+
+/** Arquivo de uma mensagem de foto ou áudio (guardado no Storage privado chat-media). */
+export type MessageAttachment = {
+  path: string;
+  mime: string | null;
+  size: number | null;
+  durationMs: number | null;
+  width: number | null;
+  height: number | null;
+};
+
 export type Message = {
   id: string;
   conversationId: string;
   senderId: string;
   senderName: string;
+  /** Em foto/áudio traz "📷 Foto" / "🎤 Áudio" (usado na lista, busca e avisos). */
   body: string;
   createdAt: string;
+  kind: MessageKind;
+  attachment: MessageAttachment | null;
 };
