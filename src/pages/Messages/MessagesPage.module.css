@@ -19,11 +19,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: 72px;
+  min-height: 76px;
   padding: var(--space-3) var(--space-4);
 }
 .item:active {
-  background: rgba(52, 131, 250, 0.08);
+  background: var(--tint-blue);
+}
+li:last-child > .item .body {
+  border-bottom: 0;
 }
 .item:focus-visible {
   outline: none;
@@ -113,9 +116,9 @@
   z-index: 9;
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  border-radius: 18px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
   background: var(--color-primary);
   color: #fff;
   box-shadow: 0 10px 24px rgba(52, 131, 250, 0.4);
@@ -132,7 +135,7 @@
   align-items: center;
   min-height: var(--tap-target);
   padding: 0 var(--space-6);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   background: var(--color-primary);
   color: #fff;
   font-weight: 700;
@@ -143,12 +146,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: var(--space-3) var(--space-4) var(--space-2);
-  min-height: var(--tap-target);
+  margin: var(--space-2) var(--space-4) var(--space-3);
+  min-height: 52px;
   padding: 0 var(--space-2) 0 var(--space-4);
-  border: 2px solid var(--color-border);
-  border-radius: 999px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
+  color: var(--color-text-muted);
 }
 .searchBox:focus-within {
   border-color: var(--color-primary);
@@ -185,9 +190,7 @@
   padding: var(--space-3) var(--space-4) var(--space-1);
   font-size: var(--font-size-sm);
   font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-accent);
+  color: var(--color-text);
 }
 .hint {
   padding: var(--space-2) var(--space-4);
@@ -227,13 +230,13 @@ button.item:disabled {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin: var(--space-1) var(--space-4) var(--space-2);
-  min-height: 68px;
+  margin: 0 var(--space-4) var(--space-4);
+  min-height: 72px;
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-primary);
-  color: #fff;
-  box-shadow: 0 8px 20px rgba(52, 131, 250, 0.3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-soft);
 }
 .groupCta:active {
   transform: scale(0.98);
@@ -246,11 +249,11 @@ button.item:disabled {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.22);
-  font-size: 1.3rem;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--tint-blue);
+  color: var(--color-accent);
 }
 .groupCtaText {
   flex: 1;
@@ -263,9 +266,9 @@ button.item:disabled {
 }
 .groupCtaText span {
   font-size: var(--font-size-sm);
-  opacity: 0.92;
+  color: var(--color-text-muted);
 }
 .groupCtaArrow {
-  font-size: 1.6rem;
-  font-weight: 800;
+  display: grid;
+  color: var(--color-text-muted);
 }

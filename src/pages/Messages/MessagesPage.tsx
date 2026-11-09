@@ -4,6 +4,7 @@ import { ConnectionBanner, EmptyState, ErrorState, LoadingState } from '@/compon
 import { Alert } from '@/components/ui/Alert';
 import { PushPrompt } from '@/components/notifications/PushSettings';
 import { Avatar } from '@/components/ui/Avatar';
+import { Icon } from '@/components/ui/Icon';
 import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversationList } from '@/hooks/useConversationList';
@@ -95,7 +96,7 @@ export function MessagesPage() {
               >
                 <Avatar
                   name={item.title}
-                  size={50}
+                  size={52}
                   photoPath={item.avatarPath}
                   photoBucket={item.conversationType === 'group' ? 'group-avatars' : 'avatars'}
                 />
@@ -169,7 +170,7 @@ export function MessagesPage() {
                       disabled={startingWith !== null}
                       aria-label={`Conversar com ${person.fullName}`}
                     >
-                      <Avatar name={person.fullName} size={50} photoPath={person.avatarPath} />
+                      <Avatar name={person.fullName} size={52} photoPath={person.avatarPath} />
                       <div className={styles.body}>
                         <div className={styles.top}>
                           <span className={styles.title}>{person.fullName}</span>
@@ -222,7 +223,7 @@ export function MessagesPage() {
       </div>
 
       <form className={styles.searchBox} role="search" onSubmit={(e) => e.preventDefault()}>
-        <span aria-hidden="true">🔍</span>
+        <Icon name="search" size={20} />
         <input
           type="search"
           className={styles.searchInput}
@@ -244,14 +245,14 @@ export function MessagesPage() {
       {!isSearching && (
         <Link to={ROUTES.newGroup} className={styles.groupCta}>
           <span className={styles.groupCtaIcon} aria-hidden="true">
-            👥
+            <Icon name="group" />
           </span>
           <span className={styles.groupCtaText}>
             <strong>Criar grupo</strong>
             <span>Converse com várias pessoas ao mesmo tempo</span>
           </span>
           <span className={styles.groupCtaArrow} aria-hidden="true">
-            ›
+            <Icon name="chevronRight" size={20} />
           </span>
         </Link>
       )}

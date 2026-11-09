@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { EmptyState, ErrorState, LoadingState } from '@/components/feedback';
 import { Avatar } from '@/components/ui/Avatar';
+import { Icon } from '@/components/ui/Icon';
 import { useAsync } from '@/hooks/useAsync';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import {
@@ -10,6 +11,7 @@ import {
   searchColleagues,
   type FilterOption,
 } from '@/services/colleagueService';
+import { departmentIcon, tintFor } from '@/utils/visual';
 import { colleaguePath } from '@/app/routes';
 import styles from './PeoplePage.module.css';
 
@@ -116,20 +118,21 @@ export function PeoplePage() {
           {data.length} {data.length === 1 ? 'colaborador' : 'colaboradores'}
           {hasCriteria && ' encontrados'}
         </p>
-        <ul className={styles.list}>
+        {/* Grade de cartões em 2 colunas (estilo do app de referência) */}
+        <ul className={styles.grid}>
           {data.map((person) => (
             <li key={person.userId}>
-              <Link to={colleaguePath(person.userId)} className={styles.item}>
-                <Avatar name={person.fullName} size={48} photoPath={person.avatarPath} />
-                <div className={styles.body}>
-                  <span className={styles.name}>{person.fullName}</span>
-                  <span className={styles.details}>
-                    {[person.jobTitle, person.department].filter(Boolean).join(' · ') || person.bio || person.email}
-                  </span>
-                </div>
-                <span className={styles.chevron} aria-hidden="true">
-                  ›
+              <Link to={colleaguePath(person.userId)} className={styles.card}>
+                <span className={styles.cardPhoto} style={{ background: tintFor(person.fullName) }}>
+                  <Avatar name={person.fullName} size={72} photoPath={person.avatarPath} />
                 </span>
+                <span className={styles.name}>{person.fullName}</span>
+                <span className={styles.details}>{person.jobTitle || person.bio || person.email}</span>
+                {person.department && (
+                  <span className={styles.department}>
+                    <span aria-hidden="true">{departmentIcon(person.department)}</span> {person.department}
+                  </span>
+                )}
               </Link>
             </li>
           ))}
@@ -141,7 +144,7 @@ export function PeoplePage() {
   return (
     <section className={styles.page}>
       <form className={styles.searchBox} role="search" onSubmit={(e) => e.preventDefault()}>
-        <span aria-hidden="true">🔍</span>
+        <Icon name="search" size={20} />
         <input
           type="search"
           className={styles.input}

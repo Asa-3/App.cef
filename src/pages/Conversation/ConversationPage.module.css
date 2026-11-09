@@ -2,10 +2,7 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background:
-    radial-gradient(circle at 10% 20%, rgba(52, 131, 250, 0.08), transparent 40%),
-    radial-gradient(circle at 90% 70%, rgba(52, 131, 250, 0.08), transparent 40%),
-    var(--color-bg);
+  background: var(--color-bg);
 }
 .title {
   font-size: var(--font-size-md);
@@ -30,7 +27,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: 6px;
 }
 .row {
   display: flex;
@@ -40,18 +37,18 @@
 }
 .bubble {
   max-width: 82%;
-  padding: var(--space-2) var(--space-3) var(--space-1);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  padding: 10px 14px 6px;
+  border-radius: 22px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 .theirs .bubble {
   background: var(--color-surface);
-  border-top-left-radius: 4px;
+  border-bottom-left-radius: 6px;
 }
 .mine .bubble {
   background: var(--color-primary);
   color: #fff;
-  border-top-right-radius: 4px;
+  border-bottom-right-radius: 6px;
 }
 .sender {
   display: block;
@@ -94,8 +91,10 @@
   position: sticky;
   bottom: 0;
   z-index: 5;
-  padding: var(--space-2) var(--space-2) calc(env(safe-area-inset-bottom) + var(--space-2));
-  background: var(--color-bg);
+  padding: var(--space-3) var(--space-3) calc(env(safe-area-inset-bottom) + var(--space-3));
+  background: var(--color-surface);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
 }
 .sendError {
   margin: 0 var(--space-1) var(--space-2);
@@ -112,10 +111,10 @@
   min-width: 0;
   min-height: var(--tap-target);
   max-height: 140px;
-  padding: 12px var(--space-4);
-  border: 2px solid var(--color-border);
+  padding: 13px var(--space-4);
+  border: 1.5px solid transparent;
   border-radius: 24px;
-  background: var(--color-surface);
+  background: var(--color-field);
   color: var(--color-text);
   font: inherit;
   font-size: 16px; /* evita zoom no iPhone */
@@ -125,6 +124,7 @@
 }
 .input:focus {
   border-color: var(--color-primary);
+  background: var(--color-surface);
 }
 .sendButton {
   flex-shrink: 0;
