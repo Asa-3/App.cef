@@ -17,7 +17,7 @@ body {
   font-size: var(--font-size-md);
   line-height: 1.5;
   color: var(--color-text);
-  background: var(--color-bg);
+  background: var(--gradient-page), var(--color-bg);
   overscroll-behavior-y: none;
 }
 

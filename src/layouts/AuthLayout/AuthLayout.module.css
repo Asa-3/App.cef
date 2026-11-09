@@ -7,18 +7,8 @@
   align-items: center;
   padding: calc(env(safe-area-inset-top) + var(--space-8)) var(--space-4)
     calc(env(safe-area-inset-bottom) + var(--space-6));
-  background: var(--color-bg);
+  background: var(--gradient-page), var(--color-bg);
   color: var(--color-text);
-}
-
-/* Faixa amarela no topo, com a base arredondada; o cartão fica por cima dela */
-.band {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: calc(env(safe-area-inset-top) + 260px);
-  background: var(--color-header);
-  border-radius: 0 0 50% 50% / 0 0 48px 48px;
-  pointer-events: none;
 }
 
 .brand {
@@ -29,7 +19,7 @@
   gap: var(--space-2);
   margin-bottom: var(--space-6);
   text-align: center;
-  color: var(--color-on-header);
+  color: var(--color-on-hero);
 }
 .logo {
   display: grid;
@@ -45,7 +35,7 @@
   font-size: var(--font-size-xl);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--color-brand-navy);
+  color: var(--color-hero-title);
 }
 .tagline {
   font-size: var(--font-size-sm);

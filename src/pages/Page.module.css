@@ -20,9 +20,8 @@
 .hero {
   padding: var(--space-6) var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--color-header);
-  color: var(--color-on-header);
-  box-shadow: var(--shadow-card);
+  background: transparent;
+  color: var(--color-on-hero);
 }
 .heroSmall {
   font-size: var(--font-size-sm);

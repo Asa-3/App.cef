@@ -7,14 +7,14 @@
   align-items: center;
   padding: calc(env(safe-area-inset-top) + var(--space-6)) var(--space-4)
     calc(env(safe-area-inset-bottom) + var(--space-6));
-  background: var(--color-header);
-  color: var(--color-on-header);
+  background: var(--gradient-page), var(--color-bg);
+  color: var(--color-on-hero);
 }
 .blob {
   position: absolute;
   border-radius: 50%;
   filter: blur(40px);
-  opacity: 0.55;
+  opacity: 0;
   pointer-events: none;
 }
 .blobOne {
