@@ -1,7 +1,8 @@
 /* Design tokens: cores, espaçamentos e tamanhos. Altere aqui para mudar o app inteiro. */
 :root {
-  /* "only light" impede o Chrome/Android de escurecer o app no modo noturno */
-  color-scheme: only light;
+  /* O app declara suporte a claro e escuro para o navegador do celular (Samsung Internet, Chrome)
+     não escurecer a página sozinho; mas usa sempre as mesmas cores do modo dia. */
+  color-scheme: light dark;
 
   /* Paleta inspirada no Mercado Livre: topo amarelo, ações em azul, fundo cinza claro */
   --color-brand-yellow: #ffe600;
