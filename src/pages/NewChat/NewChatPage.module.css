@@ -79,7 +79,7 @@
   text-align: left;
 }
 .row:active {
-  background: rgba(124, 58, 237, 0.08);
+  background: rgba(52, 131, 250, 0.08);
 }
 .row:focus-visible {
   outline: none;
@@ -95,7 +95,7 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: var(--gradient-brand);
+  background: var(--color-primary);
   font-size: 1.3rem;
 }
 .rowBody {

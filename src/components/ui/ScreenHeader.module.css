@@ -7,9 +7,9 @@
   gap: var(--space-1);
   min-height: calc(var(--header-height) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) var(--space-2) 0 var(--space-1);
-  background: var(--gradient-brand);
-  color: var(--color-on-primary);
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+  background: var(--color-header);
+  color: var(--color-on-header);
+  box-shadow: var(--header-shadow);
 }
 .back {
   flex-shrink: 0;
@@ -23,7 +23,7 @@
   color: inherit;
 }
 .back:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid currentColor;
 }
 .content {
   flex: 1;

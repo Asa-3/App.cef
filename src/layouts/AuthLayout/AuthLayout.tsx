@@ -2,12 +2,11 @@ import { Outlet } from 'react-router';
 import { env } from '@/config/env';
 import styles from './AuthLayout.module.css';
 
-/** Fundo em degradê com o logo no topo e o formulário num cartão. */
+/** Faixa amarela no topo com o logo e o formulário num cartão branco. */
 export function AuthLayout() {
   return (
     <div className={styles.screen}>
-      <span className={`${styles.blob} ${styles.blobOne}`} aria-hidden="true" />
-      <span className={`${styles.blob} ${styles.blobTwo}`} aria-hidden="true" />
+      <span className={styles.band} aria-hidden="true" />
 
       <header className={styles.brand}>
         <div className={styles.logo} aria-hidden="true">

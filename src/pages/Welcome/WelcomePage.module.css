@@ -7,8 +7,8 @@
   align-items: center;
   padding: calc(env(safe-area-inset-top) + var(--space-6)) var(--space-4)
     calc(env(safe-area-inset-bottom) + var(--space-6));
-  background: var(--gradient-hero);
-  color: #fff;
+  background: var(--color-header);
+  color: var(--color-on-header);
 }
 .blob {
   position: absolute;
@@ -22,14 +22,14 @@
   height: 240px;
   top: -70px;
   left: -80px;
-  background: #22d3ee;
+  background: #ffffff;
 }
 .blobTwo {
   width: 280px;
   height: 280px;
   bottom: -110px;
   right: -100px;
-  background: #facc15;
+  background: #fff8a8;
 }
 
 .intro {
@@ -109,7 +109,7 @@
 .current .dotNumber,
 .done .dotNumber {
   border-color: transparent;
-  background: var(--gradient-brand);
+  background: var(--color-primary);
   color: #fff;
 }
 .current .dotLabel {
@@ -142,7 +142,7 @@
   position: relative;
 }
 .photoWrapper > span {
-  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 8px 24px rgba(52, 131, 250, 0.3);
 }
 .photoButton {
   position: absolute;

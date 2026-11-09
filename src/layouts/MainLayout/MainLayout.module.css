@@ -12,9 +12,9 @@
   padding: env(safe-area-inset-top) var(--space-4) 0;
   display: flex;
   align-items: center;
-  background: var(--gradient-brand);
-  color: var(--color-on-primary);
-  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.3);
+  background: var(--color-header);
+  color: var(--color-on-header);
+  box-shadow: var(--header-shadow);
 }
 
 .headerAction {
@@ -28,10 +28,10 @@
   color: inherit;
 }
 .headerAction:active {
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--header-overlay);
 }
 .headerAction:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid currentColor;
 }
 
 .title {
@@ -83,7 +83,7 @@
 .active > span:first-child {
   padding: 2px 16px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.15), rgba(225, 29, 116, 0.18));
+  background: linear-gradient(135deg, rgba(52, 131, 250, 0.15), rgba(52, 131, 250, 0.18));
 }
 
 .pushRight {
@@ -115,7 +115,7 @@
   font-weight: 600;
 }
 .menuItem:active {
-  background: rgba(124, 58, 237, 0.08);
+  background: rgba(52, 131, 250, 0.08);
 }
 .menuItem:focus-visible {
   outline: none;

@@ -5,11 +5,11 @@ import { getInitials } from '@/utils/format';
 import styles from './Avatar.module.css';
 
 const GRADIENTS = [
-  'linear-gradient(135deg, #7c3aed, #e11d74)',
-  'linear-gradient(135deg, #e11d74, #ff9f1c)',
-  'linear-gradient(135deg, #0ea5e9, #7c3aed)',
-  'linear-gradient(135deg, #10b981, #0ea5e9)',
-  'linear-gradient(135deg, #f43f5e, #f59e0b)',
+  'linear-gradient(135deg, #3483fa, #2968c8)',
+  'linear-gradient(135deg, #2d3277, #3483fa)',
+  'linear-gradient(135deg, #00a650, #00875a)',
+  'linear-gradient(135deg, #ff7733, #f04449)',
+  'linear-gradient(135deg, #7a5af8, #2d3277)',
 ];
 
 type AvatarProps = {

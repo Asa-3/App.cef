@@ -20,8 +20,8 @@
 .hero {
   padding: var(--space-6) var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--gradient-hero);
-  color: #fff;
+  background: var(--color-header);
+  color: var(--color-on-header);
   box-shadow: var(--shadow-card);
 }
 .heroSmall {
@@ -38,7 +38,7 @@
   margin-top: var(--space-2);
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--header-overlay);
   font-weight: 700;
 }
 .callout {
@@ -47,8 +47,8 @@
   align-items: center;
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, rgba(255, 159, 28, 0.18), rgba(225, 29, 116, 0.14));
-  border: 1px solid rgba(225, 29, 116, 0.3);
+  background: linear-gradient(135deg, rgba(255, 230, 0, 0.35), rgba(52, 131, 250, 0.14));
+  border: 1px solid rgba(52, 131, 250, 0.3);
   font-size: var(--font-size-sm);
 }
 .callout > span:first-child {
