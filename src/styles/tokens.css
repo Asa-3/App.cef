@@ -1,7 +1,7 @@
 /* Design tokens: cores, espaçamentos e tamanhos. Altere aqui para mudar o app inteiro. */
 :root {
-  /* O app é sempre claro (fundo branco, texto escuro), mesmo com o celular no modo escuro */
-  color-scheme: light;
+  /* "only light" impede o Chrome/Android de escurecer o app no modo noturno */
+  color-scheme: only light;
 
   /* Paleta inspirada no Mercado Livre: topo amarelo, ações em azul, fundo cinza claro */
   --color-brand-yellow: #ffe600;
