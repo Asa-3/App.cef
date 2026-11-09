@@ -5,20 +5,21 @@
 }
 .label {
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--color-text);
 }
 .inputWrapper {
   display: flex;
   align-items: center;
-  min-height: var(--tap-target);
-  background: var(--color-surface);
-  border: 2px solid var(--color-border);
+  min-height: 52px;
+  background: var(--color-field);
+  border: 1.5px solid transparent;
   border-radius: var(--radius-md);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .inputWrapper:focus-within {
   border-color: var(--color-primary);
+  background: var(--color-surface);
   box-shadow: var(--focus-ring);
 }
 .hasError,
@@ -29,7 +30,7 @@
   flex: 1;
   min-width: 0;
   height: 100%;
-  min-height: calc(var(--tap-target) - 4px);
+  min-height: 49px;
   padding: 0 var(--space-4);
   border: 0;
   background: transparent;

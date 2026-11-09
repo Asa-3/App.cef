@@ -14,13 +14,17 @@
   --color-header: var(--color-brand-yellow);
   --color-on-header: #333333;
   --header-overlay: rgba(0, 0, 0, 0.08);
-  --header-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  --header-shadow: none; /* o topo emenda com o degradê do fundo */
+  /* Fundo das telas: amarelo no topo clareando até quase branco */
+  --gradient-page: linear-gradient(180deg, #ffe600 0px, #ffe600 96px, #fff7b0 230px, #f5f5f5 420px);
+  --color-on-hero: #333333; /* texto sobre o degradê */
+  --color-hero-title: var(--color-brand-navy);
 
-  --color-bg: #ededed;
+  --color-bg: #f5f5f5;
   --color-surface: #ffffff;
   --color-text: #333333;
   --color-text-muted: #666666;
-  --color-border: #dcdcdc;
+  --color-border: #e6e6e6;
   --color-danger: #d42a2a;
   --color-danger-bg: #fdecec;
   --color-success: #00a650;
@@ -34,9 +38,22 @@
   --space-6: 24px;
   --space-8: 32px;
 
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.12);
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.08);
+  --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.06);
+
+  /* Campos de texto preenchidos (sem borda dura) */
+  --color-field: #f2f3f5;
+
+  /* Tons pastel para cartões e ícones de categoria */
+  --tint-yellow: #fff7c2;
+  --tint-blue: #e3eeff;
+  --tint-green: #ddf5e8;
+  --tint-orange: #ffe9dc;
+  --tint-purple: #ece7ff;
+  --tint-pink: #ffe4ee;
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
@@ -44,7 +61,7 @@
   --font-size-xl: 1.75rem;
 
   --header-height: 56px;
-  --bottom-nav-height: 64px;
+  --bottom-nav-height: 68px;
   --tap-target: 48px; /* tamanho mínimo de toque */
   --content-max-width: 640px;
 }
@@ -64,5 +81,16 @@
     --color-success-bg: #0f2a1c;
     --focus-ring: 0 0 0 3px rgba(110, 168, 255, 0.5);
     --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --gradient-page: linear-gradient(180deg, rgba(255, 230, 0, 0.22) 0px, rgba(255, 230, 0, 0) 360px);
+    --color-on-hero: var(--color-text);
+    --color-hero-title: var(--color-text);
+    --color-field: #2a2a2a;
+    --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.4);
+    --tint-yellow: #3a3510;
+    --tint-blue: #16263f;
+    --tint-green: #12301f;
+    --tint-orange: #3a2414;
+    --tint-purple: #261f42;
+    --tint-pink: #3a1826;
   }
 }

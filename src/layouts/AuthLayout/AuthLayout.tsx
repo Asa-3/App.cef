@@ -2,12 +2,10 @@ import { Outlet } from 'react-router';
 import { env } from '@/config/env';
 import styles from './AuthLayout.module.css';
 
-/** Faixa amarela no topo com o logo e o formulário num cartão branco. */
+/** Fundo amarelo que clareia para baixo, com o logo e o formulário num cartão branco. */
 export function AuthLayout() {
   return (
     <div className={styles.screen}>
-      <span className={styles.band} aria-hidden="true" />
-
       <header className={styles.brand}>
         <div className={styles.logo} aria-hidden="true">
           <svg viewBox="0 0 64 64" width="40" height="40">

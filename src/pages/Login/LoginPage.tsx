@@ -36,8 +36,8 @@ export function LoginPage() {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <h2 className={styles.title}>Entrar</h2>
-      <p className={styles.subtitle}>Use o e-mail e a senha cadastrados pela TI.</p>
+      <h2 className={styles.title}>Bem-vindo de volta 👋</h2>
+      <p className={styles.subtitle}>Entre com o e-mail e a senha cadastrados pela TI.</p>
 
       {formError && <Alert variant="error">{formError}</Alert>}
 
@@ -69,15 +69,15 @@ export function LoginPage() {
         }}
       />
 
-      <Button type="submit" fullWidth isLoading={isSubmitting}>
-        {isSubmitting ? 'Entrando...' : 'Entrar'}
-      </Button>
-
-      <div className={styles.links}>
+      <div className={styles.linksEnd}>
         <Link to={ROUTES.forgotPassword} className={styles.link}>
           Esqueci minha senha
         </Link>
       </div>
+
+      <Button type="submit" fullWidth isLoading={isSubmitting}>
+        {isSubmitting ? 'Entrando...' : 'Entrar'}
+      </Button>
 
       <p className={styles.footnote}>Ainda não tem acesso? Fale com a equipe de TI.</p>
     </form>
