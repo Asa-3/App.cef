@@ -26,12 +26,7 @@
 @keyframes pulse {
   to { opacity: 0.25; }
 }
-@media (prefers-color-scheme: dark) {
-  .problem {
-    background: #3a2a0f;
-    color: #ffc46b;
-  }
-}
+
 @media (prefers-reduced-motion: reduce) {
   .dot { animation: none; }
 }
