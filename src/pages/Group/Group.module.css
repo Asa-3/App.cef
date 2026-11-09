@@ -69,8 +69,8 @@
   margin: 0 var(--space-4);
   padding: var(--space-6) var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--gradient-hero);
-  color: #fff;
+  background: var(--color-header);
+  color: var(--color-on-header);
   text-align: center;
   box-shadow: var(--shadow-card);
 }
@@ -89,10 +89,10 @@
 .linkButton {
   min-height: 36px;
   padding: 0 var(--space-4);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(0, 0, 0, 0.35);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.5);
+  color: inherit;
   font: inherit;
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -173,7 +173,7 @@
   flex-shrink: 0;
   padding: 2px 8px;
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(124, 58, 237, 0.14), rgba(225, 29, 116, 0.14));
+  background: linear-gradient(135deg, rgba(52, 131, 250, 0.14), rgba(52, 131, 250, 0.14));
   color: var(--color-primary);
   font-size: 0.7rem;
   font-weight: 800;
@@ -234,7 +234,7 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: var(--gradient-brand);
+  background: var(--color-primary);
   color: #fff;
   font-size: 1.4rem;
 }
@@ -270,9 +270,9 @@
   height: 60px;
   border: 0;
   border-radius: 50%;
-  background: var(--gradient-brand);
+  background: var(--color-primary);
   color: #fff;
-  box-shadow: 0 10px 24px rgba(225, 29, 116, 0.4);
+  box-shadow: 0 10px 24px rgba(52, 131, 250, 0.4);
 }
 .fab:active:not(:disabled) {
   transform: scale(0.94);
@@ -316,7 +316,7 @@
   height: var(--tap-target);
   border: 3px solid #fff;
   border-radius: 50%;
-  background: var(--color-highlight);
+  background: var(--color-surface);
   font-size: 1.2rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
@@ -325,12 +325,12 @@
 }
 .photoButton:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8);
+  box-shadow: var(--focus-ring);
 }
 .photoSpinner {
   width: 20px;
   height: 20px;
-  border: 2px solid #fff;
+  border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
   animation: fab-spin 0.7s linear infinite;
@@ -429,10 +429,10 @@
   overflow: hidden;
   border: 0;
   border-radius: 50%;
-  background: var(--gradient-brand);
+  background: var(--color-primary);
   color: #fff;
   font-size: 2rem;
-  box-shadow: 0 8px 20px rgba(225, 29, 116, 0.3);
+  box-shadow: 0 8px 20px rgba(52, 131, 250, 0.3);
 }
 .newGroupPhotoButton:focus-visible {
   outline: none;

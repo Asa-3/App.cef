@@ -19,9 +19,9 @@
   box-shadow: var(--focus-ring);
 }
 .primary {
-  background: var(--gradient-brand);
+  background: var(--color-primary);
   color: var(--color-on-primary);
-  box-shadow: 0 6px 16px rgba(225, 29, 116, 0.3);
+  box-shadow: 0 6px 16px rgba(52, 131, 250, 0.3);
 }
 .primary:hover:not(:disabled) {
   filter: brightness(1.08);

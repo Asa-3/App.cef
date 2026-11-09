@@ -1,24 +1,31 @@
 /* Design tokens: cores, espaçamentos e tamanhos. Altere aqui para mudar o app inteiro. */
 :root {
-  /* Paleta vibrante: violeta → pink → laranja */
-  --color-primary: #7c3aed;
-  --color-primary-strong: #6d28d9;
-  --color-accent: #e11d74;
-  --color-highlight: #ff9f1c;
-  --color-on-primary: #ffffff;
-  --gradient-brand: linear-gradient(135deg, #7c3aed 0%, #e11d74 100%);
-  --gradient-hero: linear-gradient(160deg, #6d28d9 0%, #c026d3 45%, #e11d74 75%, #ff9f1c 100%);
+  /* Paleta inspirada no Mercado Livre: topo amarelo, ações em azul, fundo cinza claro */
+  --color-brand-yellow: #ffe600;
+  --color-brand-navy: #2d3277;
 
-  --color-bg: #f6f3ff;
+  --color-primary: #3483fa; /* botões, balões e destaques */
+  --color-primary-strong: #2968c8;
+  --color-accent: #2968c8; /* textos e links em azul (mais contraste) */
+  --color-highlight: #ffe600;
+  --color-on-primary: #ffffff;
+
+  /* Topo das telas e áreas de destaque (perfil, grupo, login) */
+  --color-header: var(--color-brand-yellow);
+  --color-on-header: #333333;
+  --header-overlay: rgba(0, 0, 0, 0.08);
+  --header-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+
+  --color-bg: #ededed;
   --color-surface: #ffffff;
-  --color-text: #1c1530;
-  --color-text-muted: #5f5675;
-  --color-border: #e4dcf5;
-  --color-danger: #d61f45;
-  --color-danger-bg: #ffe8ee;
-  --color-success: #0f8a5f;
-  --color-success-bg: #e2f8ef;
-  --focus-ring: 0 0 0 3px rgba(124, 58, 237, 0.35);
+  --color-text: #333333;
+  --color-text-muted: #666666;
+  --color-border: #dcdcdc;
+  --color-danger: #d42a2a;
+  --color-danger-bg: #fdecec;
+  --color-success: #00a650;
+  --color-success-bg: #e6f7ee;
+  --focus-ring: 0 0 0 3px rgba(52, 131, 250, 0.4);
 
   --space-1: 4px;
   --space-2: 8px;
@@ -29,7 +36,7 @@
 
   --radius-md: 12px;
   --radius-lg: 20px;
-  --shadow-card: 0 12px 32px rgba(76, 29, 149, 0.18);
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.12);
   --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
@@ -44,17 +51,18 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-primary: #a78bfa;
-    --color-bg: #130f1f;
-    --color-surface: #1e1830;
-    --color-text: #f1ecff;
-    --color-text-muted: #b3a9cc;
-    --color-border: #342b4d;
-    --color-danger: #ff6b8a;
-    --color-danger-bg: #3a1622;
-    --color-success: #4fd6a1;
-    --color-success-bg: #10291f;
-    --focus-ring: 0 0 0 3px rgba(167, 139, 250, 0.45);
-    --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --color-primary: #3483fa;
+    --color-accent: #6ea8ff;
+    --color-bg: #121212;
+    --color-surface: #1f1f1f;
+    --color-text: #f2f2f2;
+    --color-text-muted: #a8a8a8;
+    --color-border: #333333;
+    --color-danger: #ff6b6b;
+    --color-danger-bg: #3a1616;
+    --color-success: #39d98a;
+    --color-success-bg: #0f2a1c;
+    --focus-ring: 0 0 0 3px rgba(110, 168, 255, 0.5);
+    --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.5);
   }
 }

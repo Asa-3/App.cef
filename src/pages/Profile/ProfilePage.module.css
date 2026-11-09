@@ -10,8 +10,8 @@
   gap: var(--space-2);
   padding: var(--space-6) var(--space-4);
   border-radius: var(--radius-lg);
-  background: var(--gradient-hero);
-  color: #fff;
+  background: var(--color-header);
+  color: var(--color-on-header);
   text-align: center;
   box-shadow: var(--shadow-card);
 }
@@ -32,7 +32,7 @@
   height: var(--tap-target);
   border: 3px solid #fff;
   border-radius: 50%;
-  background: var(--color-highlight);
+  background: var(--color-surface);
   font-size: 1.2rem;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
@@ -41,7 +41,7 @@
 }
 .photoButton:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.8);
+  box-shadow: var(--focus-ring);
 }
 .fileInput {
   position: absolute;
@@ -53,7 +53,7 @@
 .spinner {
   width: 20px;
   height: 20px;
-  border: 2px solid #fff;
+  border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
@@ -71,10 +71,10 @@
 .removePhoto {
   min-height: 36px;
   padding: 0 var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(0, 0, 0, 0.35);
   border-radius: 999px;
   background: transparent;
-  color: #fff;
+  color: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
 }
@@ -156,11 +156,11 @@
   height: 40px;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--header-overlay);
   font-size: 1rem;
 }
 .nameEdit:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid currentColor;
 }
 .nameForm {
   display: flex;
@@ -172,10 +172,10 @@
 .nameInput {
   min-height: var(--tap-target);
   padding: 0 var(--space-4);
-  border: 2px solid rgba(255, 255, 255, 0.7);
+  border: 2px solid rgba(0, 0, 0, 0.15);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.95);
-  color: #1c1530;
+  background: #fff;
+  color: #333;
   font: inherit;
   font-size: 16px;
   font-weight: 700;
@@ -183,13 +183,14 @@
   outline: none;
 }
 .nameInput:focus {
-  border-color: #fff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.45);
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
 }
 .nameError {
   padding: var(--space-1) var(--space-3);
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.25);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
@@ -207,14 +208,14 @@
   font-size: var(--font-size-sm);
 }
 .nameCancel {
-  border: 1px solid rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.35);
   background: transparent;
-  color: #fff;
+  color: inherit;
 }
 .nameSave {
   border: 0;
-  background: #fff;
-  color: var(--color-accent);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 .nameSave:disabled,
 .nameCancel:disabled {
