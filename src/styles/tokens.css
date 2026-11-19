@@ -13,6 +13,7 @@
   --color-accent: #2968c8; /* textos e links em azul (mais contraste) */
   --color-highlight: #ffe600;
   --color-on-primary: #ffffff;
+  --color-receipt-read: #7ce0ff; /* 3 listras de "lida" (azul-claro: aparece sobre o balão azul) */
 
   /* Topo das telas e áreas de destaque (perfil, grupo, login) */
   --color-header: var(--color-brand-yellow);

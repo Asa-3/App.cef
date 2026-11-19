@@ -51,6 +51,8 @@
 |---|---|---|
 | 5.1 | Com o app aberto: contador de não lidas na aba Mensagens, aviso no topo da tela, número na aba do navegador e no ícone do app | 🔄 em revisão |
 | 5.2 | Com o app fechado: notificações push (Android, computador; iPhone com o app instalado na tela inicial) | ✅ em produção |
+| 5.3 | Aviso de atividade: "você foi adicionado a um grupo" (aviso no topo ou notificação do sistema com o app aberto) | 🔄 em revisão (script 20261119120000) |
+| 5.4 | Confirmação de envio, entrega e leitura com listras no balão: 1 listra enviada, 2 entregue, 3 azuis lida (em grupo: quando todos receberam/leram) | 🔄 em revisão (script 20261119120000) |
 
 ## Sprint 6: Mídia
 | # | História | Status |
@@ -63,7 +65,7 @@
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.
 2. **Conversas 1:1:** lista de conversas, tela de chat, envio e recebimento em tempo real.
-3. **Status da mensagem:** enviada ✓, entregue ✓✓, lida (✓✓ azul), e "digitando...".
+3. **Status da mensagem:** enviada (1 listra), entregue (2 listras), lida (3 listras azuis): feito na história 5.4. Falta o "digitando...".
 4. **Grupos:** criar grupo, administradores, grupos por setor.
 5. **Mídia:** fotos, documentos e áudio (Supabase Storage).
 6. **Comunicados:** canal oficial da empresa em que só pessoas autorizadas publicam.
