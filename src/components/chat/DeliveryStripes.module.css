@@ -1,0 +1,16 @@
+/* O balão das minhas mensagens é azul: as listras ficam brancas e, quando lida, azul-claro vivo */
+.stripes {
+  flex-shrink: 0;
+  display: block;
+  overflow: visible;
+}
+.stripe {
+  fill: rgba(255, 255, 255, 0.72);
+  transition: fill 0.2s ease;
+}
+.read .stripe {
+  fill: var(--color-receipt-read);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stripe { transition: none; }
+}
