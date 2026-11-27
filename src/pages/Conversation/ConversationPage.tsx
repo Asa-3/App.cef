@@ -7,15 +7,16 @@ import { ConnectionBanner, EmptyState, ErrorState, LoadingState } from '@/compon
 import { Alert } from '@/components/ui/Alert';
 import { Avatar } from '@/components/ui/Avatar';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
-import { AudioMessage, ImageMessage } from '@/components/chat/MessageMedia';
+import { AudioMessage, FileBadge, FileMessage, ImageMessage } from '@/components/chat/MessageMedia';
 import { DeliveryStripes } from '@/components/chat/DeliveryStripes';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversationMessages } from '@/hooks/useConversationMessages';
 import { useMessageReceipts } from '@/hooks/useMessageReceipts';
 import { formatDuration, isVoiceRecordingSupported, useVoiceRecorder, type RecordedAudio } from '@/hooks/useVoiceRecorder';
-import { MESSAGE_MAX_LENGTH } from '@/services/conversationService';
+import { MESSAGE_MAX_LENGTH, canSendFiles } from '@/services/conversationService';
 import { getDataErrorMessage } from '@/services/searchService';
 import { formatTime } from '@/utils/format';
+import { CHAT_FILE_ACCEPT, fileKindOf, formatFileSize, prepareChatFile, type PreparedFile } from '@/utils/file';
 import styles from './ConversationPage.module.css';
 
 const NEAR_BOTTOM_PX = 160;
@@ -95,6 +96,73 @@ export function ConversationPage() {
   function showMediaError(err: unknown) {
     setSendError(err instanceof Error && !('code' in err) && !('statusCode' in err) ? err.message : getDataErrorMessage(err));
   }
+
+  // ---------- Arquivo (JPG ou PDF): escolher, confirmar e enviar ----------
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const confirmSendRef = useRef<HTMLButtonElement>(null);
+  const [pendingFile, setPendingFile] = useState<PreparedFile | null>(null);
+
+  function handleOpenFilePicker() {
+    setSendError(undefined);
+    if (!canSendFiles()) {
+      setSendError('O envio de arquivos ainda não foi ativado no servidor. Avise a equipe de TI.');
+      return;
+    }
+    fileInputRef.current?.click();
+  }
+
+  function handlePickFile(file: File | undefined) {
+    if (fileInputRef.current) fileInputRef.current.value = ''; // permite escolher o mesmo arquivo de novo
+    if (!file) return;
+    setSendError(undefined);
+    try {
+      setPendingFile(prepareChatFile(file));
+    } catch (err) {
+      showMediaError(err);
+    }
+  }
+
+  function discardPendingFile() {
+    if (isSending) return;
+    setPendingFile(null);
+    setSendError(undefined);
+  }
+
+  async function handleSendFile() {
+    if (!pendingFile || !user || isSending) return;
+    setIsSending(true);
+    setSendError(undefined);
+    try {
+      await sendMedia(user.id, { kind: 'file', blob: pendingFile.blob, mime: pendingFile.mime, name: pendingFile.name });
+      setPendingFile(null);
+    } catch (err) {
+      showMediaError(err);
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  // Confirmação aberta: foco no botão de enviar, Esc cancela e a conversa atrás não rola
+  const isSendingRef = useRef(false);
+  isSendingRef.current = isSending;
+  const isFileSheetOpen = pendingFile !== null;
+  useEffect(() => {
+    if (!isFileSheetOpen) return;
+    confirmSendRef.current?.focus();
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape' && !isSendingRef.current) {
+        setPendingFile(null);
+        setSendError(undefined);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isFileSheetOpen]);
 
   // ---------- Áudio: tocar no microfone grava; enviar ou descartar ----------
   async function sendAudio(audio: RecordedAudio | null) {
@@ -178,6 +246,8 @@ export function ConversationPage() {
                     <ImageMessage attachment={message.attachment} />
                   ) : message.kind === 'audio' && message.attachment ? (
                     <AudioMessage attachment={message.attachment} isMine={isMine} />
+                  ) : message.kind === 'file' && message.attachment ? (
+                    <FileMessage attachment={message.attachment} isMine={isMine} />
                   ) : (
                     <p className={styles.text}>{message.body}</p>
                   )}
@@ -275,6 +345,34 @@ export function ConversationPage() {
             </div>
           ) : (
           <form className={styles.composerForm} onSubmit={handleSend}>
+            {/* Anexar arquivo: só JPG ou PDF */}
+            <button
+              type="button"
+              className={styles.iconButton}
+              onClick={handleOpenFilePicker}
+              disabled={isSending}
+              aria-label="Enviar arquivo JPG ou PDF"
+            >
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+                <path
+                  d="M20 11.5l-7.8 7.8a5 5 0 0 1-7.1-7.1l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={CHAT_FILE_ACCEPT}
+              className={styles.fileInput}
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(e) => handlePickFile(e.target.files?.[0])}
+            />
             <textarea
               className={styles.input}
               placeholder="Mensagem"
@@ -317,6 +415,43 @@ export function ConversationPage() {
           </form>
           )}
         </footer>
+      )}
+
+      {/* Confirmação antes de enviar o arquivo (mensagens não podem ser apagadas depois) */}
+      {pendingFile && (
+        <div className={styles.sheetBackdrop} onClick={discardPendingFile}>
+          <div
+            className={styles.sheet}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="file-sheet-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="file-sheet-title" className={styles.sheetTitle}>
+              Enviar arquivo?
+            </h2>
+            <div className={styles.sheetFile}>
+              <FileBadge kind={fileKindOf(pendingFile.mime, pendingFile.name)} />
+              <span className={styles.sheetFileText}>
+                <span className={styles.sheetFileName}>{pendingFile.name}</span>
+                <span className={styles.sheetFileDetails}>
+                  {fileKindOf(pendingFile.mime, pendingFile.name).toUpperCase()} · {formatFileSize(pendingFile.size)}
+                </span>
+              </span>
+            </div>
+            <p className={styles.sheetHint}>Depois de enviado, o arquivo não pode ser apagado.</p>
+            {sendError && <Alert variant="error">{sendError}</Alert>}
+            <div className={styles.sheetActions}>
+              <button type="button" className={styles.sheetCancel} onClick={discardPendingFile} disabled={isSending}>
+                Cancelar
+              </button>
+              <button ref={confirmSendRef} type="button" className={styles.sheetSend} onClick={handleSendFile} disabled={isSending}>
+                {isSending && <span className={styles.spinner} aria-hidden="true" />}
+                {isSending ? 'Enviando...' : 'Enviar'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

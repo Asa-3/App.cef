@@ -6,8 +6,9 @@ const CONTEXT_SIZE = 25; // mensagens carregadas antes e depois da mensagem enco
 const CATCH_UP_LIMIT = 200; // máximo de mensagens recuperadas de uma vez após reconectar
 export const MESSAGE_MAX_LENGTH = 4000;
 
-/** Texto gravado nas mensagens de foto e áudio (aparece na lista, na busca e nos avisos). */
+/** Texto gravado nas mensagens de áudio e arquivo (aparece na lista, na busca e nos avisos). */
 export const AUDIO_MESSAGE_BODY = '🎤 Áudio';
+export const FILE_MESSAGE_PREFIX = '📎 ';
 export const CHAT_MEDIA_BUCKET = 'chat-media';
 
 /** Linha de mensagem como vem do banco (também serve para o evento de tempo real). */
@@ -25,6 +26,8 @@ export type MessageRowData = {
   audio_duration_ms?: number | null;
   image_width?: number | null;
   image_height?: number | null;
+  // Arquivos (JPG/PDF): pode faltar enquanto o script 20261127130000 não for aplicado
+  attachment_name?: string | null;
 };
 type MessageRow = MessageRowData & { sender: { full_name: string } | null };
 
@@ -32,26 +35,35 @@ const BASE_COLUMNS = 'id, conversation_id, sender_id, body, created_at, sender:p
 const MEDIA_COLUMNS =
   'kind, attachment_path, attachment_mime, attachment_size, audio_duration_ms, image_width, image_height';
 
-// Se o banco ainda não tem as colunas de foto/áudio, o app continua funcionando só com texto
-let hasMediaColumns = true;
-const messageColumns = () => (hasMediaColumns ? `${BASE_COLUMNS}, ${MEDIA_COLUMNS}` : BASE_COLUMNS);
+const FILE_COLUMNS = 'attachment_name';
+
+// Colunas que o banco já tem: 2 = texto + áudio + arquivos, 1 = texto + áudio, 0 = só texto.
+// Se faltar alguma (script ainda não aplicado), o app desce um nível e continua funcionando.
+let columnLevel = 2;
+const messageColumns = () =>
+  [BASE_COLUMNS, columnLevel >= 1 ? MEDIA_COLUMNS : '', columnLevel >= 2 ? FILE_COLUMNS : '']
+    .filter(Boolean)
+    .join(', ');
 const isMissingColumn = (error: PostgrestError | null) => error?.code === '42703' || error?.code === 'PGRST204';
 
 type QueryResult = { data: unknown; error: PostgrestError | null };
 
-/** Roda a consulta; se faltar coluna de foto/áudio no banco, repete só com as colunas de texto. */
+/** Roda a consulta; se faltar coluna no banco, repete com menos colunas. */
 async function withMessageColumns(run: (columns: string) => PromiseLike<QueryResult>): Promise<QueryResult> {
-  const result = await run(messageColumns());
-  if (hasMediaColumns && isMissingColumn(result.error)) {
-    hasMediaColumns = false;
-    return run(messageColumns());
+  let result = await run(messageColumns());
+  while (columnLevel > 0 && isMissingColumn(result.error)) {
+    columnLevel -= 1;
+    result = await run(messageColumns());
   }
   return result;
 }
 
+/** false enquanto o script de arquivos (20261127130000) não for aplicado no banco. */
+export const canSendFiles = () => columnLevel >= 2;
+
 /** Monta a mensagem a partir da linha do banco ou do evento de tempo real. */
 export function messageFromRow(row: MessageRowData, senderName: string): Message {
-  const kind: MessageKind = row.kind === 'image' || row.kind === 'audio' ? row.kind : 'text';
+  const kind: MessageKind = row.kind === 'image' || row.kind === 'audio' || row.kind === 'file' ? row.kind : 'text';
   return {
     id: row.id,
     conversationId: row.conversation_id,
@@ -69,6 +81,7 @@ export function messageFromRow(row: MessageRowData, senderName: string): Message
             durationMs: row.audio_duration_ms ?? null,
             width: row.image_width ?? null,
             height: row.image_height ?? null,
+            name: row.attachment_name ?? null,
           }
         : null,
   };
@@ -200,10 +213,15 @@ export async function sendMessage(conversationId: string, body: string): Promise
   return toMessage(data as MessageRow);
 }
 
-// Envio de fotos foi retirado; fotos antigas continuam aparecendo na conversa
-export type AttachmentInput = { kind: 'audio'; blob: Blob; mime: string; durationMs: number };
+// Fotos (tipo image) não são mais enviadas; as antigas continuam aparecendo na conversa.
+// JPG e PDF vão como arquivo (tipo file).
+export type AttachmentInput =
+  | { kind: 'audio'; blob: Blob; mime: string; durationMs: number }
+  | { kind: 'file'; blob: Blob; mime: string; name: string };
 
 const EXTENSIONS: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'application/pdf': 'pdf',
   'audio/webm': 'webm',
   'audio/ogg': 'ogg',
   'audio/mp4': 'm4a',
@@ -212,12 +230,15 @@ const EXTENSIONS: Record<string, string> = {
 };
 
 /**
- * Envia um áudio: primeiro o arquivo vai para o Storage privado
+ * Envia um áudio ou arquivo: primeiro o arquivo vai para o Storage privado
  * (pasta "<conversa>/<quem enviou>/"), depois a mensagem é gravada apontando para ele.
  */
 export async function sendAttachment(conversationId: string, senderId: string, input: AttachmentInput): Promise<Message> {
-  if (!hasMediaColumns) {
+  if (columnLevel < 1) {
     throw new Error('Áudios ainda não foram ativados no servidor. Avise a equipe de TI.');
+  }
+  if (input.kind === 'file' && !canSendFiles()) {
+    throw new Error('O envio de arquivos ainda não foi ativado no servidor. Avise a equipe de TI.');
   }
   const mime = input.mime.split(';')[0].trim();
   const path = `${conversationId}/${senderId}/${crypto.randomUUID()}.${EXTENSIONS[mime] ?? 'bin'}`;
@@ -228,7 +249,10 @@ export async function sendAttachment(conversationId: string, senderId: string, i
     .upload(path, input.blob, { contentType: mime, upsert: false, cacheControl: '31536000' });
   if (upload.error) throw upload.error;
 
-  const details = { body: AUDIO_MESSAGE_BODY, audio_duration_ms: Math.round(input.durationMs) };
+  const details =
+    input.kind === 'file'
+      ? { body: `${FILE_MESSAGE_PREFIX}${input.name}`, attachment_name: input.name }
+      : { body: AUDIO_MESSAGE_BODY, audio_duration_ms: Math.round(input.durationMs) };
 
   const { data, error } = await withMessageColumns((columns) =>
     supabase

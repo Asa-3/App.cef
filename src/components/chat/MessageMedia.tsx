@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useAvatarUrl } from '@/hooks/useAvatarUrl';
 import { formatDuration } from '@/hooks/useVoiceRecorder';
 import type { MessageAttachment } from '@/types';
+import { fileKindOf, formatFileSize } from '@/utils/file';
 import styles from './MessageMedia.module.css';
 
 /** Foto dentro do balão. Tocar abre em tela cheia. */
@@ -158,5 +159,51 @@ export function AudioMessage({ attachment, isMine }: { attachment: MessageAttach
         <span className={styles.audioTime}>{label}</span>
       </div>
     </div>
+  );
+}
+
+/** Ícone do arquivo: folha com a sigla (PDF ou JPG). */
+export function FileBadge({ kind }: { kind: 'pdf' | 'jpg' }) {
+  return (
+    <span className={[styles.fileBadge, kind === 'pdf' ? styles.fileBadgePdf : styles.fileBadgeJpg].join(' ')} aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26">
+        <path d="M6.5 3h7.5l4.5 4.5V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M13.5 3v5h5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+      <span className={styles.fileBadgeLabel}>{kind.toUpperCase()}</span>
+    </span>
+  );
+}
+
+/** Arquivo JPG ou PDF no balão: nome e tamanho. Tocar abre o arquivo numa nova aba. */
+export function FileMessage({ attachment, isMine }: { attachment: MessageAttachment; isMine: boolean }) {
+  const url = useAvatarUrl(attachment.path, 'chat-media');
+  const kind = fileKindOf(attachment.mime, attachment.name);
+  const name = attachment.name || (kind === 'pdf' ? 'Documento PDF' : 'Imagem JPG');
+  const size = formatFileSize(attachment.size);
+  const details = [kind.toUpperCase(), size].filter(Boolean).join(' · ');
+  const className = [styles.file, isMine ? styles.fileMine : ''].join(' ');
+
+  const content = (
+    <>
+      <FileBadge kind={kind} />
+      <span className={styles.fileText}>
+        <span className={styles.fileName}>{name}</span>
+        <span className={styles.fileDetails}>{url ? `${details} · Toque para abrir` : `${details} · Carregando...`}</span>
+      </span>
+    </>
+  );
+
+  if (!url) {
+    return (
+      <span className={[className, styles.fileLoading].join(' ')} aria-busy="true">
+        {content}
+      </span>
+    );
+  }
+  return (
+    <a className={className} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${name} (${details})`}>
+      {content}
+    </a>
   );
 }

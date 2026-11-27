@@ -17,6 +17,7 @@ export type MessageInsertEvent = {
   audio_duration_ms?: number | null;
   image_width?: number | null;
   image_height?: number | null;
+  attachment_name?: string | null; // arquivos JPG/PDF (script 20261127130000)
 };
 
 export type ChannelStatus = 'subscribed' | 'error' | 'closed';
