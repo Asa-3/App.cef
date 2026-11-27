@@ -7,7 +7,6 @@ const CATCH_UP_LIMIT = 200; // máximo de mensagens recuperadas de uma vez após
 export const MESSAGE_MAX_LENGTH = 4000;
 
 /** Texto gravado nas mensagens de foto e áudio (aparece na lista, na busca e nos avisos). */
-export const IMAGE_MESSAGE_BODY = '📷 Foto';
 export const AUDIO_MESSAGE_BODY = '🎤 Áudio';
 export const CHAT_MEDIA_BUCKET = 'chat-media';
 
@@ -201,14 +200,10 @@ export async function sendMessage(conversationId: string, body: string): Promise
   return toMessage(data as MessageRow);
 }
 
-export type AttachmentInput =
-  | { kind: 'image'; blob: Blob; mime: string; width: number; height: number }
-  | { kind: 'audio'; blob: Blob; mime: string; durationMs: number };
+// Envio de fotos foi retirado; fotos antigas continuam aparecendo na conversa
+export type AttachmentInput = { kind: 'audio'; blob: Blob; mime: string; durationMs: number };
 
 const EXTENSIONS: Record<string, string> = {
-  'image/jpeg': 'jpg',
-  'image/png': 'png',
-  'image/webp': 'webp',
   'audio/webm': 'webm',
   'audio/ogg': 'ogg',
   'audio/mp4': 'm4a',
@@ -217,12 +212,12 @@ const EXTENSIONS: Record<string, string> = {
 };
 
 /**
- * Envia uma foto ou áudio: primeiro o arquivo vai para o Storage privado
+ * Envia um áudio: primeiro o arquivo vai para o Storage privado
  * (pasta "<conversa>/<quem enviou>/"), depois a mensagem é gravada apontando para ele.
  */
 export async function sendAttachment(conversationId: string, senderId: string, input: AttachmentInput): Promise<Message> {
   if (!hasMediaColumns) {
-    throw new Error('Fotos e áudios ainda não foram ativados no servidor. Avise a equipe de TI.');
+    throw new Error('Áudios ainda não foram ativados no servidor. Avise a equipe de TI.');
   }
   const mime = input.mime.split(';')[0].trim();
   const path = `${conversationId}/${senderId}/${crypto.randomUUID()}.${EXTENSIONS[mime] ?? 'bin'}`;
@@ -233,10 +228,7 @@ export async function sendAttachment(conversationId: string, senderId: string, i
     .upload(path, input.blob, { contentType: mime, upsert: false, cacheControl: '31536000' });
   if (upload.error) throw upload.error;
 
-  const details =
-    input.kind === 'image'
-      ? { body: IMAGE_MESSAGE_BODY, image_width: Math.round(input.width), image_height: Math.round(input.height) }
-      : { body: AUDIO_MESSAGE_BODY, audio_duration_ms: Math.round(input.durationMs) };
+  const details = { body: AUDIO_MESSAGE_BODY, audio_duration_ms: Math.round(input.durationMs) };
 
   const { data, error } = await withMessageColumns((columns) =>
     supabase
