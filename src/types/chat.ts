@@ -49,9 +49,9 @@ export type Conversation = {
   title: string;
 };
 
-export type MessageKind = 'text' | 'image' | 'audio';
+export type MessageKind = 'text' | 'image' | 'audio' | 'file';
 
-/** Arquivo de uma mensagem de foto ou áudio (guardado no Storage privado chat-media). */
+/** Arquivo de uma mensagem de foto, áudio ou documento (guardado no Storage privado chat-media). */
 export type MessageAttachment = {
   path: string;
   mime: string | null;
@@ -59,6 +59,8 @@ export type MessageAttachment = {
   durationMs: number | null;
   width: number | null;
   height: number | null;
+  /** Nome original do arquivo (só em documentos JPG/PDF). */
+  name: string | null;
 };
 
 export type Message = {
@@ -66,7 +68,7 @@ export type Message = {
   conversationId: string;
   senderId: string;
   senderName: string;
-  /** Em foto/áudio traz "📷 Foto" / "🎤 Áudio" (usado na lista, busca e avisos). */
+  /** Em mídia traz "📷 Foto", "🎤 Áudio" ou "📎 nome.pdf" (usado na lista, busca e avisos). */
   body: string;
   createdAt: string;
   kind: MessageKind;

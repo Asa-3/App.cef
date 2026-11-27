@@ -228,6 +228,14 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
 /* Barra "Gravando 0:12" */
 .recording {
   flex: 1;
@@ -265,4 +273,106 @@
   white-space: nowrap;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
+}
+
+/* Confirmação do arquivo: folha que sobe de baixo (como no WhatsApp) */
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+  border-radius: 24px 24px 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  animation: sheet-up 0.2s ease-out;
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: none; }
+}
+.sheetTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.sheetFile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--color-field);
+}
+.sheetFileText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sheetFileName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sheetFileDetails {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.sheetHint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.sheetActions {
+  display: flex;
+  gap: var(--space-3);
+}
+.sheetCancel,
+.sheetSend {
+  flex: 1;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 800;
+}
+.sheetCancel {
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.sheetSend {
+  border: 0;
+  background: var(--color-primary);
+  color: #fff;
+}
+.sheetCancel:disabled,
+.sheetSend:disabled {
+  opacity: 0.7;
+}
+.sheetCancel:focus-visible,
+.sheetSend:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }

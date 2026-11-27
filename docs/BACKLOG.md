@@ -60,7 +60,8 @@
 | 6.1 | Enviar foto na conversa | ❌ retirado (script 20261127120000; fotos já enviadas continuam visíveis) |
 | 6.2 | Enviar áudio na conversa (tocar no microfone, gravar até 5 min, enviar ou descartar; player com play/pausa e progresso) | 🔄 em revisão (script 20261109120000) |
 | 6.3 | Legenda na foto | ❌ retirado |
-| 6.4 | Enviar documentos (PDF, planilhas) | ⏳ |
+| 6.4 | Enviar arquivo JPG ou PDF na conversa (clipe 📎, até 15 MB, confirmação antes de enviar, cartão com nome e tamanho que abre o arquivo) | 🔄 em revisão (script 20261127130000) |
+| 6.5 | Enviar planilhas e outros documentos | ⏳ |
 
 ## Épicos propostos (ordem sugerida)
 1. **Acesso:** login (sem autocadastro), perfil com nome, foto, setor e cargo, e painel da TI para cadastrar e desativar colaboradores.
