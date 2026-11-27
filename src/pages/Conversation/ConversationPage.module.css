@@ -228,14 +228,6 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.fileInput {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* Barra "Gravando 0:12" */
 .recording {
   flex: 1;
@@ -273,62 +265,4 @@
   white-space: nowrap;
   font-size: var(--font-size-sm);
   color: var(--color-text-muted);
-}
-
-/* Prévia da foto antes de enviar (tela cheia) */
-.preview {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  padding: calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
-  background: rgba(0, 0, 0, 0.94);
-}
-.previewImage {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  object-fit: contain;
-  border-radius: 12px;
-}
-.previewError {
-  flex-shrink: 0;
-}
-.previewActions {
-  flex-shrink: 0;
-  display: flex;
-  gap: var(--space-3);
-}
-.previewCancel,
-.previewSend {
-  flex: 1;
-  min-height: 52px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  border-radius: var(--radius-pill);
-  font: inherit;
-  font-weight: 800;
-}
-.previewCancel {
-  border: 1.5px solid rgba(255, 255, 255, 0.6);
-  background: transparent;
-  color: #fff;
-}
-.previewSend {
-  border: 0;
-  background: var(--color-primary);
-  color: #fff;
-}
-.previewCancel:disabled,
-.previewSend:disabled {
-  opacity: 0.7;
-}
-.previewCancel:focus-visible,
-.previewSend:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
 }
