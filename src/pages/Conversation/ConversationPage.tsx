@@ -8,10 +8,8 @@ import { Alert } from '@/components/ui/Alert';
 import { Avatar } from '@/components/ui/Avatar';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { AudioMessage, FileBadge, FileMessage, ImageMessage } from '@/components/chat/MessageMedia';
-import { DeliveryStripes } from '@/components/chat/DeliveryStripes';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversationMessages } from '@/hooks/useConversationMessages';
-import { useMessageReceipts } from '@/hooks/useMessageReceipts';
 import { formatDuration, isVoiceRecordingSupported, useVoiceRecorder, type RecordedAudio } from '@/hooks/useVoiceRecorder';
 import { MESSAGE_MAX_LENGTH, canSendFiles } from '@/services/conversationService';
 import { getDataErrorMessage } from '@/services/searchService';
@@ -29,8 +27,6 @@ export function ConversationPage() {
   const { user } = useAuth();
   const { conversation, messages, targetFound, isLoading, error, reload, send, sendMedia, connectionStatus } =
     useConversationMessages(conversationId, targetId);
-  // Listras das minhas mensagens: enviada, entregue, lida
-  const { statusOf } = useMessageReceipts(conversationId, !isLoading && !error && conversation !== null);
 
   // Foto do grupo no topo (se falhar, ficam as iniciais)
   const isGroup = conversation?.type === 'group';
@@ -255,7 +251,6 @@ export function ConversationPage() {
                     <time className={styles.time} dateTime={message.createdAt}>
                       {formatTime(message.createdAt)}
                     </time>
-                    {isMine && <DeliveryStripes status={statusOf(message)} />}
                   </span>
                 </div>
               </li>

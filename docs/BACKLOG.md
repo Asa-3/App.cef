@@ -52,7 +52,7 @@
 | 5.1 | Com o app aberto: contador de não lidas na aba Mensagens, aviso no topo da tela, número na aba do navegador e no ícone do app | 🔄 em revisão |
 | 5.2 | Com o app fechado: notificações push (Android, computador; iPhone com o app instalado na tela inicial) | ✅ em produção |
 | 5.3 | Aviso de atividade: "você foi adicionado a um grupo" (aviso no topo ou notificação do sistema com o app aberto) | 🔄 em revisão (script 20261119120000) |
-| 5.4 | Confirmação de envio, entrega e leitura com listras no balão: 1 listra enviada, 2 entregue, 3 azuis lida (em grupo: quando todos receberam/leram) | 🔄 em revisão (script 20261119120000) |
+| 5.4 | Confirmação de envio, entrega e leitura com listras no balão | ❌ retirado (script 20261127140000; o aviso de "adicionado ao grupo" continua) |
 
 ## Sprint 6: Mídia
 | # | História | Status |

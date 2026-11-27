@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeMessages } from '@/hooks/useRealtimeMessages';
 import { getMessageById, listMyConversations } from '@/services/conversationService';
 import { getPushStatus, registerServiceWorker, setAppBadge } from '@/services/pushService';
-import { markMessagesDelivered, subscribeToMyMemberships } from '@/services/receiptService';
+import { subscribeToMyMemberships } from '@/services/receiptService';
 import type { MessageInsertEvent } from '@/services/realtimeService';
 import type { ConversationSummary } from '@/types';
 import { conversationPath, ROUTES } from '@/app/routes';
@@ -40,7 +40,7 @@ const TOAST_MS = 5000;
  * Avisos de mensagens novas e atividades em todo o app (enquanto ele está aberto):
  * contador de não lidas, aviso no topo da tela, número na aba do navegador
  * e no ícone do app, notificação do sistema quando o app está em segundo plano,
- * aviso de "você foi adicionado a um grupo" e confirmação de entrega (2 listras para quem enviou).
+ * e aviso de "você foi adicionado a um grupo".
  */
 export function NotificationsLayout() {
   const { user } = useAuth();
@@ -53,15 +53,6 @@ export function NotificationsLayout() {
   const pushOnRef = useRef(false);
   const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const deliveredTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-
-  /** Confirma ao servidor que as mensagens chegaram aqui (vários eventos seguidos = 1 chamada). */
-  const scheduleDelivered = useCallback(() => {
-    clearTimeout(deliveredTimer.current);
-    deliveredTimer.current = setTimeout(() => {
-      markMessagesDelivered().catch(() => undefined); // sem o script do banco: só não muda as listras
-    }, 1000);
-  }, []);
 
   useEffect(() => {
     pathnameRef.current = pathname;
@@ -85,7 +76,6 @@ export function NotificationsLayout() {
   // Carga inicial, registro do service worker e estado do push neste aparelho
   useEffect(() => {
     void load();
-    scheduleDelivered();
     void registerServiceWorker();
     getPushStatus()
       .then((status) => (pushOnRef.current = status === 'on'))
@@ -93,9 +83,8 @@ export function NotificationsLayout() {
     return () => {
       clearTimeout(refreshTimer.current);
       clearTimeout(toastTimer.current);
-      clearTimeout(deliveredTimer.current);
     };
-  }, [load, scheduleDelivered]);
+  }, [load]);
 
   // Ao trocar de tela (ex.: saiu de uma conversa que acabou de ler), recalcula
   useEffect(() => {
@@ -146,7 +135,6 @@ export function NotificationsLayout() {
     async (row: MessageInsertEvent) => {
       refresh();
       if (!user || row.sender_id === user.id) return; // mensagem minha: não avisa
-      scheduleDelivered(); // chegou neste aparelho: quem enviou passa a ver 2 listras
 
       const isOpenHere = pathnameRef.current === conversationPath(row.conversation_id);
       const isVisible = document.visibilityState === 'visible';
@@ -174,16 +162,13 @@ export function NotificationsLayout() {
         { skipOnMessagesList: true },
       );
     },
-    [user, refresh, load, notify, scheduleDelivered],
+    [user, refresh, load, notify],
   );
 
   useRealtimeMessages({
     enabled: Boolean(user),
     onInsert: (row) => void handleInsert(row),
-    onResync: () => {
-      refresh();
-      scheduleDelivered(); // voltou a conexão ou o app: o que chegou conta como entregue
-    },
+    onResync: refresh,
   });
 
   // Atividade relevante: alguém me adicionou a um grupo

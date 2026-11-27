@@ -74,15 +74,3 @@ export type Message = {
   kind: MessageKind;
   attachment: MessageAttachment | null;
 };
-
-/** Situação de uma mensagem enviada por mim (as "listras" do balão). */
-export type DeliveryStatus = 'sent' | 'delivered' | 'read';
-
-/** Até onde outro participante recebeu e leu a conversa. */
-export type MemberReceipt = {
-  userId: string;
-  /** Mensagens anteriores à entrada da pessoa não esperam por ela. */
-  joinedAt: string;
-  deliveredAt: string | null;
-  readAt: string | null;
-};
