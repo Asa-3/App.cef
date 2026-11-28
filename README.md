@@ -1,0 +1,29 @@
+# App.cef
+
+Projeto acadêmico de Engenharia de Software — UNIFACS.
+
+## Sobre o projeto
+
+Aplicativo mobile de comunicação interna empresarial, destinado a facilitar a troca de mensagens e arquivos, a comunicação individual e em grupos e o envio de avisos administrativos.
+
+## Engenharia de Requisitos
+
+A etapa de Engenharia de Requisitos foi formalmente encerrada em 28/11/2026, com aprovação do Product Owner para fins acadêmicos.
+
+| Documento | Versão | Situação |
+|---|---|---|
+| [Baseline de Requisitos](Docs/Engenharia-de-Requisitos/Baseline_v2.0.0.md) | v2.0.0 | Homologada |
+| [Termo de Encerramento](Docs/Engenharia-de-Requisitos/Termo-de-Encerramento.md) | 1.0 — TER-ENC-ER-001 | Aprovado |
+
+A baseline consolida os requisitos, regras de negócio, critérios de aceitação, rastreabilidade, decisões e pendências do projeto. Os 12 módulos foram homologados documentalmente, com preservação dos 412 cenários oficiais.
+
+### Referências versionadas
+
+- [Baseline v2.0.0 — commit de publicação](https://github.com/Asa-3/App.cef/blob/7a87eb600343d15f2422d547a910e546fc55a582/Docs/Engenharia-de-Requisitos/Baseline_v2.0.0.md)
+- [TER-ENC-ER-001 — commit de publicação](https://github.com/Asa-3/App.cef/blob/dac1723c4f228cc38fde163bfe3ff9e638222b0d/Docs/Engenharia-de-Requisitos/Termo-de-Encerramento.md)
+
+A homologação é documental e acadêmica, não equivalendo à validação técnica ou ao aceite operacional do aplicativo. As pendências e ressalvas permanecem registradas na baseline. Alterações posteriores exigem controle de mudanças e aprovação do Product Owner.
+
+## Gestão do projeto
+
+- [Board CEF Asa 3](https://github.com/orgs/Asa-3/projects/3/views/1)
