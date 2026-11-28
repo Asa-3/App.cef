@@ -257,5 +257,11 @@ GRANT EXECUTE ON FUNCTION public.respond_to_conversation_request(uuid, boolean) 
 REVOKE EXECUTE ON FUNCTION public.cancel_conversation_request(uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.cancel_conversation_request(uuid) TO authenticated;
 
--- Prevent the legacy RPC from bypassing the approval flow.
-REVOKE EXECUTE ON FUNCTION public.start_direct_conversation(uuid) FROM PUBLIC, anon, authenticated;
+-- Prevent the legacy RPC from bypassing the approval flow when it exists.
+DO $revoke_legacy$
+BEGIN
+  IF to_regprocedure('public.start_direct_conversation(uuid)') IS NOT NULL THEN
+    REVOKE EXECUTE ON FUNCTION public.start_direct_conversation(uuid) FROM PUBLIC, anon, authenticated;
+  END IF;
+END
+$revoke_legacy$;
