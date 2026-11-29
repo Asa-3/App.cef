@@ -2,7 +2,7 @@ name: App CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, import/vercel-source]
     paths:
       - "app/**"
       - ".github/workflows/app-ci.yml"
