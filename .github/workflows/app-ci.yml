@@ -34,10 +34,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      # Temporary diagnostic install: the imported package-lock.json is truncated
-      # and npm ci cannot use it. Restore a complete lockfile before production merge.
-      - name: Install dependencies (temporary, without lockfile)
-        run: npm install --no-package-lock
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install dependencies
+        run: npm ci
       - name: Typecheck
         run: npm run typecheck
       - name: Build
