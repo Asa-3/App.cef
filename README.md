@@ -3,7 +3,6 @@
 Projeto acadêmico de Engenharia de Software — UNIFACS.
 
 ## Sobre o projeto
-
 Aplicativo mobile de comunicação interna empresarial, destinado a facilitar a troca de mensagens e arquivos, a comunicação individual e em grupos e o envio de avisos administrativos.
 
 ## Engenharia de Requisitos
@@ -14,16 +13,23 @@ A etapa de Engenharia de Requisitos foi formalmente encerrada em 28/11/2026, com
 |---|---|---|
 | [Baseline de Requisitos](Docs/Engenharia-de-Requisitos/Baseline_v2.0.0.md) | v2.0.0 | Homologada |
 | [Termo de Encerramento](Docs/Engenharia-de-Requisitos/Termo-de-Encerramento.md) | 1.0 — TER-ENC-ER-001 | Aprovado |
+| [MVP-07 — Plano de Testes](Docs/MVP/07-Plano-de-Testes.md) | 1.0.0 | Homologado documentalmente |
+| [MVP-08 — Matriz de Rastreabilidade](Docs/MVP/08-Matriz-de-Rastreabilidade.md) | 1.0.0 | Homologada documentalmente |
 
 A baseline consolida os requisitos, regras de negócio, critérios de aceitação, rastreabilidade, decisões e pendências do projeto. Os 12 módulos foram homologados documentalmente, com preservação dos 412 cenários oficiais.
 
-### Referências versionadas
+A homologação é documental e acadêmica, não equivalendo à validação técnica ou ao aceite operacional do aplicativo. As pendências e ressalvas permanecem registradas na baseline. Alterações posteriores exigem controle de mudanças e aprovação do Product Owner.
 
+### Referências versionadas
 - [Baseline v2.0.0 — commit de publicação](https://github.com/Asa-3/App.cef/blob/7a87eb600343d15f2422d547a910e546fc55a582/Docs/Engenharia-de-Requisitos/Baseline_v2.0.0.md)
 - [TER-ENC-ER-001 — commit de publicação](https://github.com/Asa-3/App.cef/blob/dac1723c4f228cc38fde163bfe3ff9e638222b0d/Docs/Engenharia-de-Requisitos/Termo-de-Encerramento.md)
 
-A homologação é documental e acadêmica, não equivalendo à validação técnica ou ao aceite operacional do aplicativo. As pendências e ressalvas permanecem registradas na baseline. Alterações posteriores exigem controle de mudanças e aprovação do Product Owner.
+## Governança técnica
+- [Arquitetura Técnica](Docs/Arquitetura/Arquitetura-Tecnica.md) — proposta preliminar sujeita à integração e revisão.
+- [Roadmap Técnico](Docs/Gestao/Roadmap-Tecnico.md) — etapas, prioridades, DoR e DoD.
+- [Diretrizes de Uso de IA](Docs/Gestao/Diretrizes-Uso-IA.md) — proposta de uso seguro e revisado de IA.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — fluxo proposto de contribuição e code review.
 
 ## Gestão do projeto
-
 - [Board CEF Asa 3](https://github.com/orgs/Asa-3/projects/3/views/1)
+- [Issue #114 — reconciliar branches antes da integração](https://github.com/Asa-3/App.cef/issues/114)
