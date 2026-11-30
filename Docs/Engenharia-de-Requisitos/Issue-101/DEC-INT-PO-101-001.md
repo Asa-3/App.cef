@@ -1,0 +1,87 @@
+# Decisões integradas — aprovadas pelo PO
+Alternativa B nas cinco decisões: máximo observado, ponta a ponta, 100 usuários ativos, falhas contabilizadas, individual e grupo. Alternativas rejeitadas: p95/p99 como aceite; medição somente servidor; usuários cadastrados/requisições; excluir falhas/repetir até passar; apenas individual ou incluir anexos/push no mesmo limite.
+## DEC-INT-PO-101-001
+- D001: Reconhecer auditoria
+- D002: Reconhecer 30 achados
+- D003: Preservar baseline
+- D004: Preservar homologações
+- D005: Preservar RNF-DES-004
+- D006: Preservar RN-INF-007
+- D007: Complementar CA-NF-004
+- D008: Adotar p100
+- D009: Registrar p50 p95 p99
+- D010: Limite 1000 ms
+- D011: T0 acionamento
+- D012: T1 primeira apresentação visual
+- D013: Medição ponta a ponta
+- D014: Considerar incerteza
+- D015: Incerteza máxima 10 ms
+- D016: 100 usuários distintos ativos autenticados conectados
+- D017: Ambiente isolado representativo
+- D018: Identificar versão oficial
+- D019: Android e iOS
+- D020: Rede sujeita a revisão
+- D021: Aquecimento 5 min
+- D022: Janela 30 min
+- D023: Três rodadas por perfil
+- D024: Mínimo 1000 mensagens
+- D025: Quatro perfis
+- D026: 100 mensagens/min
+- D027: Massa sintética
+- D028: Cada entrega elegível
+- D029: Zero ultrapassagens
+- D030: Zero perdas
+- D031: Zero duplicidades
+- D032: Zero entregas não autorizadas
+- D033: Não excluir extremos
+- D034: Não compensar rodadas
+- D035: Distinguir offline
+- D036: Distinguir push
+- D037: Preservar protocolos de segurança
+- D038: Oito refinamentos
+- D039: 12 invariantes
+- D040: 40 cenários
+- D041: 12 evidências
+- D042: 19 CON e 412 CEN
+- D043: 42 cenários #106
+- D044: RPO e RTO preservados
+- D045: M09 e demais postergações
+- D046: Revisão Tech Lead/SQA
+- D047: Preservar pendências
+- D048: Preparar documentos
+- D049: Não publicar sem autorização
+- D050: Encerramento condicionado a ratificação publicação verificação encaminhamentos
+## DEC-COMP-PO-101-001
+- D001: Preservar DEC-INT
+- D002: 12 pontos complementares
+- D003: Par mensagem destinatário
+- D004: Elegibilidade prévia
+- D005: Proibir exclusão retroativa arbitrária
+- D006: Mistura 50/50
+- D007: Intervalo 600 ms
+- D008: Manter carga durante lentidão
+- D009: Alternância reproduzível
+- D010: 50 Android 50 iOS
+- D011: Quatro combinações
+- D012: Simulação não prova visual isolada
+- D013: 1026000 entregas nominais
+- D014: PERF-004 condicionado à viabilidade e capacidade
+- D015: Não criar limite de grupo
+- D016: Três classificações
+- D017: Inconclusivo não aprova
+- D018: Preservar resultados originais
+- D019: Distinguir falhas internas e externas comprovadas
+- D020: Acompanhar envios até fechamento
+- D021: Precedência segurança
+- D022: Preservar #106
+- D023: 12 cenários adicionais
+- D024: 52 cenários
+- D025: 12 evidências
+- D026: Inventário preservado
+- D027: Candidatos v2.2.0 e adendo 25
+- D028: Seis documentos
+- D029: Preservar pendências
+- D030: Não publicar nem encerrar sem autorização
+
+## Controle e condicionantes
+Minuta para homologação documental; nenhuma publicação autorizada. Baseline v2.0.0, SHA e31d1ccec858a0b1e1d6b404aec5c174f32ea05b, preservada. Inventário: 155 RF, 82 RN, 173 CA, 12 RNF, 12 CA-NF, 19 CON, 412 CEN = 865; MVP 805, postergados 60, 60 PBI. Preservar 42 cenários #106, todas as homologações e ressalvas, M09 e RF-SINC-014 postergados, RPO específico zero no escopo vigente, RPO geral 24h, RTO 30min. Nenhum teste executado. #101 permanece aberta; #100, #105, #114, #117 e demais pendências preservadas.
