@@ -112,10 +112,20 @@ export function getRenameErrorMessage(error: unknown): string {
   return 'Não foi possível salvar o nome agora. Tente novamente em instantes.';
 }
 
+/**
+ * Mensagem clara para erros do diretório e de abrir conversa.
+ * Erros inesperados mostram o código no fim, para a TI identificar a causa.
+ */
 export function getColleagueErrorMessage(error: unknown): string {
-  const err = error as { code?: string; message?: string } | undefined;
-  if (err?.code === '22023' && err.message) return err.message;
+  const err = error as { code?: string; message?: string; status?: number } | undefined;
+  const code = err?.code ?? (err?.status ? String(err.status) : undefined);
+  if (code === '22023' && err?.message) return err.message;
   if (!navigator.onLine || err?.message === 'Failed to fetch') return 'Sem conexão com a internet. Tente novamente.';
-  if (err?.code === 'PGRST202') return 'O diretório de colaboradores ainda não foi ativado no servidor. Avise a equipe de TI.';
-  return 'Não foi possível carregar agora. Tente novamente em instantes.';
+  if (code === 'PGRST202') return 'O diretório de colaboradores ainda não foi ativado no servidor. Avise a equipe de TI.';
+  if (code === 'PGRST301' || code === '401' || /jwt/i.test(err?.message ?? '')) {
+    return 'Sua sessão expirou. Saia do app e entre de novo.';
+  }
+  if (code === '42501') return 'Seu acesso não permitiu esta ação. Saia e entre de novo; se continuar, avise a TI (código 42501).';
+  if (code === 'PGRST203') return 'O servidor tem duas versões da mesma função. Avise a TI (código PGRST203).';
+  return `Não foi possível concluir agora. Tente novamente em instantes.${code ? ` (código ${code})` : ''}`;
 }
