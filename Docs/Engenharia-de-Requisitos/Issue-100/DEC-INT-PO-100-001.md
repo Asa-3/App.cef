@@ -1,0 +1,115 @@
+# DEC-INT-PO-100-001
+
+## Controle e condicionantes
+Minuta para homologação documental — 30/11/2026. DEC-INT-PO-100-001 (D01–D60) e DEC-COMP-PO-100-001 (D01–D40) aprovadas pelo PO. Baseline v2.0.0, SHA e31d1ccec858a0b1e1d6b404aec5c174f32ea05b, permanece vigente. 155 RF, 82 RN, 173 CA, 12 RNF, 12 CA-NF, 19 CON, 412 CEN, 865 elementos (805 MVP, 60 postergados), 60 PBIs. Preservar 42 CT da #106 e 52 CT da #101, RPO específico zero no escopo vigente, RPO geral 24h, RTO 30min, M09 e RF-SINC-014 postergados, todas as homologações e pendências. Novos prazos e refinamentos são candidatos, não autorizam alteração operacional. Sem validação técnica ou jurídica presumida.
+
+## Alternativas aprovadas
+B nas oito decisões: retenção por finalidade; exclusão definitiva com histórico separado; autoria vigente sujeita a revisão; auditoria anual; backup reconciliado; metadados por finalidade; direitos por canal autorizado; governança com avaliação competente. Rejeitadas retenção irrestrita, eliminação indiscriminada e suspensão integral.
+## DEC-INT (síntese das deliberações)
+- D001: Reconhecer auditoria
+- D002: 40 achados
+- D003: Preservar baseline
+- D004: Homologações
+- D005: 32 categorias
+- D006: Finalidade e necessidade
+- D007: Bases legais avaliação
+- D008: Controlador ausente
+- D009: Responsável ausente
+- D010: Não presumir conformidade
+- D011: Exclusão irreversível
+- D012: Separar identidade e autoria
+- D013: Revogar sessões e credenciais
+- D014: Readmissão nova conta/login
+- D015: Preservar nome vigente
+- D016: Avaliar necessidade nominal
+- D017: Avaliar 12 meses mensagens/avisos
+- D018: Não expirar sem aprovação
+- D019: Anexos vinculados ao fundamento
+- D020: Limpeza candidata 24h
+- D021: Distinguir invalidação e eliminação
+- D022: Metadados críticos
+- D023: Auditoria um ano
+- D024: Expiração verificável
+- D025: Consulta admin
+- D026: Sem conteúdo/segredos
+- D027: Divergência #97
+- D028: Backup diário
+- D029: 30 dias
+- D030: Separação produção
+- D031: Teste mensal
+- D032: Limitações #99
+- D033: Reconciliar exclusões
+- D034: RPO zero escopo vigente
+- D035: RPO24h/RTO30min
+- D036: Bloquear estado não confiável
+- D037: RF-AUT-021/022 RN-AUT-019
+- D038: Nove CE-DUP
+- D039: Prazos e exceções dedup
+- D040: #106 e 42 CT
+- D041: Avaliar 31 dias
+- D042: Condições segurança
+- D043: #101 e 52 CT
+- D044: Dados sintéticos
+- D045: Avaliar 12 meses evidências
+- D046: Procedimento direitos
+- D047: Correção RF-USR-005
+- D048: Exceções legais
+- D049: Preservar restrições
+- D050: Sensíveis fornecedores transferências
+- D051: 12 refinamentos
+- D052: 16 invariantes
+- D053: 60 CT
+- D054: 16 EV
+- D055: Quantitativos
+- D056: M09/SINC014
+- D057: Pendências
+- D058: Documentação versionada
+- D059: Sem publicação expressa
+- D060: Encerramento condicionado
+## DEC-COMP (síntese das deliberações)
+- D001: Conferência fontes
+- D002: Preservar DEC-INT
+- D003: 16 PC
+- D004: Referências ANPD
+- D005: Separar auditoria/incidentes
+- D006: Incidentes cinco anos quando aplicável
+- D007: Auditoria um ano
+- D008: Agentes e encarregado
+- D009: Não presumir pequeno porte
+- D010: Inventariar fornecedores
+- D011: Transferências
+- D012: Direitos
+- D013: Prazos específicos
+- D014: Dados terceiros
+- D015: Autoria e imutabilidade vigentes
+- D016: Exceções conservação
+- D017: Marcos candidatos
+- D018: Prazos sujeitos avaliação
+- D019: Invalidação/eliminação/expiração
+- D020: Storage legado
+- D021: Protocolo eliminação
+- D022: 31 dias candidato
+- D023: Oito CE-PRIV
+- D024: Preservar CE-DUP
+- D025: Recuperação e revogação
+- D026: #101/#106
+- D027: 60 CT anteriores
+- D028: 20 novos CT
+- D029: 80 CT
+- D030: 20 EV
+- D031: 32 categorias e classificação incidentes
+- D032: 12 refinamentos e 16 invariantes
+- D033: Quantitativos
+- D034: Baseline e homologações
+- D035: M09/SINC014
+- D036: Pendências
+- D037: Oito Markdown
+- D038: Conferir versão
+- D039: Sem conformidade/testes presumidos
+- D040: Sem publicar/encerrar sem autorização
+## Fontes e limites
+- [Issue #100](https://github.com/Asa-3/App.cef/issues/100): aberta, seis atividades e cinco CA não assinalados.
+- [Baseline](https://github.com/Asa-3/App.cef/blob/main/Docs/Engenharia-de-Requisitos/Baseline_v2.0.0.md): SHA conferido.
+- #97 encerrada com expiração anual fora do escopo; #99 encerrada sem comprovação de backups/RTO/RPO; #105 aberta, reconciliação histórica pendente; #101 e #106 encerradas documentalmente. #32 e #58 abertas, bucket legado e limpeza física; #96 aberta, M09 postergado; #98/#102 encerradas sem comprovação integral; #107 evidências RLS relatadas, não de retenção; #114/#117 abertas.
+- [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm), arts. 5–7, 11, 15–19, 37, 41, 46–50. Resoluções CD/ANPD 2/2022, 15/2024, 18/2024, 19/2024: referências da revisão anterior; verificar vigência e aplicabilidade antes de uso real.
+- Sem acesso direto a ambientes, contratos ou inventário real; sem parecer jurídico.
