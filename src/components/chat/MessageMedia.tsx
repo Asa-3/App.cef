@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAvatarUrl } from '@/hooks/useAvatarUrl';
+import { getAvatarUrl } from '@/services/profileService';
 import { formatDuration } from '@/hooks/useVoiceRecorder';
 import type { MessageAttachment } from '@/types';
 import { fileKindOf, formatFileSize } from '@/utils/file';
@@ -175,35 +176,96 @@ export function FileBadge({ kind }: { kind: 'pdf' | 'jpg' }) {
   );
 }
 
-/** Arquivo JPG ou PDF no balão: nome e tamanho. Tocar abre o arquivo numa nova aba. */
+const FILE_LINK_REFRESH_MS = 45 * 60 * 1000; // o link do servidor vale 1 hora: renova antes
+
+/**
+ * Arquivo JPG ou PDF no balão: nome e tamanho. Tocar abre o arquivo numa nova aba.
+ * O link temporário é preparado ao aparecer e renovado sozinho antes de vencer;
+ * se o servidor recusar, mostra o motivo e deixa tentar de novo.
+ */
 export function FileMessage({ attachment, isMine }: { attachment: MessageAttachment; isMine: boolean }) {
-  const url = useAvatarUrl(attachment.path, 'chat-media');
   const kind = fileKindOf(attachment.mime, attachment.name);
   const name = attachment.name || (kind === 'pdf' ? 'Documento PDF' : 'Imagem JPG');
   const size = formatFileSize(attachment.size);
   const details = [kind.toUpperCase(), size].filter(Boolean).join(' · ');
-  const className = [styles.file, isMine ? styles.fileMine : ''].join(' ');
+  const [link, setLink] = useState<{ url: string; at: number } | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const linkAtRef = useRef(0);
 
-  const content = (
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = () => {
+      getAvatarUrl(attachment.path, 'chat-media')
+        .then((url) => {
+          if (!active) return;
+          linkAtRef.current = Date.now();
+          setLink({ url, at: linkAtRef.current });
+          setFailure(null);
+          timer = setTimeout(load, FILE_LINK_REFRESH_MS);
+        })
+        .catch((err: unknown) => {
+          if (!active) return;
+          const reason = (err as { message?: string } | undefined)?.message;
+          setFailure(reason && reason.length < 120 ? reason : 'sem resposta do servidor');
+        });
+    };
+    load();
+    // Voltou para o app depois de muito tempo: renova o link na hora
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (linkAtRef.current && Date.now() - linkAtRef.current > FILE_LINK_REFRESH_MS) {
+        clearTimeout(timer);
+        load();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [attachment.path, attempt]);
+
+  const className = [styles.file, isMine ? styles.fileMine : ''].join(' ');
+  const content = (status: string) => (
     <>
       <FileBadge kind={kind} />
       <span className={styles.fileText}>
         <span className={styles.fileName}>{name}</span>
-        <span className={styles.fileDetails}>{url ? `${details} · Toque para abrir` : `${details} · Carregando...`}</span>
+        <span className={styles.fileDetails}>
+          {details} · {status}
+        </span>
       </span>
     </>
   );
 
-  if (!url) {
+  if (failure && !link) {
+    return (
+      <button
+        type="button"
+        className={className}
+        onClick={() => {
+          setFailure(null);
+          setAttempt((n) => n + 1);
+        }}
+        aria-label={`Não foi possível preparar ${name}. Tocar para tentar de novo`}
+      >
+        {content(`Não abriu (${failure}) · Toque para tentar de novo`)}
+      </button>
+    );
+  }
+  if (!link) {
     return (
       <span className={[className, styles.fileLoading].join(' ')} aria-busy="true">
-        {content}
+        {content('Preparando...')}
       </span>
     );
   }
   return (
-    <a className={className} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${name} (${details})`}>
-      {content}
+    <a className={className} href={link.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${name} (${details})`}>
+      {content('Toque para abrir')}
     </a>
   );
 }

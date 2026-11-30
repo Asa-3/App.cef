@@ -12,10 +12,10 @@ import { useAuth } from '@/hooks/useAuth';
 import { useConversationMessages } from '@/hooks/useConversationMessages';
 import { useContactNames } from '@/hooks/useContactNames';
 import { formatDuration, isVoiceRecordingSupported, useVoiceRecorder, type RecordedAudio } from '@/hooks/useVoiceRecorder';
-import { MESSAGE_MAX_LENGTH, canSendFiles } from '@/services/conversationService';
+import { MESSAGE_MAX_LENGTH, canSendFiles, getSendErrorMessage } from '@/services/conversationService';
 import { getDataErrorMessage } from '@/services/searchService';
 import { formatTime } from '@/utils/format';
-import { CHAT_FILE_ACCEPT, fileKindOf, formatFileSize, prepareChatFile, type PreparedFile } from '@/utils/file';
+import { CHAT_JPG_ACCEPT, CHAT_PDF_ACCEPT, fileKindOf, formatFileSize, prepareChatFile, type PreparedFile } from '@/utils/file';
 import styles from './ConversationPage.module.css';
 
 const NEAR_BOTTOM_PX = 160;
@@ -85,32 +85,42 @@ export function ConversationPage() {
       await send(draft);
       setDraft('');
     } catch (err) {
-      setSendError(err instanceof Error && !('code' in err) ? err.message : getDataErrorMessage(err));
+      setSendError(getSendErrorMessage(err));
     } finally {
       setIsSending(false);
     }
   }
 
   function showMediaError(err: unknown) {
-    setSendError(err instanceof Error && !('code' in err) && !('statusCode' in err) ? err.message : getDataErrorMessage(err));
+    setSendError(getSendErrorMessage(err));
   }
 
   // ---------- Arquivo (JPG ou PDF): escolher, confirmar e enviar ----------
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const pdfInputRef = useRef<HTMLInputElement>(null);
+  const jpgInputRef = useRef<HTMLInputElement>(null);
   const confirmSendRef = useRef<HTMLButtonElement>(null);
   const [pendingFile, setPendingFile] = useState<PreparedFile | null>(null);
+  const [isAttachMenuOpen, setIsAttachMenuOpen] = useState(false);
 
-  function handleOpenFilePicker() {
+  // Clipe: abre a escolha entre "Documento PDF" e "Foto JPG"
+  function handleOpenAttachMenu() {
     setSendError(undefined);
     if (!canSendFiles()) {
       setSendError('O envio de arquivos ainda não foi ativado no servidor. Avise a equipe de TI.');
       return;
     }
-    fileInputRef.current?.click();
+    setIsAttachMenuOpen(true);
   }
 
-  function handlePickFile(file: File | undefined) {
-    if (fileInputRef.current) fileInputRef.current.value = ''; // permite escolher o mesmo arquivo de novo
+  function handleChooseAttachment(kind: 'pdf' | 'jpg') {
+    setIsAttachMenuOpen(false);
+    // Abre o seletor na mesma ação do toque (o celular bloqueia se for depois)
+    (kind === 'pdf' ? pdfInputRef : jpgInputRef).current?.click();
+  }
+
+  function handlePickFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = ''; // permite escolher o mesmo arquivo de novo
     if (!file) return;
     setSendError(undefined);
     try {
@@ -140,15 +150,16 @@ export function ConversationPage() {
     }
   }
 
-  // Confirmação aberta: foco no botão de enviar, Esc cancela e a conversa atrás não rola
+  // Confirmação ou menu do clipe aberto: Esc fecha e a conversa atrás não rola
   const isSendingRef = useRef(false);
   isSendingRef.current = isSending;
-  const isFileSheetOpen = pendingFile !== null;
+  const isFileSheetOpen = pendingFile !== null || isAttachMenuOpen;
   useEffect(() => {
     if (!isFileSheetOpen) return;
     confirmSendRef.current?.focus();
     const onKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape' && !isSendingRef.current) {
+        setIsAttachMenuOpen(false);
         setPendingFile(null);
         setSendError(undefined);
       }
@@ -354,13 +365,14 @@ export function ConversationPage() {
             </div>
           ) : (
           <form className={styles.composerForm} onSubmit={handleSend}>
-            {/* Anexar arquivo: só JPG ou PDF */}
+            {/* Anexar: abre a escolha entre Documento PDF e Foto JPG */}
             <button
               type="button"
               className={styles.iconButton}
-              onClick={handleOpenFilePicker}
+              onClick={handleOpenAttachMenu}
               disabled={isSending}
-              aria-label="Enviar arquivo JPG ou PDF"
+              aria-label="Anexar documento PDF ou foto JPG"
+              aria-haspopup="dialog"
             >
               <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
                 <path
@@ -374,13 +386,22 @@ export function ConversationPage() {
               </svg>
             </button>
             <input
-              ref={fileInputRef}
+              ref={pdfInputRef}
               type="file"
-              accept={CHAT_FILE_ACCEPT}
+              accept={CHAT_PDF_ACCEPT}
               className={styles.fileInput}
               tabIndex={-1}
               aria-hidden="true"
-              onChange={(e) => handlePickFile(e.target.files?.[0])}
+              onChange={(e) => handlePickFile(e.currentTarget)}
+            />
+            <input
+              ref={jpgInputRef}
+              type="file"
+              accept={CHAT_JPG_ACCEPT}
+              className={styles.fileInput}
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(e) => handlePickFile(e.currentTarget)}
             />
             <textarea
               className={styles.input}
@@ -424,6 +445,42 @@ export function ConversationPage() {
           </form>
           )}
         </footer>
+      )}
+
+      {/* Menu do clipe: Documento PDF ou Foto JPG (opções grandes, fáceis de tocar) */}
+      {isAttachMenuOpen && (
+        <div className={styles.sheetBackdrop} onClick={() => setIsAttachMenuOpen(false)}>
+          <div
+            className={styles.sheet}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="attach-sheet-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="attach-sheet-title" className={styles.sheetTitle}>
+              Enviar
+            </h2>
+            <button type="button" className={styles.attachOption} onClick={() => handleChooseAttachment('pdf')}>
+              <FileBadge kind="pdf" />
+              <span className={styles.sheetFileText}>
+                <span className={styles.sheetFileName}>Documento PDF</span>
+                <span className={styles.sheetFileDetails}>Escolher um PDF do celular (até 15 MB)</span>
+              </span>
+            </button>
+            <button type="button" className={styles.attachOption} onClick={() => handleChooseAttachment('jpg')}>
+              <FileBadge kind="jpg" />
+              <span className={styles.sheetFileText}>
+                <span className={styles.sheetFileName}>Foto JPG</span>
+                <span className={styles.sheetFileDetails}>Escolher da galeria ou tirar foto (até 15 MB)</span>
+              </span>
+            </button>
+            <div className={styles.sheetActions}>
+              <button type="button" className={styles.sheetCancel} onClick={() => setIsAttachMenuOpen(false)}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Confirmação antes de enviar o arquivo (mensagens não podem ser apagadas depois) */}

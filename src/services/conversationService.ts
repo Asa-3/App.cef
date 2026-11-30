@@ -251,9 +251,13 @@ export async function sendAttachment(conversationId: string, senderId: string, i
   const path = `${conversationId}/${senderId}/${crypto.randomUUID()}.${EXTENSIONS[mime] ?? 'bin'}`;
   const supabase = getSupabase();
 
+  // A biblioteca do Supabase usa o tipo gravado no próprio arquivo (e ignora contentType).
+  // Muitos celulares entregam PDF sem tipo ou como "octet-stream", e o servidor recusa:
+  // por isso o arquivo é "carimbado" com o tipo certo antes de subir.
+  const body = new Blob([input.blob], { type: mime });
   const upload = await supabase.storage
     .from(CHAT_MEDIA_BUCKET)
-    .upload(path, input.blob, { contentType: mime, upsert: false, cacheControl: '31536000' });
+    .upload(path, body, { contentType: mime, upsert: false, cacheControl: '31536000' });
   if (upload.error) throw upload.error;
 
   const details =
@@ -277,6 +281,34 @@ export async function sendAttachment(conversationId: string, senderId: string, i
   );
   if (error) throw error;
   return toMessage(data as MessageRow);
+}
+
+/** Mensagem clara quando o envio de áudio ou arquivo falha (com o código para a TI, se houver). */
+export function getSendErrorMessage(error: unknown): string {
+  // Erros de validação do próprio app já vêm com a frase pronta
+  if (error instanceof Error && error.constructor === Error) return error.message;
+  const err = error as { code?: string; message?: string; status?: number | string; statusCode?: number | string } | undefined;
+  const message = err?.message ?? '';
+  const status = String(err?.statusCode ?? err?.status ?? '');
+  if (!navigator.onLine || /failed to fetch|networkerror|load failed/i.test(message)) {
+    return 'Sem conexão com a internet. Verifique a rede e tente de novo.';
+  }
+  if (status === '415' || /mime|not supported|content type/i.test(message)) {
+    return 'O servidor ainda não aceita este tipo de arquivo. Avise a TI (rodar de novo o script 20261127130000).';
+  }
+  if (status === '413' || /too large|maximum allowed size|exceeded/i.test(message)) {
+    return 'O arquivo passou do limite de 15 MB.';
+  }
+  if (/row-level security/i.test(message) || status === '403') {
+    return 'Você não tem permissão para enviar arquivos nesta conversa. Saia e entre de novo; se continuar, avise a TI.';
+  }
+  if (status === '401' || /jwt|expired/i.test(message)) return 'Sua sessão expirou. Saia do app e entre de novo.';
+  if (err?.code === '23514') return 'O servidor recusou o arquivo. Avise a TI (rodar de novo o script 20261127130000).';
+  if (err?.code === 'PGRST204' || err?.code === '42703') {
+    return 'O envio de arquivos ainda não foi ativado no servidor. Avise a equipe de TI.';
+  }
+  const code = err?.code ?? (status || undefined);
+  return `Não foi possível enviar agora. Tente de novo.${code ? ` (código ${code})` : ''}`;
 }
 
 type ConversationSummaryRow = {
