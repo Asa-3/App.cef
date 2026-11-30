@@ -117,7 +117,8 @@ export function NotificationsLayout() {
             ?.showNotification(next.title, {
               body: next.text.slice(0, 200),
               tag: `conversa-${next.conversationId}`,
-              icon: '/icon.svg',
+              icon: '/icon-192.png',
+              badge: '/badge-96.png',
               data: { url: conversationPath(next.conversationId) },
             })
             .catch(() => undefined);
