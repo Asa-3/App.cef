@@ -1,7 +1,7 @@
 # AUD-PO-001 — Auditoria integrada
 Versão 1.0.0 | 30/11/2026 | Homologado academicamente — DEC-HOM-PO-001 D01–D44
 
-DEC-REV-PO-085-001 D01–D57 aprovada, alternativa B. Nove ratificações verificadas no GitHub; a décima depende da publicação e ratificação final.
+DEC-REV-PO-085-001 D01–D57 aprovada, alternativa B. Na auditoria original, nove ratificações estavam verificadas e a décima dependia da publicação e ratificação final. Em 30/11/2026, a DEC-ENC-PO-085-001 D01–D44 foi aprovada e as dez ratificações foram verificadas.
 
 | Issue | Decisão | Parecer |
 |---|---|---|
@@ -14,7 +14,7 @@ DEC-REV-PO-085-001 D01–D57 aprovada, alternativa B. Nove ratificações verifi
 | [#82](https://github.com/Asa-3/App.cef/issues/82) — Backlog | DEC-REV-PO-082-001 | Ratificada; fechada |
 | [#83](https://github.com/Asa-3/App.cef/issues/83) — MVP | DEC-REV-PO-083-001 | Ratificada; fechada |
 | [#84](https://github.com/Asa-3/App.cef/issues/84) — Aceitação | DEC-REV-PO-084-001 | Ratificada; fechada |
-| [#85](https://github.com/Asa-3/App.cef/issues/85) — Documentação | DEC-REV-PO-085-001 | Auditoria aprovada; ratificação final pendente |
+| [#85](https://github.com/Asa-3/App.cef/issues/85) — Documentação | DEC-REV-PO-085-001; DEC-ENC-PO-085-001 | Ratificada; fechada |
 
 ## Inventário ratificado
 | Categoria | Produto | MVP | Postergado |
@@ -53,3 +53,6 @@ Issue #85: 7/14 atendidos documentalmente, 4/14 com ressalvas, 3/14 parciais. At
 
 ## Registro da correção editorial — AUD-085-008
 DEC-HOM-PO-001 D41–D44 ratificadas pelo PO. Três cabeçalhos repetidos removidos, uma ocorrência preservada; conteúdo restante intacto. Commit [1cd042f79578dfe6da2c7cd7dcf801d0b1e31bad](https://github.com/Asa-3/App.cef/commit/1cd042f79578dfe6da2c7cd7dcf801d0b1e31bad). Achado parcialmente resolvido: possíveis repetições de conteúdo permanecem sem reconciliação semântica integral. Baseline normativa v2.0.0 preservada.
+
+## Atualização editorial de encerramento — 30/11/2026
+O parecer original e os 15 achados permanecem históricos e preservados. AUD-085-002: dez ratificações confirmadas; AUD-085-003: README complementado; AUD-085-015: TER-ENC-PO-001 publicado, verificado e eficaz. Nenhuma outra pendência é encerrada por esta atualização. Evidência: [issue #85](https://github.com/Asa-3/App.cef/issues/85).
