@@ -25,3 +25,4 @@ Controlador e responsável competente não identificados; Tech Lead inventaria e
 - [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm), arts. 5–7, 11, 15–19, 37, 41, 46–50. Resoluções CD/ANPD 2/2022, 15/2024, 18/2024, 19/2024: referências da revisão anterior; verificar vigência e aplicabilidade antes de uso real.
 - Sem acesso direto a ambientes, contratos ou inventário real; sem parecer jurídico.
 
+
