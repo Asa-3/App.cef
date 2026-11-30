@@ -15,8 +15,10 @@ Dois atores, dez áreas e 43 casos de uso. Seis ressalvas complementares aceitas
 
 ## Artefato gráfico
 
-Arquivo de referência: Casos de Uso App.Cef (1).jpg. Publicação binária ainda não confirmada; este índice não substitui o original.
+Arquivo oficial publicado: [Casos de Uso App.Cef (1).jpg](Casos%20de%20Uso%20App.Cef%20(1).jpg). Integridade confirmada por igualdade do SHA Git do original local com o objeto remoto em 30/11/2026.
 
 ## Referência normativa e condicionantes
 
 [Baseline v2.0.0](../../Engenharia-de-Requisitos/Baseline_v2.0.0.md). Preservar 60 PBIs, 412 cenários oficiais, decisões e condicionantes anteriores. Ressalvas aceitas não equivalem a correções. Homologação acadêmica, não técnica. Não encerra issues técnicas.
+
+[Índice geral](../README.md).
