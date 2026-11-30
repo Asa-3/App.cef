@@ -1,8 +1,12 @@
 export const CHAT_FILE_MAX_BYTES = 15 * 1024 * 1024; // mesmo limite do espaço chat-media no Supabase
 export const CHAT_FILE_NAME_MAX_LENGTH = 120;
 
-/** Tipos aceitos pelo seletor de arquivo (o celular mostra só JPG e PDF). */
-export const CHAT_FILE_ACCEPT = 'image/jpeg,application/pdf,.jpg,.jpeg,.pdf';
+/**
+ * Seletores separados: com foto e PDF juntos, o Android abre direto a galeria e o PDF some.
+ * Só PDF abre os arquivos do celular; só JPG abre a galeria/câmera.
+ */
+export const CHAT_PDF_ACCEPT = 'application/pdf,.pdf';
+export const CHAT_JPG_ACCEPT = 'image/jpeg,.jpg,.jpeg';
 
 export type ChatFileKind = 'pdf' | 'jpg';
 

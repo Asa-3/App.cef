@@ -376,3 +376,26 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
+
+/* Opções do clipe (Documento PDF / Foto JPG) */
+.attachOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-field);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+.attachOption:active {
+  opacity: 0.75;
+}
+.attachOption:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

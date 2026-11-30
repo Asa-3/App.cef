@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useAvatarUrl } from '@/hooks/useAvatarUrl';
+import { getAvatarUrl } from '@/services/profileService';
 import { formatDuration } from '@/hooks/useVoiceRecorder';
 import type { MessageAttachment } from '@/types';
 import { fileKindOf, formatFileSize } from '@/utils/file';
@@ -175,35 +176,55 @@ export function FileBadge({ kind }: { kind: 'pdf' | 'jpg' }) {
   );
 }
 
-/** Arquivo JPG ou PDF no balão: nome e tamanho. Tocar abre o arquivo numa nova aba. */
+/**
+ * Arquivo JPG ou PDF no balão: nome e tamanho. Tocar abre o arquivo numa nova aba.
+ * O link (temporário) é pedido na hora do toque: assim nunca está vencido.
+ */
 export function FileMessage({ attachment, isMine }: { attachment: MessageAttachment; isMine: boolean }) {
-  const url = useAvatarUrl(attachment.path, 'chat-media');
   const kind = fileKindOf(attachment.mime, attachment.name);
   const name = attachment.name || (kind === 'pdf' ? 'Documento PDF' : 'Imagem JPG');
   const size = formatFileSize(attachment.size);
   const details = [kind.toUpperCase(), size].filter(Boolean).join(' · ');
-  const className = [styles.file, isMine ? styles.fileMine : ''].join(' ');
+  const [state, setState] = useState<'idle' | 'opening' | 'failed'>('idle');
 
-  const content = (
-    <>
+  async function open() {
+    if (state === 'opening') return;
+    setState('opening');
+    // A aba é aberta já no toque (o celular bloqueia abrir depois de esperar a internet)
+    const tab = window.open('', '_blank');
+    try {
+      const url = await getAvatarUrl(attachment.path, 'chat-media');
+      if (tab && !tab.closed) {
+        tab.opener = null;
+        tab.location.href = url;
+      } else {
+        window.location.href = url;
+      }
+      setState('idle');
+    } catch {
+      tab?.close();
+      setState('failed');
+    }
+  }
+
+  const status =
+    state === 'opening' ? 'Abrindo...' : state === 'failed' ? 'Não abriu · Toque para tentar de novo' : 'Toque para abrir';
+
+  return (
+    <button
+      type="button"
+      className={[styles.file, isMine ? styles.fileMine : '', state === 'opening' ? styles.fileLoading : ''].join(' ')}
+      onClick={() => void open()}
+      aria-label={`Abrir ${name} (${details})`}
+      aria-busy={state === 'opening'}
+    >
       <FileBadge kind={kind} />
       <span className={styles.fileText}>
         <span className={styles.fileName}>{name}</span>
-        <span className={styles.fileDetails}>{url ? `${details} · Toque para abrir` : `${details} · Carregando...`}</span>
+        <span className={styles.fileDetails}>
+          {details} · {status}
+        </span>
       </span>
-    </>
-  );
-
-  if (!url) {
-    return (
-      <span className={[className, styles.fileLoading].join(' ')} aria-busy="true">
-        {content}
-      </span>
-    );
-  }
-  return (
-    <a className={className} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${name} (${details})`}>
-      {content}
-    </a>
+    </button>
   );
 }
