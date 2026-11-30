@@ -6,6 +6,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { useAsync } from '@/hooks/useAsync';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useNamedPeople } from '@/hooks/useContactNames';
 import { getColleagueErrorMessage, searchColleagues, startDirectConversation } from '@/services/colleagueService';
 import type { Colleague } from '@/types';
 import { conversationPath, ROUTES } from '@/app/routes';
@@ -16,7 +17,8 @@ export function NewChatPage() {
   const navigate = useNavigate();
   const [text, setText] = useState('');
   const term = useDebouncedValue(text).trim();
-  const { data, error, isLoading, reload } = useAsync(() => searchColleagues(term), [term]);
+  const { data: rawData, error, isLoading, reload } = useAsync(() => searchColleagues(term), [term]);
+  const data = useNamedPeople(rawData);
   const [startingWith, setStartingWith] = useState<string | null>(null);
   const [startError, setStartError] = useState<string>();
 

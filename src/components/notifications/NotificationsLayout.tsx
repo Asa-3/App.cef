@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigate } from 'react-router';
 import { Avatar } from '@/components/ui/Avatar';
 import { env } from '@/config/env';
 import { useAuth } from '@/hooks/useAuth';
+import { useContactNames } from '@/hooks/useContactNames';
 import { useRealtimeMessages } from '@/hooks/useRealtimeMessages';
 import { getMessageById, listMyConversations } from '@/services/conversationService';
 import { getPushStatus, registerServiceWorker, setAppBadge } from '@/services/pushService';
@@ -44,6 +45,10 @@ const TOAST_MS = 5000;
  */
 export function NotificationsLayout() {
   const { user } = useAuth();
+  // Nome que eu dei ao contato (ref: não recria os avisos quando um nome muda)
+  const { nameFor } = useContactNames();
+  const nameForRef = useRef(nameFor);
+  nameForRef.current = nameFor;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const [totalUnread, setTotalUnread] = useState(0);
@@ -153,7 +158,7 @@ export function NotificationsLayout() {
       let senderName = '';
       if (isGroup) {
         const message = await getMessageById(row.id).catch(() => null);
-        senderName = message?.senderName.split(' ')[0] ?? '';
+        senderName = message ? nameForRef.current(row.sender_id, message.senderName).split(' ')[0] : '';
       }
       const title = conversation?.title ?? 'Nova mensagem';
       const text = isGroup && senderName ? `${senderName}: ${row.body}` : row.body;

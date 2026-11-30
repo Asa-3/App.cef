@@ -192,9 +192,22 @@ li + li .contact {
   background: linear-gradient(to top, var(--color-bg) 70%, transparent);
 }
 
-/* Botão "Mudar nome" (só administradores do app) */
-.renameButton {
+/* Nome oficial (aparece quando dei outro nome ao contato) */
+.officialName {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  word-break: break-word;
+}
+
+/* Botões de nome: do contato (todos) e oficial (administradores do app) */
+.renameActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
   margin-top: var(--space-2);
+}
+.renameButton {
   min-height: 40px;
   display: inline-flex;
   align-items: center;

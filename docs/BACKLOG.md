@@ -24,6 +24,7 @@
 | 1.8 | Busca por nome com filtros de setor e cargo no diretório | ✅ em produção (filtros aparecem após rodar o script 20261107140000) |
 | 1.9 | Barra de pesquisa na aba Mensagens: achar pessoas e conversas | ✅ em produção |
 | 1.10 | Administradores do app (definidos pela TI) mudam o nome oficial dos colegas no perfil; todos veem o nome novo e cada troca fica registrada | 🔄 em revisão (script 20261127150000) |
+| 1.11 | Nome do contato: cada pessoa dá o nome que quiser aos colegas (só ela vê) e ele aparece nas conversas, listas, busca, grupos e avisos; nome de grupo continua só com os administradores do grupo | 🔄 em revisão (script 20261130120000) |
 
 ## Sprint 2: Busca
 | # | História | Status |

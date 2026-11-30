@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversationList } from '@/hooks/useConversationList';
+import { useContactNames, useNamedPeople } from '@/hooks/useContactNames';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { getColleagueErrorMessage, searchColleagues, startDirectConversation } from '@/services/colleagueService';
 import { getDataErrorMessage } from '@/services/searchService';
@@ -18,11 +19,15 @@ import styles from './MessagesPage.module.css';
 
 const PEOPLE_MIN_LENGTH = 2;
 
-function previewText(item: ConversationSummary, myId: string | undefined): string {
+function previewText(
+  item: ConversationSummary,
+  myId: string | undefined,
+  nameFor: (userId: string | null, officialName: string) => string,
+): string {
   if (!item.lastMessageBody) return 'Nenhuma mensagem ainda';
   if (item.lastSenderId === myId) return `Você: ${item.lastMessageBody}`;
   if (item.conversationType === 'group' && item.lastSenderName) {
-    return `${item.lastSenderName.split(' ')[0]}: ${item.lastMessageBody}`;
+    return `${nameFor(item.lastSenderId, item.lastSenderName).split(' ')[0]}: ${item.lastMessageBody}`;
   }
   return item.lastMessageBody;
 }
@@ -37,6 +42,7 @@ export function MessagesPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { items, isLoading, error, reload, connectionStatus } = useConversationList();
+  const { nameFor } = useContactNames();
 
   // Pesquisa: filtra as conversas na hora e busca colegas no servidor
   const [text, setText] = useState('');
@@ -52,10 +58,11 @@ export function MessagesPage() {
     );
   }, [items, text]);
 
-  const people = useAsync<Colleague[]>(
+  const peopleSearch = useAsync<Colleague[]>(
     () => (term.length >= PEOPLE_MIN_LENGTH ? searchColleagues(term) : Promise.resolve([])),
     [term],
   );
+  const people = { ...peopleSearch, data: useNamedPeople(peopleSearch.data) };
 
   // Pessoas que já aparecem como conversa individual não se repetem em "Outras pessoas"
   const otherPeople = useMemo(() => {
@@ -108,7 +115,7 @@ export function MessagesPage() {
                     </time>
                   </div>
                   <div className={styles.bottom}>
-                    <p className={styles.preview}>{previewText(item, user?.id)}</p>
+                    <p className={styles.preview}>{previewText(item, user?.id, nameFor)}</p>
                     {hasUnread && (
                       <span className={styles.badge}>
                         <span aria-hidden="true">{formatUnread(item.unreadCount)}</span>

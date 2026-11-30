@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { useAsync } from '@/hooks/useAsync';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useNamedPeople } from '@/hooks/useContactNames';
 import {
   getColleagueErrorMessage,
   listColleagueFilters,
@@ -80,10 +81,11 @@ export function PeoplePage() {
   }
 
   const filters = useAsync(listColleagueFilters, []);
-  const { data, error, isLoading, reload } = useAsync(
+  const { data: rawData, error, isLoading, reload } = useAsync(
     () => searchColleagues(term, { department, jobTitle }),
     [term, department, jobTitle],
   );
+  const data = useNamedPeople(rawData);
 
   const isTyping = text.trim() !== term;
   const activeFilters = [department, jobTitle].filter(Boolean).length;

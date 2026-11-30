@@ -6,6 +6,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { useAsync } from '@/hooks/useAsync';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useContactNames } from '@/hooks/useContactNames';
 import { getDataErrorMessage, search, SEARCH_MIN_LENGTH } from '@/services/searchService';
 import type { MessageSearchResult } from '@/types';
 import { formatMessageDate } from '@/utils/format';
@@ -30,6 +31,7 @@ function groupByConversation(messages: MessageSearchResult[]): MessageGroup[] {
 }
 
 export function SearchPage() {
+  const { nameFor } = useContactNames();
   const [params, setParams] = useSearchParams();
   const [text, setText] = useState(params.get('q') ?? '');
   const term = useDebouncedValue(text).trim();
@@ -115,11 +117,11 @@ export function SearchPage() {
                       <Link
                         to={conversationPath(message.conversationId, message.messageId)}
                         className={styles.item}
-                        aria-label={`Mensagem de ${message.senderName} em ${group.title}`}
+                        aria-label={`Mensagem de ${nameFor(message.senderId, message.senderName)} em ${group.title}`}
                       >
                         <div className={styles.itemBody}>
                           <div className={styles.itemTop}>
-                            <span className={styles.sender}>{message.senderName}</span>
+                            <span className={styles.sender}>{nameFor(message.senderId, message.senderName)}</span>
                             <time className={styles.itemTime}>{formatMessageDate(message.createdAt)}</time>
                           </div>
                           <p className={styles.snippet}>

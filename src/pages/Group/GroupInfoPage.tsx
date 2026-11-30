@@ -29,6 +29,7 @@ import {
 import type { GroupMember } from '@/types';
 import { colleaguePath, conversationPath, groupAddMembersPath, ROUTES } from '@/app/routes';
 import styles from './Group.module.css';
+import { useNamedPeople } from '@/hooks/useContactNames';
 
 /** Dados do grupo. Enquanto o script de "dados do grupo" não roda no banco, usa só o nome. */
 async function loadInfo(conversationId: string): Promise<GroupInfo | null> {
@@ -55,6 +56,7 @@ export function GroupInfoPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data, error, isLoading, reload } = useAsync(() => loadGroup(conversationId), [conversationId]);
+  const namedMembers = useNamedPeople(data?.members);
 
   const [openMemberId, setOpenMemberId] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -98,7 +100,8 @@ export function GroupInfoPage() {
       return <EmptyState icon="🔒" title="Grupo indisponível" description="Este grupo não existe ou você não participa mais dele." />;
     }
 
-    const { info, members } = data;
+    const { info } = data;
+    const members = namedMembers ?? data.members;
     const me = members.find((member) => member.userId === user?.id);
     const isAdmin = me?.role === 'admin';
     const adminCount = members.filter((member) => member.role === 'admin').length;
