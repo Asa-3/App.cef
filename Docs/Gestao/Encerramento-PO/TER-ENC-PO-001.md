@@ -37,3 +37,8 @@ PO: backlog, mudanças e aceite funcional; LT: viabilidade, arquitetura e segura
 Após cumprimento das condições de eficácia, ficam encerradas academicamente as dez atividades originais, sem declarar produto implementado, testes aprovados ou aceite operacional. Alterações normativas exigem controle formal de mudanças. Preservam-se todos os artefatos, decisões, quantitativos, ressalvas e pendências anteriores.
 
 Aprovação: ratificada expressamente pelo PO (DEC-HOM-PO-001 D01–D44). Publicação e verificação: pendentes. Ratificação final #85: pendente.
+
+
+## Registro definitivo de eficácia — 30/11/2026
+
+DEC-ENC-PO-085-001 D01–D44 aprovada integralmente pelo PO, alternativa B. Os cinco arquivos homologados foram publicados e verificados; a issue #85 foi atualizada com preservação integral do conteúdo histórico e checklist e sua correspondência textual foi confirmada. Nova consulta às issues #76–85 confirmou as dez decisões de ratificação e os dez estados fechados. Todas as condições de eficácia deste termo estão cumpridas. Encerramento acadêmico formal das dez atividades originais do PO: 10/10 (100% da revisão), com ressalvas. Os registros anteriores de situação pendente constituem histórico superado por este registro. Permanecem todas as condicionantes, pendências, ressalvas e responsabilidades posteriores; não implica homologação técnica ou operacional. Evidência: [issue #85](https://github.com/Asa-3/App.cef/issues/85).
