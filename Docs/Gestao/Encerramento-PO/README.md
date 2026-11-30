@@ -18,3 +18,6 @@ Referência normativa: [Baseline v2.0.0](../../Engenharia-de-Requisitos/Baseline
 | Encerramento | [TER-ENC-PO-001](TER-ENC-PO-001.md) |
 
 Publicação da baseline registrada no commit `7a87eb600343d15f2422d547a910e546fc55a582`; tag docs-v2.0.0 não confirmada. A documentação não comprova implementação ou testes.
+
+## Situação definitiva — 30/11/2026
+Encerramento acadêmico das dez atividades originais do PO confirmado (10/10), conforme DEC-ENC-PO-085-001 D01–D44, [issue #85](https://github.com/Asa-3/App.cef/issues/85) e [registro definitivo de eficácia do TER-ENC-PO-001](TER-ENC-PO-001.md#registro-definitivo-de-eficácia--30112026). Todas as ressalvas, pendências e condicionantes permanecem válidas; não equivale a homologação técnica ou operacional.
