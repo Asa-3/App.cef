@@ -33,3 +33,15 @@ A homologação é documental e acadêmica, não equivalendo à validação téc
 ## Gestão do projeto
 - [Board CEF Asa 3](https://github.com/orgs/Asa-3/projects/3/views/1)
 - [Issue #114 — reconciliar branches antes da integração](https://github.com/Asa-3/App.cef/issues/114)
+
+
+## Encerramento acadêmico das atividades do Product Owner
+
+A consolidação das dez atividades originais do PO (#76–85) está documentada nos seguintes registros:
+
+- [Índice geral — IDX-PO-001](Docs/Gestao/Encerramento-PO/README.md)
+- [Auditoria integrada — AUD-PO-001](Docs/Gestao/Encerramento-PO/AUD-PO-001.md)
+- [Pendências e ressalvas — REG-PEND-PO-001](Docs/Gestao/Encerramento-PO/REG-PEND-PO-001.md)
+- [Termo de encerramento — TER-ENC-PO-001](Docs/Gestao/Encerramento-PO/TER-ENC-PO-001.md)
+
+A eficácia do encerramento depende da publicação, verificação e ratificação final da issue #85. A baseline v2.0.0 permanece vigente, com M09 postergado e RPO específico de zero segundos preservado. A homologação acadêmica não equivale à validação técnica ou operacional.
