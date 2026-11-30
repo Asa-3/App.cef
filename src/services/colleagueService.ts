@@ -125,7 +125,12 @@ export function getColleagueErrorMessage(error: unknown): string {
   if (code === 'PGRST301' || code === '401' || /jwt/i.test(err?.message ?? '')) {
     return 'Sua sessão expirou. Saia do app e entre de novo.';
   }
-  if (code === '42501') return 'Seu acesso não permitiu esta ação. Saia e entre de novo; se continuar, avise a TI (código 42501).';
+  if (code === '42501') {
+    // Mensagem em português escrita pelo próprio servidor (ex.: sessão expirada, usuário desativado)
+    const message = err?.message ?? '';
+    const isOwnMessage = message !== '' && !/permission denied|row-level security|Acesso não permitido/i.test(message);
+    return isOwnMessage ? message : 'Seu acesso não permitiu esta ação. Saia e entre de novo; se continuar, avise a TI (código 42501).';
+  }
   if (code === 'PGRST203') return 'O servidor tem duas versões da mesma função. Avise a TI (código PGRST203).';
   return `Não foi possível concluir agora. Tente novamente em instantes.${code ? ` (código ${code})` : ''}`;
 }
