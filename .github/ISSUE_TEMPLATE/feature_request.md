@@ -1,7 +1,7 @@
 ---
 name: Proposta de melhoria
 about: Registrar uma necessidade ou melhoria para avaliação do PO
- title: "[PROPOSTA] "
+title: "[PROPOSTA] "
 labels: [enhancement]
 assignees: []
 ---
