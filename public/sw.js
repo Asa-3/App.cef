@@ -29,8 +29,8 @@ self.addEventListener('push', (event) => {
         body: String(data.body || 'Nova mensagem').slice(0, 200),
         tag: typeof data.tag === 'string' ? data.tag : 'app-cef',
         renotify: true,
-        icon: '/icon.svg',
-        badge: '/icon.svg',
+        icon: '/icon-192.png',
+        badge: '/badge-96.png',
         data: { url: safeUrl(data.url) },
       });
     })(),
