@@ -15,8 +15,10 @@ Nove componentes, quatro serviços Supabase e Vercel. 12 ressalvas históricas e
 
 ## Artefato gráfico
 
-Arquivo de referência: Componentes App.cef(1).pdf. Publicação binária ainda não confirmada; este índice não substitui o original.
+Arquivo oficial publicado: [Componentes App.cef.pdf](Componentes%20App.cef.pdf). Integridade confirmada por igualdade do SHA Git do original local com o objeto remoto em 30/11/2026.
 
 ## Referência normativa e condicionantes
 
 [Baseline v2.0.0](../../Engenharia-de-Requisitos/Baseline_v2.0.0.md). Preservar 60 PBIs, 412 cenários oficiais, decisões e condicionantes anteriores. Ressalvas aceitas não equivalem a correções. Homologação acadêmica, não técnica. Não encerra issues técnicas.
+
+[Índice geral](../README.md).
