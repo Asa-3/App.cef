@@ -1,0 +1,5 @@
+# DEC-REC-PO-105-002
+
+Alternativa B aprovada pelo PO: reconstrução controlada após recuperação inconclusiva. A redação original dos 12 ENC não foi recuperada. A reconstrução não é transcrição. Homologação posterior: DEC-HOM-REC-PO-105-001.
+
+Preservar baseline v2.0.0; 180 deliberações anteriores; 865 elementos (155 RF, 82 RN, 173 CA, 12 RNF, 12 CA-NF, 19 CON, 412 CEN), 805 MVP, 60 postergados, 60 PBIs, 143 Must Have; 238 complementares separados (42+52+80+64), 20 grupos de evidências #105; RPO específico zero no escopo vigente, RPO geral 24h, RTO 30min; M09 e RF-SINC-014 postergados; v2.4.0 — Adendo nº 27 candidato. Preservar todas as homologações, ressalvas e pendências, inclusive #74, INC-DOC-002/003/004/006, AUD-164-002, LR-AUT-101 e vinculadas, LR-AUT-138/146, LR-AUT-154. Não presumir equivalência literal, reconciliação integral, validação técnica ou conformidade jurídica.
