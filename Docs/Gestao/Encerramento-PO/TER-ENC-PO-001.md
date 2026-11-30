@@ -1,9 +1,9 @@
 # TER-ENC-PO-001 — Termo de encerramento acadêmico das atividades originais do Product Owner
 Versão 1.0.0 | 30/11/2026 | UNIFACS — App.cef
-**Situação: homologado academicamente pela DEC-HOM-PO-001 D01–D44, com eficácia condicionada.**
+**Situação atual: homologado academicamente e eficaz desde 30/11/2026 — DEC-HOM-PO-001 D01–D44 e DEC-ENC-PO-085-001 D01–D44.**
 
 ## Objeto e condição de eficácia
-Formalizar o encerramento da revisão das issues #76–85 após aprovação expressa do PO, publicação, verificação e ratificação da #85. Atualmente 9/10 ratificadas; não declarar 100% antes dessas condições. Preservar TER-ENC-ER-001 e baseline v2.0.0.
+Formalizar o encerramento da revisão das issues #76–85 após aprovação expressa do PO, publicação, verificação e ratificação da #85. Na etapa anterior à ratificação final, 9/10 estavam ratificadas; a declaração de 100% dependia dessas condições, posteriormente cumpridas conforme registro definitivo abaixo. Preservar TER-ENC-ER-001 e baseline v2.0.0.
 
 ## Escopo
 Visão, RF, RNF, histórias, UML, intenções, backlog, MVP, critérios e documentação. Integram este termo o [índice](README.md), [auditoria](AUD-PO-001.md) e [pendências](REG-PEND-PO-001.md). DEC-REV-PO-085-001 D01–D57 e AUD-085-001–015 aprovados. As nove ratificações anteriores permanecem válidas.
@@ -36,7 +36,7 @@ PO: backlog, mudanças e aceite funcional; LT: viabilidade, arquitetura e segura
 ## Declaração condicionada
 Após cumprimento das condições de eficácia, ficam encerradas academicamente as dez atividades originais, sem declarar produto implementado, testes aprovados ou aceite operacional. Alterações normativas exigem controle formal de mudanças. Preservam-se todos os artefatos, decisões, quantitativos, ressalvas e pendências anteriores.
 
-Aprovação: ratificada expressamente pelo PO (DEC-HOM-PO-001 D01–D44). Publicação e verificação: pendentes. Ratificação final #85: pendente.
+Aprovação: ratificada expressamente pelo PO (DEC-HOM-PO-001 D01–D44). Situação histórica anterior ao registro definitivo: publicação e verificação pendentes; ratificação final #85 pendente. Ambas foram cumpridas conforme registro abaixo.
 
 
 ## Registro definitivo de eficácia — 30/11/2026
