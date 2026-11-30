@@ -3,6 +3,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components/feedback';
 import { Avatar } from '@/components/ui/Avatar';
 import { useAsync } from '@/hooks/useAsync';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { useNamedPeople } from '@/hooks/useContactNames';
 import { getColleagueErrorMessage, searchColleagues } from '@/services/colleagueService';
 import type { Colleague } from '@/types';
 import styles from './ColleaguePicker.module.css';
@@ -20,7 +21,8 @@ type ColleaguePickerProps = {
 export function ColleaguePicker({ selected, onChange, excludeIds, maxSelectable }: ColleaguePickerProps) {
   const [text, setText] = useState('');
   const term = useDebouncedValue(text).trim();
-  const { data, error, isLoading, reload } = useAsync(() => searchColleagues(term), [term]);
+  const { data: rawData, error, isLoading, reload } = useAsync(() => searchColleagues(term), [term]);
+  const data = useNamedPeople(rawData);
   const selectedIds = new Set(selected.map((person) => person.userId));
   const isFull = selected.length >= maxSelectable;
   const people = (data ?? []).filter((person) => !excludeIds?.has(person.userId));

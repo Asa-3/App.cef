@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversationList } from '@/hooks/useConversationList';
+import { useNamedPeople } from '@/hooks/useContactNames';
 import { listColleagueFilters, searchColleagues } from '@/services/colleagueService';
 import { calculateAge, formatMessageDate } from '@/utils/format';
 import { departmentIcon, tintFor } from '@/utils/visual';
@@ -50,7 +51,7 @@ export function HomePage() {
 
   const recent = conversations.items.slice(0, RECENT_LIMIT);
   const departments = filters.data?.departments ?? [];
-  const people = (colleagues.data ?? []).slice(0, COLLEAGUES_LIMIT);
+  const people = (useNamedPeople(colleagues.data) ?? []).slice(0, COLLEAGUES_LIMIT);
 
   return (
     <div className={styles.page}>

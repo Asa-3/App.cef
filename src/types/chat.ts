@@ -47,6 +47,8 @@ export type Conversation = {
   id: string;
   type: ConversationType;
   title: string;
+  /** Participantes (só em conversa individual: eu e o colega). */
+  memberIds?: string[];
 };
 
 export type MessageKind = 'text' | 'image' | 'audio' | 'file';

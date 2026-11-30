@@ -119,7 +119,14 @@ export async function getConversation(conversationId: string): Promise<Conversat
     p_conversation_id: conversationId,
   });
   if (titleError) throw titleError;
-  return { id: data.id, type: data.type, title: (title as string | null) ?? 'Conversa' };
+
+  // Conversa individual: quem participa (para abrir o perfil do colega pelo topo)
+  let memberIds: string[] | undefined;
+  if (data.type === 'direct') {
+    const { data: members } = await supabase.from('conversation_members').select('user_id').eq('conversation_id', conversationId);
+    memberIds = ((members ?? []) as Array<{ user_id: string }>).map((member) => member.user_id);
+  }
+  return { id: data.id, type: data.type, title: (title as string | null) ?? 'Conversa', memberIds };
 }
 
 export type MessagesWindow = {

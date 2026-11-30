@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { groupInfoPath } from '@/app/routes';
+import { colleaguePath, groupInfoPath } from '@/app/routes';
 import { useAsync } from '@/hooks/useAsync';
 import { getGroupInfo } from '@/services/groupService';
 import { ConnectionBanner, EmptyState, ErrorState, LoadingState } from '@/components/feedback';
@@ -10,6 +10,7 @@ import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import { AudioMessage, FileBadge, FileMessage, ImageMessage } from '@/components/chat/MessageMedia';
 import { useAuth } from '@/hooks/useAuth';
 import { useConversationMessages } from '@/hooks/useConversationMessages';
+import { useContactNames } from '@/hooks/useContactNames';
 import { formatDuration, isVoiceRecordingSupported, useVoiceRecorder, type RecordedAudio } from '@/hooks/useVoiceRecorder';
 import { MESSAGE_MAX_LENGTH, canSendFiles } from '@/services/conversationService';
 import { getDataErrorMessage } from '@/services/searchService';
@@ -25,6 +26,7 @@ export function ConversationPage() {
   const [params] = useSearchParams();
   const targetId = params.get('mensagem') ?? undefined;
   const { user } = useAuth();
+  const { nameFor } = useContactNames();
   const { conversation, messages, targetFound, isLoading, error, reload, send, sendMedia, connectionStatus } =
     useConversationMessages(conversationId, targetId);
 
@@ -204,7 +206,10 @@ export function ConversationPage() {
     }
   }
 
-  const title = conversation?.title ?? 'Conversa';
+  // Conversa individual: o colega (o título usa o nome que eu dei a ele, se dei)
+  const otherUserId =
+    conversation?.type === 'direct' ? conversation.memberIds?.find((id) => id !== user?.id) : undefined;
+  const title = otherUserId ? nameFor(otherUserId, conversation?.title ?? 'Conversa') : (conversation?.title ?? 'Conversa');
   const canSend = !isLoading && !error && conversation !== null;
 
   function renderBody() {
@@ -237,7 +242,7 @@ export function ConversationPage() {
                 className={[styles.row, isMine ? styles.mine : styles.theirs].join(' ')}
               >
                 <div className={[styles.bubble, isTarget && styles.target].filter(Boolean).join(' ')}>
-                  {!isMine && conversation.type === 'group' && <span className={styles.sender}>{message.senderName}</span>}
+                  {!isMine && conversation.type === 'group' && <span className={styles.sender}>{nameFor(message.senderId, message.senderName)}</span>}
                   {message.kind === 'image' && message.attachment ? (
                     <ImageMessage attachment={message.attachment} />
                   ) : message.kind === 'audio' && message.attachment ? (
@@ -272,6 +277,15 @@ export function ConversationPage() {
               <span className={styles.headerText}>
                 <span className={styles.title}>{title}</span>
                 <span className={styles.subtitle}>Toque para foto, nome e participantes</span>
+              </span>
+            </Link>
+          ) : otherUserId ? (
+            // Individual: tocar no nome abre o perfil do colega (dar nome ao contato)
+            <Link to={colleaguePath(otherUserId)} className={styles.headerLink} aria-label={`Perfil de ${title}`}>
+              <Avatar name={title} size={38} />
+              <span className={styles.headerText}>
+                <span className={styles.title}>{title}</span>
+                <span className={styles.subtitle}>Toque para ver o perfil</span>
               </span>
             </Link>
           ) : (

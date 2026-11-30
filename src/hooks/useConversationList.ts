@@ -3,6 +3,7 @@ import { listMyConversations } from '@/services/conversationService';
 import type { MessageInsertEvent } from '@/services/realtimeService';
 import type { ConversationSummary } from '@/types';
 import { useAuth } from './useAuth';
+import { useContactNames } from './useContactNames';
 import { useRealtimeMessages } from './useRealtimeMessages';
 
 /** Lista de conversas que se atualiza sozinha quando chega mensagem nova. */
@@ -71,6 +72,13 @@ export function useConversationList() {
     onInsert: handleInsert,
     onResync: scheduleRefresh,
   });
+
+  // Mudei o nome de um contato: o título das conversas vem do servidor, então recarrega
+  const { version: namesVersion } = useContactNames();
+  const firstNamesVersion = useRef(namesVersion);
+  useEffect(() => {
+    if (namesVersion !== firstNamesVersion.current) void load(false);
+  }, [namesVersion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return { items, isLoading, error, reload: () => void load(false), connectionStatus };
 }
