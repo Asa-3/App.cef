@@ -1,0 +1,209 @@
+# Modelo de dados observado no Supabase — App.cef
+
+**Data da inspeção:** 30/11/2026  
+**Projeto:** `App.cef` (`zaigcywclwqwvlpflkvc`, região `us-east-1`)  
+**Natureza:** inventário técnico do banco ativo; não é proposta de migração nem aprovação de requisitos.  
+**Baseline funcional:** `Docs/Engenharia-de-Requisitos/Baseline_v2.0.0.md`.
+
+## 1. Escopo e método
+
+Inventário realizado por leitura do catálogo do Supabase: tabelas, colunas, chaves primárias, FKs, estado de RLS e histórico de migrations. Nenhum dado de usuário foi consultado ou alterado. Nenhuma migration, policy, função ou configuração foi aplicada durante esta inspeção.
+
+Foram identificadas **10 tabelas no schema `public`**. Todas aparecem com RLS habilitada. Isso, isoladamente, não comprova que as policies estejam corretas ou completas.
+
+## 2. Diagrama relacional observado
+
+```mermaid
+erDiagram
+  AUTH_USERS ||--|| PROFILES : "id"
+  PROFILES ||--o{ CONVERSATIONS : "created_by"
+  PROFILES ||--o{ CONVERSATION_MEMBERS : "user_id"
+  PROFILES ||--o{ CONVERSATION_MEMBERS : "added_by"
+  PROFILES ||--o{ MESSAGES : "sender_id"
+  PROFILES ||--o{ PUSH_SUBSCRIPTIONS : "user_id"
+  PROFILES ||--o{ NOTIFICATIONS : "recipient_id"
+  PROFILES ||--o{ CONVERSATION_REQUESTS : "requester/recipient/responded_by"
+  CONVERSATIONS ||--o{ CONVERSATION_MEMBERS : "conversation_id"
+  CONVERSATIONS ||--o{ MESSAGES : "conversation_id"
+  CONVERSATIONS ||--o{ NOTIFICATIONS : "conversation_id"
+  CONVERSATIONS ||--o{ CONVERSATION_REQUESTS : "conversation_id"
+  CONVERSATION_MEMBERS ||--o{ CONVERSATION_READS : "conversation_id + user_id"
+  MESSAGES ||--o{ NOTIFICATIONS : "message_id"
+
+  AUTH_USERS {
+    uuid id PK
+  }
+  PROFILES {
+    uuid id PK,FK
+    text email
+    text full_name
+    text department
+    text job_title
+    text role
+    boolean is_active
+  }
+  CONVERSATIONS {
+    uuid id PK
+    text type
+    text title
+    uuid created_by FK
+    timestamptz created_at
+    timestamptz last_message_at
+    text description
+    text avatar_path
+  }
+  CONVERSATION_MEMBERS {
+    uuid conversation_id PK,FK
+    uuid user_id PK,FK
+    text role
+    timestamptz joined_at
+    timestamptz left_at
+    uuid added_by FK
+  }
+  MESSAGES {
+    uuid id PK
+    uuid conversation_id FK
+    uuid sender_id FK
+    text body
+    text kind
+    timestamptz created_at
+    timestamptz edited_at
+    timestamptz deleted_at
+    text attachment_path
+  }
+  CONVERSATION_READS {
+    uuid conversation_id PK,FK
+    uuid user_id PK,FK
+    timestamptz last_read_at
+  }
+  NOTIFICATIONS {
+    uuid id PK
+    uuid recipient_id FK
+    uuid actor_id
+    uuid conversation_id FK
+    uuid message_id FK
+    text event_type
+    timestamptz created_at
+    timestamptz read_at
+  }
+  PUSH_SUBSCRIPTIONS {
+    uuid id PK
+    uuid user_id FK
+    text endpoint
+    text p256dh
+    text auth_key
+  }
+  CONVERSATION_REQUESTS {
+    uuid id PK
+    uuid requester_id FK
+    uuid recipient_id FK
+    uuid responded_by FK
+    uuid conversation_id FK
+    text status
+  }
+  ADMIN_AUDIT_LOGS {
+    uuid id PK
+    uuid actor_id
+    text action
+    text target_type
+    uuid target_id
+    uuid conversation_id
+    text result
+    jsonb metadata
+  }
+  ADMIN_AUDIT_LOG {
+    bigint id PK
+    uuid actor_id
+    text event_type
+    text target_type
+    text target_id
+    text result
+  }
+```
+
+O diagrama representa somente as FKs retornadas pelo catálogo. Campos sem FK declarada não foram convertidos em relacionamentos presumidos. `AUTH_USERS` representa `auth.users`, fora do schema público.
+
+## 3. Inventário das tabelas públicas
+
+| Tabela | Chave primária | Finalidade inferida do esquema | Observações |
+|---|---|---|---|
+| `profiles` | `id` | Perfil vinculado a `auth.users` | Contém `department` como texto; não existe tabela `departments` observada. |
+| `conversations` | `id` | Conversas diretas e em grupo | `type` aceita `direct` e `group`. |
+| `conversation_members` | `conversation_id, user_id` | Participantes e papel no grupo | `role` aceita `member` e `admin`; possui `left_at`. |
+| `messages` | `id` | Mensagens e metadados de anexos | `kind` aceita text/image/audio/file; conteúdo limitado a 1–4000 caracteres. |
+| `conversation_reads` | `conversation_id, user_id` | Última leitura por participante | FK composta para `conversation_members`. |
+| `notifications` | `id` | Inbox persistente por destinatário | `event_type` observado limitado a `new_message`; `read_at` é leitura da notificação, não recibo de mensagem. |
+| `push_subscriptions` | `id` | Assinaturas de push | Endpoint único; chaves de assinatura armazenadas. |
+| `conversation_requests` | `id` | Solicitações de conversa direta | Status: pending/accepted/rejected/cancelled; comentário da tabela indica escrita por RPCs autenticadas. |
+| `admin_audit_logs` | `id` | Trilha administrativa estruturada | UUID; `metadata` JSONB; comentário proíbe conteúdo de mensagens, senhas, tokens e segredos. |
+| `admin_audit_log` | `id` | Registro de auditoria legado/alternativo | BIGINT; estrutura diferente de `admin_audit_logs`; finalidade e coexistência precisam ser confirmadas. |
+
+### 3.1 Regras e restrições observadas
+
+- `profiles.role`: valores permitidos `colaborador` e `admin_ti`.
+- `profiles.is_active`: padrão `true`.
+- `conversations.type`: `direct` ou `group`.
+- `conversation_members.role`: `member` ou `admin`.
+- `messages.body`: entre 1 e 4000 caracteres.
+- `messages.kind`: `text`, `image`, `audio` ou `file`.
+- `conversation_requests.status`: `pending`, `accepted`, `rejected` ou `cancelled`.
+- `notifications.event_type`: atualmente `new_message`.
+
+## 4. Migrations registradas
+
+O histórico do banco retornou 14 migrations:
+
+1. `20261126200634_harden_rls_permissions_issue_26`
+2. `20261126200721_implement_admin_and_group_history_authorization_issue_26`
+3. `20261127134031_align_profile_backend_validation_and_unique_email`
+4. `20261127193908_grant_group_admin_helper_for_storage_policies_issue_26`
+5. `20261127193939_make_group_admin_helper_security_invoker_issue_26`
+6. `20261127194635_implement_secure_message_attachments_issue_32`
+7. `20261127195153_simplify_message_attachments_issue_32`
+8. `20261127200028_20261127210000_approve_message_attachments_immediately`
+9. `20261127200108_20261127211500_fix_attachment_extension_policy`
+10. `20261127200704_20261127220000_implement_message_deletion_and_notifications_58_59`
+11. `20261128180628_complete_profile_backend_services_issue_27`
+12. `20261128182549_implement_conversation_requests_issue_52`
+13. `20261129193848_implement_lightweight_admin_audit_issue_97`
+14. `20261129193903_fix_audit_trigger_record_return_issue_97`
+
+O histórico confirma que houve alterações relacionadas a RLS/autorização, perfis, anexos, mensagens/notificações, solicitações de conversa e auditoria. Não substitui revisão do conteúdo SQL nem testes funcionais/negativos.
+
+## 5. Lacunas e decisões pendentes
+
+1. **Organizações e departamentos:** não foi observada tabela própria de organizações ou departamentos. O perfil possui apenas `department` textual. Não criar tabelas sem requisito e decisão do PO.
+2. **Papéis:** os valores atuais `colaborador/admin_ti` não coincidem literalmente com os papéis funcionais descritos na issue #90 (`Funcionário/Administrador`). É necessário mapear semântica e nomenclatura com a baseline/PO; não renomear por inferência.
+3. **Auditoria duplicada:** `admin_audit_log` e `admin_audit_logs` coexistem com formatos distintos. Identificar consumidores, triggers e histórico antes de consolidar ou descontinuar qualquer uma.
+4. **Integridade:** `notifications.actor_id`, `admin_audit_logs.actor_id`, `admin_audit_logs.target_id` e `admin_audit_logs.conversation_id` não apresentaram FKs no inventário consultado. Confirmar se é intencional.
+5. **RLS:** as 10 tabelas públicas aparecem com RLS habilitada; políticas precisam de revisão por operação e papel. RLS habilitada não prova isolamento correto.
+6. **Schemas privados:** os advisors apontaram `private.push_sent` e `private.push_settings` com RLS habilitada, mas sem policies. Avaliar necessidade de acesso e exposição antes de alterar.
+7. **Funções privilegiadas:** os advisors sinalizaram 24 funções `SECURITY DEFINER` executáveis por `authenticated`; revisar necessidade, autorização interna, search_path e privilégios. Não revogar permissões em lote sem análise de chamadas legítimas.
+8. **Auth:** advisor indica proteção contra senhas vazadas desabilitada. Validar a política com o responsável de produto/segurança.
+9. **Storage:** revisar policies dos buckets/objetos e vínculo com participantes; a existência de migrations de anexos não substitui testes de acesso negativo.
+
+## 6. Estado de segurança observado (30/11/2026)
+
+Advisors Supabase retornaram:
+- 2 tabelas privadas com RLS sem policy (`private.push_sent`, `private.push_settings`);
+- 1 função com search_path mutável (`public.block_image_messages`);
+- 24 funções `SECURITY DEFINER` executáveis por `authenticated`;
+- proteção contra senhas vazadas desabilitada.
+
+Os avisos são itens de auditoria, não prova automática de exploração. A correção exige análise de privilégio mínimo e testes de regressão. Referências:
+- [RLS e segurança de banco](https://supabase.com/docs/guides/database/postgres/row-level-security)
+- [Segurança de autenticação](https://supabase.com/docs/guides/auth/password-security)
+- [Linter de banco — search_path](https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable)
+- [Linter — funções SECURITY DEFINER](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable)
+
+## 7. Critérios para validar a arquitetura do banco
+
+- Modelo revisado por desenvolvimento, QA e PO.
+- Entidades e papéis reconciliados com a baseline v2.0.0.
+- FKs, constraints e índices conferidos com migrations versionadas.
+- Policies RLS revisadas por tabela/operação, com testes positivos e negativos por perfil.
+- Funções privilegiadas e Storage revisados com princípio do menor privilégio.
+- Auditoria duplicada esclarecida sem apagar histórico.
+- Decisões pendentes registradas e aprovadas antes de qualquer mudança estrutural.
+
+**Conclusão:** este documento registra o modelo realmente observado no projeto Supabase em 30/11/2026. Ele atende à etapa de inventário e fornece um ERD inicial, mas não declara o banco homologado, seguro ou integralmente aderente aos requisitos. Nenhuma alteração foi aplicada ao banco.
