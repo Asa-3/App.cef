@@ -193,10 +193,10 @@
 .fileMine {
   background: rgba(255, 255, 255, 0.18);
 }
-button.file:active {
+.file:active {
   opacity: 0.75;
 }
-button.file:focus-visible {
+.file:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }

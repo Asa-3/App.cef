@@ -176,48 +176,61 @@ export function FileBadge({ kind }: { kind: 'pdf' | 'jpg' }) {
   );
 }
 
+const FILE_LINK_REFRESH_MS = 45 * 60 * 1000; // o link do servidor vale 1 hora: renova antes
+
 /**
  * Arquivo JPG ou PDF no balão: nome e tamanho. Tocar abre o arquivo numa nova aba.
- * O link (temporário) é pedido na hora do toque: assim nunca está vencido.
+ * O link temporário é preparado ao aparecer e renovado sozinho antes de vencer;
+ * se o servidor recusar, mostra o motivo e deixa tentar de novo.
  */
 export function FileMessage({ attachment, isMine }: { attachment: MessageAttachment; isMine: boolean }) {
   const kind = fileKindOf(attachment.mime, attachment.name);
   const name = attachment.name || (kind === 'pdf' ? 'Documento PDF' : 'Imagem JPG');
   const size = formatFileSize(attachment.size);
   const details = [kind.toUpperCase(), size].filter(Boolean).join(' · ');
-  const [state, setState] = useState<'idle' | 'opening' | 'failed'>('idle');
+  const [link, setLink] = useState<{ url: string; at: number } | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const linkAtRef = useRef(0);
 
-  async function open() {
-    if (state === 'opening') return;
-    setState('opening');
-    // A aba é aberta já no toque (o celular bloqueia abrir depois de esperar a internet)
-    const tab = window.open('', '_blank');
-    try {
-      const url = await getAvatarUrl(attachment.path, 'chat-media');
-      if (tab && !tab.closed) {
-        tab.opener = null;
-        tab.location.href = url;
-      } else {
-        window.location.href = url;
+  useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = () => {
+      getAvatarUrl(attachment.path, 'chat-media')
+        .then((url) => {
+          if (!active) return;
+          linkAtRef.current = Date.now();
+          setLink({ url, at: linkAtRef.current });
+          setFailure(null);
+          timer = setTimeout(load, FILE_LINK_REFRESH_MS);
+        })
+        .catch((err: unknown) => {
+          if (!active) return;
+          const reason = (err as { message?: string } | undefined)?.message;
+          setFailure(reason && reason.length < 120 ? reason : 'sem resposta do servidor');
+        });
+    };
+    load();
+    // Voltou para o app depois de muito tempo: renova o link na hora
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (linkAtRef.current && Date.now() - linkAtRef.current > FILE_LINK_REFRESH_MS) {
+        clearTimeout(timer);
+        load();
       }
-      setState('idle');
-    } catch {
-      tab?.close();
-      setState('failed');
-    }
-  }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [attachment.path, attempt]);
 
-  const status =
-    state === 'opening' ? 'Abrindo...' : state === 'failed' ? 'Não abriu · Toque para tentar de novo' : 'Toque para abrir';
-
-  return (
-    <button
-      type="button"
-      className={[styles.file, isMine ? styles.fileMine : '', state === 'opening' ? styles.fileLoading : ''].join(' ')}
-      onClick={() => void open()}
-      aria-label={`Abrir ${name} (${details})`}
-      aria-busy={state === 'opening'}
-    >
+  const className = [styles.file, isMine ? styles.fileMine : ''].join(' ');
+  const content = (status: string) => (
+    <>
       <FileBadge kind={kind} />
       <span className={styles.fileText}>
         <span className={styles.fileName}>{name}</span>
@@ -225,6 +238,34 @@ export function FileMessage({ attachment, isMine }: { attachment: MessageAttachm
           {details} · {status}
         </span>
       </span>
-    </button>
+    </>
+  );
+
+  if (failure && !link) {
+    return (
+      <button
+        type="button"
+        className={className}
+        onClick={() => {
+          setFailure(null);
+          setAttempt((n) => n + 1);
+        }}
+        aria-label={`Não foi possível preparar ${name}. Tocar para tentar de novo`}
+      >
+        {content(`Não abriu (${failure}) · Toque para tentar de novo`)}
+      </button>
+    );
+  }
+  if (!link) {
+    return (
+      <span className={[className, styles.fileLoading].join(' ')} aria-busy="true">
+        {content('Preparando...')}
+      </span>
+    );
+  }
+  return (
+    <a className={className} href={link.url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir ${name} (${details})`}>
+      {content('Toque para abrir')}
+    </a>
   );
 }
