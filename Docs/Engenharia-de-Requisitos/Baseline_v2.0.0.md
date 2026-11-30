@@ -53,7 +53,6 @@ Alterações futuras devem identificar justificativa, impacto, critérios, rastr
 
 # Matriz Consolidada de Requisitos — Versão 2.0.0
 
-## Delta documental v2.0.0 — Versão Final Homologada
 
 Projeto App.cef — UNIFACS. Referência: REG-HOM-GERAL-001; deliberação do PO de 27/11/2026. Homologação documental acadêmica: 12/12 módulos (100%). O M01 mantém o registro de 22/22 RF; M02 a M12 foram aceitos coletivamente pelo PO, sem auditoria individual. Este delta prevalece exclusivamente sobre estados anteriores de homologação; os deltas normativos anteriores continuam aplicáveis conforme sua precedência original.
 
@@ -1945,7 +1944,6 @@ O PO aceita a classificação semântica dos 92 cenários históricos para fins 
 
 Fonte normativa local: Matriz_Consolidada_Requisitos_v2.0.0.md. SHA-256: `210f0cc20be15bb92395321a99d6b1a6124f93b831f570ad86b8886ce0a3e703`.
 
-## Delta documental v2.0.0 — Versão Final Homologada
 
 Projeto App.cef — UNIFACS. Referência: REG-HOM-GERAL-001; deliberação do PO de 27/11/2026. Homologação documental acadêmica: 12/12 módulos (100%). O M01 mantém o registro de 22/22 RF; M02 a M12 foram aceitos coletivamente pelo PO, sem auditoria individual. Este delta prevalece exclusivamente sobre estados anteriores de homologação; os deltas normativos anteriores continuam aplicáveis conforme sua precedência original.
 
@@ -5295,7 +5293,6 @@ AD-MUD-023 (convenção documental); 27/11/2026; origem v1.6.6; destino v2.0.0; 
 
 Consolidar a aprovação coletiva de M02 a M12 e preservar a homologação do M01. Nenhuma alteração normativa ou de escopo.
 
-## Delta documental v2.0.0 — Versão Final Homologada
 
 Projeto App.cef — UNIFACS. Referência: REG-HOM-GERAL-001; deliberação do PO de 27/11/2026. Homologação documental acadêmica: 12/12 módulos (100%). O M01 mantém o registro de 22/22 RF; M02 a M12 foram aceitos coletivamente pelo PO, sem auditoria individual. Este delta prevalece exclusivamente sobre estados anteriores de homologação; os deltas normativos anteriores continuam aplicáveis conforme sua precedência original.
 
