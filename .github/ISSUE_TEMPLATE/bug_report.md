@@ -1,7 +1,7 @@
 ---
 name: Relato de bug
 about: Registrar um defeito reproduzível no App.cef
- title: "[BUG] "
+title: "[BUG] "
 labels: [bug]
 assignees: []
 ---
