@@ -1,0 +1,20 @@
+# IDX-PO-001 — Índice geral da documentação
+Versão 1.0.0 | 30/11/2026 | App.cef — UNIFACS | Homologado academicamente — DEC-HOM-PO-001 D01–D44
+
+Referência normativa: [Baseline v2.0.0](../../Engenharia-de-Requisitos/Baseline_v2.0.0.md). Os registros históricos permanecem intactos; decisões posteriores aprovadas esclarecem os pontos abrangidos, sem alteração normativa implícita.
+
+| Entregável | Referência |
+|---|---|
+| Engenharia de Requisitos | [Baseline](../../Engenharia-de-Requisitos/Baseline_v2.0.0.md), [TER-ENC-ER-001](../../Engenharia-de-Requisitos/Termo-de-Encerramento.md) |
+| MVP-01–09 e DEC-MVP-001–040 | [MVP](../../MVP/) |
+| Testes e rastreabilidade | [MVP-07](../../MVP/07-Plano-de-Testes.md), [MVP-08](../../MVP/08-Matriz-de-Rastreabilidade.md) |
+| Refinamento | [PBIs](../../MVP/Refinamento-PBIs/) |
+| Histórias | [CAT-HU-001](../../Engenharia-de-Requisitos/Historias-de-Usuario/) |
+| Intenções | [Issue #81 e referências publicadas](https://github.com/Asa-3/App.cef/issues/81) |
+| UML | [Índice UML](../../Modelagem-UML/) |
+| Arquitetura e gestão | [Arquitetura](../../Arquitetura/), [Gestão](../) |
+| Auditoria final | [AUD-PO-001](AUD-PO-001.md) |
+| Pendências | [REG-PEND-PO-001](REG-PEND-PO-001.md) |
+| Encerramento | [TER-ENC-PO-001](TER-ENC-PO-001.md) |
+
+Publicação da baseline registrada no commit `7a87eb600343d15f2422d547a910e546fc55a582`; tag docs-v2.0.0 não confirmada. A documentação não comprova implementação ou testes.
