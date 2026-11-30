@@ -113,3 +113,4 @@ B nas oito decisões: retenção por finalidade; exclusão definitiva com histó
 - #97 encerrada com expiração anual fora do escopo; #99 encerrada sem comprovação de backups/RTO/RPO; #105 aberta, reconciliação histórica pendente; #101 e #106 encerradas documentalmente. #32 e #58 abertas, bucket legado e limpeza física; #96 aberta, M09 postergado; #98/#102 encerradas sem comprovação integral; #107 evidências RLS relatadas, não de retenção; #114/#117 abertas.
 - [LGPD](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm), arts. 5–7, 11, 15–19, 37, 41, 46–50. Resoluções CD/ANPD 2/2022, 15/2024, 18/2024, 19/2024: referências da revisão anterior; verificar vigência e aplicabilidade antes de uso real.
 - Sem acesso direto a ambientes, contratos ou inventário real; sem parecer jurídico.
+
