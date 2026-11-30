@@ -44,4 +44,4 @@ A consolidação das dez atividades originais do PO (#76–85) está documentada
 - [Pendências e ressalvas — REG-PEND-PO-001](Docs/Gestao/Encerramento-PO/REG-PEND-PO-001.md)
 - [Termo de encerramento — TER-ENC-PO-001](Docs/Gestao/Encerramento-PO/TER-ENC-PO-001.md)
 
-A eficácia do encerramento depende da publicação, verificação e ratificação final da issue #85. A baseline v2.0.0 permanece vigente, com M09 postergado e RPO específico de zero segundos preservado. A homologação acadêmica não equivale à validação técnica ou operacional.
+O encerramento acadêmico tornou-se eficaz em 30/11/2026, após publicação, verificação e ratificação final da [issue #85](https://github.com/Asa-3/App.cef/issues/85), conforme DEC-ENC-PO-085-001 D01–D44. As dez atividades originais do PO foram ratificadas e verificadas (10/10). A baseline v2.0.0 permanece vigente, com M09 postergado e RPO específico de zero segundos preservado. A homologação acadêmica não equivale à validação técnica ou operacional.
