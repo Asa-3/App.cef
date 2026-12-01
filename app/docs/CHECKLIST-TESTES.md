@@ -40,8 +40,8 @@
 | T-PES-01 | Pessoas → buscar B pelo nome | B aparece; filtros de setor e cargo funcionam | |
 | T-PES-02 | A abre o perfil de B → "Dar nome do contato" → salvar "Beto" | A vê "Beto" na lista, na conversa e na busca | |
 | T-PES-03 | Conferir em C | C continua vendo o nome oficial de B (o apelido é só de A) | |
-| T-PES-04 | Admin abre o perfil de B → "Mudar nome oficial" | O nome novo aparece para todos | |
-| T-PES-05 | Usuário comum abre o perfil de B | Não aparece "Mudar nome oficial" | |
+| T-PES-04 | A abre o perfil de B | Não existe ação para alterar o nome oficial de B; somente o titular pode editar os próprios campos permitidos | |
+| T-PES-05 | A tenta atribuir um apelido a um perfil desativado | O servidor recusa a operação; nenhum apelido é criado | |
 
 ## 4. Conversas individuais
 
