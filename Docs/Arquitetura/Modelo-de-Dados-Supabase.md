@@ -256,3 +256,14 @@ A listagem anterior de dez tabelas e 14 migrations é mantida como fotografia hi
 5. Verificar divergências de migrations pendentes separadamente, sem aplicar DDL no escopo desta documentação.
 
 **Conclusão atualizada:** a decisão de produto sobre organização/departamento está resolvida para o MVP. O schema não precisa de novas entidades por esse motivo. A #89 permanece aberta somente para revisão técnica, SQA e reconciliação de integridade/migrations; esta atualização não declara o banco homologado operacionalmente.
+
+
+### 8.5 Rastreamento das tabelas de auditoria
+
+A inspeção das funções e triggers do banco identificou consumidores distintos:
+- `admin_audit_log` recebe eventos pelo trigger `capture_admin_audit_event`, associado a alterações de perfis, grupos/conversas, membros de grupos e exclusão lógica de mensagens.
+- `admin_audit_logs` recebe registro na RPC `delete_message` quando um administrador participante exclui mensagem de outro usuário.
+
+Portanto, as duas tabelas **não são duplicatas comprovadas**: têm formatos diferentes e usos observados distintos. Não consolidar nem remover nenhuma delas nesta issue.
+
+Os campos `target_id`/ `target_type` representam alvos polimórficos e não têm FK simples única. `notifications.actor_id` é anulável e não possui FK declarada; a integridade e o comportamento esperado quando o ator deixa de existir ainda precisam ser justificados pelo responsável do domínio. Os campos de auditoria sem FK também devem ser avaliados sob o requisito de preservação histórica, sem adicionar constraints que possam impedir exclusões legítimas ou apagar rastreabilidade.
