@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +13,7 @@ export function GroupInfoPage() {
   const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false); const [error,setError]=useState('');
   async function load(){setLoading(true);setError('');try{const [i,m]=await Promise.all([getGroupInfo(conversationId),listGroupMembers(conversationId)]);setInfo(i);setMembers(m);setTitle(i?.title??'');setDescription(i?.description??'');}catch(e){setError(getGroupErrorMessage(e));}finally{setLoading(false);}}
   useEffect(()=>{void load();},[conversationId]);
-  async function save(e:React.FormEvent){e.preventDefault();const validation=validateGroupTitle(title);if(validation){setError(validation);return;}setBusy(true);setError('');try{await updateGroupDetails(conversationId,title,description);await load();}catch(e){setError(getGroupErrorMessage(e));}finally{setBusy(false);}}
+  async function save(e:FormEvent){e.preventDefault();const validation=validateGroupTitle(title);if(validation){setError(validation);return;}setBusy(true);setError('');try{await updateGroupDetails(conversationId,title,description);await load();}catch(e){setError(getGroupErrorMessage(e));}finally{setBusy(false);}}
   async function exit(){if(!window.confirm('Deseja sair deste grupo?'))return;setBusy(true);try{await leaveGroup(conversationId);navigate(ROUTES.messages,{replace:true});}catch(e){setError(getGroupErrorMessage(e));}finally{setBusy(false);}}
   if(loading)return <PageFrame title="Informações do grupo"><LoadingState message="Carregando grupo…"/></PageFrame>;
   if(error&&!info)return <PageFrame title="Informações do grupo"><ErrorState error={error} onRetry={()=>void load()}/></PageFrame>;
