@@ -8,7 +8,8 @@
 
 - **3 contas de teste ativas**, criadas pela TI: **A**, **B** e **C**.
 - **2 aparelhos ou navegadores diferentes:** por exemplo, A no celular e B no computador.
-- **Um PDF e uma foto JPG de até 15 MB**, e um arquivo maior que 15 MB para o teste de limite.
+- **Um PDF de até 50 MiB e uma foto JPG de até 20 MiB**, além de arquivos acima desses limites para o teste de rejeição.
+- **Limite de plataforma:** a organização Supabase está no plano Free, cujo limite global de arquivo é 50 MB. O requisito normativo de PDF até 2 GB permanece não atendido; não alterar plano ou billing sem aprovação.
 - **Antes de testar:** rode `supabase/ti_conferencia_compatibilidade.sql` e confirme que tudo aparece como "ok".
 
 **Data:** ____/____/______ | **Responsável:** ______________ | **Versão (commit):** __________ | **Aparelhos:** ______________
@@ -83,10 +84,10 @@
 | ID | Passos | Resultado esperado | Resultado |
 |---|---|---|---|
 | T-ANX-01 | No **celular**: clipe → "Documento PDF" | Abre os arquivos do celular (não só a galeria) | |
-| T-ANX-02 | Escolher um PDF → confirmar envio | Envia; aparece o cartão com nome e tamanho | |
+| T-ANX-02 | Escolher um PDF de até 50 MiB → confirmar envio | Envia; aparece o cartão com nome e tamanho | |
 | T-ANX-03 | B toca no PDF recebido | O PDF abre (sem "Object not found") | |
-| T-ANX-04 | Clipe → "Foto JPG" → enviar | Envia; B consegue abrir | |
-| T-ANX-05 | Enviar um arquivo maior que 15 MB | Mensagem de limite de 15 MB; nada é enviado | |
+| T-ANX-04 | Clipe → "Foto JPG" de até 20 MiB → enviar | Envia; B consegue abrir | |
+| T-ANX-05 | Enviar PDF acima de 50 MiB e JPG acima de 20 MiB | Mensagem de limite correspondente; nada é enviado | |
 | T-ANX-06 | Tentar enviar outro tipo (ex.: .docx) | O app recusa com mensagem clara | |
 | T-ANX-07 | C (fora da conversa) tenta abrir o link de um arquivo de A e B | Não abre (acesso negado) | |
 | T-ANX-08 | B abre um PDF/JPG enviado antes da migração para `message-attachments` | O arquivo legado em `chat-media` continua abrindo apenas para participantes autorizados | |
