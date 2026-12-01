@@ -1,5 +1,8 @@
 # REG-ENC-SQA-001
 
+> **DEC-DESC-120-001 (01/12/2026):** a issue #120 não é mais dependência ativa. Em ENC-007-006 e nas referências compartilhadas, permanece a #121 e toda validação de segurança exigida pela baseline; não se presume resolução técnica. As listas históricas de issues abertas ficam superadas somente quanto à #120.
+
+
 Versão 1.0 — 30/11/2026. Registro consolidado aprovado pela DEC-ENC-PO-007-001, Alternativa B. Todos os encaminhamentos abaixo permanecem pendentes de execução, sem alteração de responsáveis no GitHub ou autorização técnica.
 
 | ID | Encaminhamento | Ação | Responsabilidade proposta | Vínculos | Estado |

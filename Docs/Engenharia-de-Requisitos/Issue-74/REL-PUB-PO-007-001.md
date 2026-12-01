@@ -1,5 +1,8 @@
 # REL-PUB-PO-007-001
 
+> **DEC-DESC-120-001 (01/12/2026):** a issue #120 não é mais dependência ativa. Em ENC-007-006 e nas referências compartilhadas, permanece a #121 e toda validação de segurança exigida pela baseline; não se presume resolução técnica. As listas históricas de issues abertas ficam superadas somente quanto à #120.
+
+
 Versão 1.0 — 30/11/2026 — relatório definitivo aprovado pelo PO na DEC-ENC-PO-007-001. DEC-PUB-PO-007-001 executada: oito documentos originais, oito commits individuais, oito blobs registrados e oito conteúdos remotos comparados integralmente. Destino Asa-3/App.cef, main, Docs/Engenharia-de-Requisitos/Issue-74/. Consulta prévia: oito caminhos HTTP 404. SHA-256 locais coincidentes conforme REL-CONF-PO-007-001; ZIP 77732bdc9ab14efedaecfed7bdf565adf4d808330ff1946a04ca847d1852b096. Sem sobrescritas.
 
 | Arquivo | Commit | Blob | Bytes |
