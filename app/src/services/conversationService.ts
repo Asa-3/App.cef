@@ -265,9 +265,9 @@ export async function getMessagesAround(
 
   return {
     messages: [
-      ...asMessageRows(before.data).map(mapMessage).reverse(),
+      ...asMessageRows(before.data).map((row) => mapMessage(row)).reverse(),
       mapMessage(target),
-      ...asMessageRows(after.data).map(mapMessage),
+      ...asMessageRows(after.data).map((row) => mapMessage(row)),
     ],
     targetFound: true,
   };
@@ -289,7 +289,7 @@ export async function getMessagesSince(
       .limit(MESSAGE_CATCH_UP_LIMIT) as unknown as Promise<MessageQueryResult>;
   });
   if (error) throw error;
-  return asMessageRows(data).map(mapMessage);
+  return asMessageRows(data).map((row) => mapMessage(row));
 }
 
 export async function sendMessage(
