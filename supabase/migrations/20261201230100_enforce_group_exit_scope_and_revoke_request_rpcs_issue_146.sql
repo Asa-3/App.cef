@@ -16,6 +16,7 @@ BEGIN
     RAISE EXCEPTION 'Somente Administradores podem sair de grupos.' USING errcode = '42501';
   END IF;
 
+  -- Serialize exit attempts for this group before checking its remaining administrators.
   PERFORM 1
   FROM public.conversations
   WHERE id = p_conversation_id AND type = 'group'
@@ -25,31 +26,25 @@ BEGIN
     RAISE EXCEPTION 'Grupo não encontrado.' USING errcode = '42501';
   END IF;
 
-  UPDATE public.conversation_members
-  SET left_at = now(), role = 'member'
-  WHERE conversation_id = p_conversation_id
-    AND user_id = v_me
-    AND left_at IS NULL;
-
-  -- O grupo nunca fica sem administrador enquanto tiver gente.
+  -- Never promote a member implicitly. The last group administrator cannot leave
+  -- until another administrator is explicitly assigned through the approved flow.
   IF NOT EXISTS (
     SELECT 1
     FROM public.conversation_members m
     WHERE m.conversation_id = p_conversation_id
       AND m.left_at IS NULL
+      AND m.user_id <> v_me
       AND m.role = 'admin'
   ) THEN
-    UPDATE public.conversation_members
-    SET role = 'admin'
-    WHERE (conversation_id, user_id) = (
-      SELECT m.conversation_id, m.user_id
-      FROM public.conversation_members m
-      WHERE m.conversation_id = p_conversation_id
-        AND m.left_at IS NULL
-      ORDER BY m.joined_at, m.user_id
-      LIMIT 1
-    );
+    RAISE EXCEPTION 'Não é possível sair: o grupo precisa manter outro administrador ativo.'
+      USING errcode = '23514';
   END IF;
+
+  UPDATE public.conversation_members
+  SET left_at = now(), role = 'member'
+  WHERE conversation_id = p_conversation_id
+    AND user_id = v_me
+    AND left_at IS NULL;
 END;
 $function$;
 
