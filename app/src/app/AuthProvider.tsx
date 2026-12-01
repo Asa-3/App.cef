@@ -1,4 +1,11 @@
-import { createContext, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { isSupabaseConfigured } from '@/config/env';
 import { getCurrentSession, onAuthChange } from '@/services/authService';
@@ -26,4 +33,68 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loadedProfileFor, setLoadedProfileFor] = useState<string | null>(null);
-  const [isInitializing, setIsInitializing] = useState(isSupabaseConfiֻǱ˞
+  const [isInitializing, setIsInitializing] = useState(isSupabaseConfigured);
+  const userId = session?.user.id;
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
+    let active = true;
+    void getCurrentSession()
+      .then((nextSession) => {
+        if (active) setSession(nextSession);
+      })
+      .catch(() => {
+        if (active) setSession(null);
+      })
+      .finally(() => {
+        if (active) setIsInitializing(false);
+      });
+
+    const unsubscribe = onAuthChange((event, nextSession) => {
+      if (event === 'SIGNED_OUT') void closeAllSubscriptions();
+      setSession(nextSession);
+    });
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    if (!userId) {
+      setProfile(null);
+      setLoadedProfileFor(null);
+      return;
+    }
+
+    try {
+      setProfile(await getMyProfile(userId));
+    } catch {
+      // A falha ao carregar o perfil não deve impedir a restauração da sessão.
+    } finally {
+      setLoadedProfileFor(userId);
+    }
+  }, [userId]);
+
+  const isProfileLoading = Boolean(userId && loadedProfileFor !== userId);
+
+  useEffect(() => {
+    void refreshProfile();
+  }, [refreshProfile]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      session,
+      user: session?.user ?? null,
+      profile,
+      refreshProfile,
+      isProfileLoading,
+      isInitializing,
+    }),
+    [session, profile, refreshProfile, isProfileLoading, isInitializing],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
