@@ -59,6 +59,10 @@ export function calculateAge(
   return age;
 }
 
-export function getFirstName(name: string | null | undefined): string {
-  return name?.trim().split(/\s+/)[0] || 'Olá';
+export function getFirstName(
+  fullName: string | null | undefined,
+  email?: string | null,
+): string {
+  const name = fullName?.trim().split(/\s+/)[0];
+  return name || email?.split('@')[0] || 'Olá';
 }
