@@ -290,6 +290,15 @@ async function sendFileAttachment(
     throw uploadError;
   }
 
+  // Só libera a notificação depois que o Storage confirmou o arquivo.
+  // A RPC é idempotente para permitir nova tentativa em caso de timeout.
+  const { error: completionError } = await supabase.rpc('complete_message_attachment_upload', {
+    p_message_id: messageId,
+  });
+  if (completionError) {
+    throw new Error('O arquivo foi enviado, mas não foi possível confirmar a entrega da mensagem. Tente atualizar a conversa.');
+  }
+
   return toMessage(data as MessageRow);
 }
 
