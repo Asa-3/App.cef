@@ -68,3 +68,18 @@ export async function search(query: string): Promise<SearchResults> {
     })),
   };
 }
+
+/** Mensagem amigável para erros de consulta e recursos ainda não migrados. */
+export function getDataErrorMessage(error: unknown): string {
+  const value = error as { code?: string; message?: string };
+  if (!navigator.onLine || value?.message === 'Failed to fetch') {
+    return 'Sem conexão com a internet. Verifique sua rede e tente novamente.';
+  }
+  if (value?.code === 'PGRST202') {
+    return 'Este recurso ainda não foi ativado no servidor. Avise a equipe de TI.';
+  }
+  if (value?.code === '42501') {
+    return 'Você não tem permissão para consultar estes dados.';
+  }
+  return 'Não foi possível carregar os dados. Tente novamente.';
+}
