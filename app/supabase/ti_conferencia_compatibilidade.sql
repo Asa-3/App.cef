@@ -70,6 +70,10 @@ bk_check as (
              then 'ATENÇÃO: não aceita PDF'
            when k.nome = 'message-attachments' and not ('image/jpeg' = any (coalesce(b.allowed_mime_types, array['image/jpeg'])))
              then 'ATENÇÃO: não aceita JPEG'
+           when k.nome = 'message-attachments' and b.file_size_limit is null
+             then 'ATENÇÃO: confirmar limite global para PDF 2 GB / JPEG 20 MB'
+           when k.nome = 'message-attachments' and b.file_size_limit < 2147483648
+             then 'ATENÇÃO: limite do bucket inferior ao requisito PDF 2 GB'
            else 'ok'
          end
   from bk k left join storage.buckets b on b.id = k.nome
