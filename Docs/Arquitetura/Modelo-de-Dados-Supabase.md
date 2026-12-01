@@ -235,7 +235,7 @@ Consulta somente leitura ao projeto ativo em 01/12/2026 confirmou:
 - RLS habilitada nas 13 tabelas públicas.
 - 21 constraints de foreign key, incluindo a FK composta de `conversation_reads(conversation_id, user_id)` para `conversation_members(conversation_id, user_id)`.
 - `profiles.department` permanece `text`, anulável, sem FK para tabela de departamentos.
-- O histórico remoto de migrations retornou 14 versões aplicadas, até `20261129193903`.
+- O histórico remoto de migrations retornou **16 versões aplicadas**, até `20261201031558`. As duas versões mais recentes são `20261201031136_add_explicit_audit_and_notification_foreign_keys` e `20261201031558_reconcile_foreign_key_support_indexes_issue_121`. Na consulta ao repositório `main` em 01/12/2026, a pasta `supabase/migrations/` continha **12 arquivos SQL**. Portanto, o histórico remoto (16) e os arquivos versionados na branch (12) ainda não estão reconciliados em relação 1:1; a investigação permanece separada na #121, sem inferir que arquivos ausentes devam ser recriados ou reaplicados.
 
 A listagem anterior de dez tabelas e 14 migrations é mantida como fotografia histórica de 30/11/2026. Esta seção registra o inventário atualizado e corrige a contagem atual; não houve alteração de schema durante a auditoria.
 
@@ -243,7 +243,7 @@ A listagem anterior de dez tabelas e 14 migrations é mantida como fotografia hi
 
 - As FKs e constraints foram lidas diretamente de `pg_constraint`; isso confirma a estrutura declarada, mas não substitui testes de comportamento.
 - As 13 tabelas públicas têm RLS habilitada. A consulta às policies mostra regras por tabela e operação; a simples existência de policies não prova isolamento completo.
-- Os advisors atuais ainda apontam duas tabelas privadas sem policies (`private.push_sent`, `private.push_settings`), uma função com `search_path` mutável (`public.block_image_messages`), 27 funções `SECURITY DEFINER` executáveis por `authenticated` e proteção contra senhas vazadas desabilitada. Esses avisos não foram corrigidos nesta issue e não devem ser confundidos com falhas comprovadas de autorização.
+- Na consulta read-only ao Security Advisor em `2026-12-01T21:35:11.749Z`, foram retornados: duas tabelas privadas sem policies (`private.push_sent`, `private.push_settings`), uma função com `search_path` mutável (`public.block_image_messages`), **27 funções `SECURITY DEFINER` executáveis por `authenticated`** e proteção contra senhas vazadas desabilitada. A contagem de 27 é um snapshot do Advisor nessa data/hora, não uma conclusão de vulnerabilidade individual. Os avisos não foram corrigidos nesta issue e não devem ser confundidos com falhas comprovadas de autorização.
 - Não foram executados testes autenticados positivos/negativos por perfil, nem testes de regressão de RLS.
 - Não foi feita alteração no banco, nas policies, nas funções ou nas configurações de Auth.
 
@@ -255,7 +255,7 @@ A listagem anterior de dez tabelas e 14 migrations é mantida como fotografia hi
 4. Confirmar a intenção de campos sem FK explícita, especialmente campos de auditoria e `notifications.actor_id`.
 5. Verificar divergências de migrations pendentes separadamente, sem aplicar DDL no escopo desta documentação.
 
-**Conclusão atualizada:** a decisão de produto sobre organização/departamento está resolvida para o MVP. O schema não precisa de novas entidades por esse motivo. A #89 permanece aberta somente para revisão técnica, SQA e reconciliação de integridade/migrations; esta atualização não declara o banco homologado operacionalmente.
+**Conclusão atualizada:** a decisão de produto sobre organização/departamento está resolvida para o MVP. O schema não precisa de novas entidades por esse motivo. A fotografia de 01/12/2026 registra 13 tabelas públicas, 21 FKs e 16 versões de migration aplicadas; os 12 arquivos SQL encontrados em `main` ainda exigem reconciliação documental na #121. A #89 permanece aberta para revisão técnica, SQA e validação de integridade; esta atualização não declara o banco homologado operacionalmente.
 
 
 ### 8.5 Rastreamento das tabelas de auditoria
