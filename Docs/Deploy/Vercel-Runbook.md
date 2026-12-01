@@ -1,102 +1,110 @@
 # Vercel deployment runbook — App.cef
 
-**Status:** operational runbook; production activation is blocked until the application is reconciled and integrated into `main`.
-**Vercel project:** `app-cef` (team `appcef`)
+**Versão:** 1.1 candidata à revisão | **Atualização:** 01/12/2026
+**Vercel project:** `app-cef` (team `appcef`, plano Hobby)
 **Git repository:** `Asa-3/App.cef`
-**Intended production branch:** `main`
+**Production branch pretendida:** `main`
 
-## 1. Current verified state
+## 1. Estado verificado após integração — 01/12/2026
 
-- Vercel is connected to `Asa-3/App.cef`.
-- The project framework is Vite.
-- The effective build entrypoint currently observed is the repository root (`.`).
-- The current `main` branch has no root `package.json` and no `app/package.json`.
-- The application package manifest is present at `app/package.json` on `recovery/restore-complete-app`.
-- Recent production and preview builds fail before compilation because npm cannot find `/vercel/path0/package.json`.
-- The project has environment entries named `VITE_APP_NAME`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`. Do not copy their values into Git, issues, pull requests, or this document.
-- The project currently reports its latest deployment as `ERROR`. Do not promote a failed deployment or use it as a rollback target.
+- A aplicação foi integrada à `main` pela PR #127. A pasta `app/` contém `package.json`, `package-lock.json`, código React/TypeScript/Vite e workflow de CI.
+- A integração de anexos PDF/JPEG foi incorporada pela PR #130. A migration de Storage/RPC descrita nessa PR **não foi aplicada em produção**; os testes autenticados de falha e notificação ainda estão pendentes.
+- O projeto Vercel `app-cef` está conectado ao repositório `Asa-3/App.cef`, framework Vite, com `main` como branch de produção observada.
+- Em 01/12/2026, o deployment de produção mais recente consultado estava **READY**, associado ao commit `b970c8a31ebbf9e4bf983929ed1a91c9dc007f97` (merge da PR #152).
+- Os logs desse deployment mostram execução bem-sucedida de `npm run build` (`tsc -b && vite build`) e transformação de 226 módulos. Houve aviso de bundle JavaScript acima de 500 kB; o build não falhou.
+- O evento de build informa entrypoint `.`. Como os manifestos estão em `app/` e não há `package.json` na raiz, a configuração efetiva de Root Directory/build context deve ser conferida diretamente nas configurações do projeto antes de qualquer alteração. Não presumir que o valor seja `.` ou `app` apenas pelo caminho do repositório.
+- O deployment READY comprova build e publicação do artefato, mas não comprova smoke tests, autenticação, RLS, integração ponta a ponta, disponibilidade, rollback ou homologação operacional.
+- Variáveis observadas anteriormente: `VITE_APP_NAME`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`. Os valores não devem ser copiados para GitHub, PRs ou documentação.
 
-This runbook records the intended procedure. It does not claim that a healthy production deployment or successful rollback test exists.
+## 2. Configuração de build
 
-## 2. Root Directory and build settings
+Antes de alterar configurações:
+1. Abrir Vercel → projeto `app-cef` → Settings → Build and Development Settings.
+2. Registrar o valor efetivo de **Root Directory**, Install Command, Build Command e Output Directory.
+3. Confirmar que a instalação e o build são executados no contexto correto da pasta `app/`.
+4. Preservar framework Vite e branch de produção `main`, salvo decisão formal e revisão.
+5. Não alterar Root Directory global apenas para corrigir uma PR isolada.
 
-Do **not** change the project's global Root Directory to `app` until the complete application structure has been reviewed and integrated into `main`.
+A configuração deve permanecer compatível com:
+- Manifesto: `app/package.json`.
+- Lockfile: `app/package-lock.json`.
+- Instalação reproduzível: `npm ci`.
+- Build: `npm run build` (`tsc -b && vite build`).
+- Saída Vite: `dist/` dentro do contexto da aplicação.
 
-Reason: Vercel's Root Directory is a project-level setting. At present, `main` does not contain `app/`; setting the Root Directory to `app` now would not make the production branch buildable.
+## 3. CI e Preview
 
-After the application integration is approved:
+O workflow `.github/workflows/app-ci.yml` executa em `app/`:
+- `npm ci --no-audit --no-fund`;
+- `npm run typecheck`;
+- `npm run build`.
 
-1. Confirm `main/app/package.json`, its lockfile, and all required source/configuration files exist in the same integrated commit.
-2. Confirm the app's documented build command succeeds from `app/` (currently `npm run build`, which runs `tsc -b && vite build`).
-3. In Vercel Project Settings → Build and Development Settings, set **Root Directory** to `app`.
-4. Keep the framework as Vite unless the integrated project changes framework.
-5. Trigger a Preview build from the approved integration candidate and inspect its complete build log.
-6. Do not change production traffic or promote until the Preview is READY and application acceptance checks pass.
+O workflow não executa deploy e usa valores fictícios de ambiente. A configuração atual não inclui testes automatizados nem lint; esses critérios permanecem pendentes na Issue #91.
 
-## 3. Preview Deployments
+Para cada PR:
+- Confirmar que o Preview corresponde ao SHA e branch avaliados.
+- Conferir build logs e resultado do workflow de CI.
+- Executar smoke tests, autenticação e fluxos relevantes no ambiente autorizado.
+- Registrar URL, SHA, resultados e limitações sem publicar valores de variáveis.
+- Não tratar Preview READY como aceite operacional.
 
-- Keep Preview Deployments enabled for pull requests and non-production branches.
-- A Preview is a test environment, not proof of production readiness.
-- Verify the Preview commit SHA and branch match the pull request under review.
-- Run install, typecheck, build, smoke, authentication, and relevant integration checks.
-- Record the Preview URL and evidence in the pull request without exposing environment values.
-- If a preview build fails because its branch lacks the application directory, record the failure; do not compensate by changing the global Root Directory prematurely.
+## 4. Produção e liberação
 
-## 4. Production branch and release
+A branch de produção observada é `main`. O deployment READY de 01/12/2026 demonstra que o build de produção voltou a funcionar após a integração de #127.
 
-The intended production branch is `main`. Confirm the Vercel Git settings use `main` as the Production Branch.
+Antes de uma nova liberação funcional:
+- Confirmar que o commit avaliado foi integrado por PR revisada.
+- Confirmar Preview do mesmo commit e checks exigidos.
+- Verificar variáveis e escopos de ambiente sem expor seus valores.
+- Executar testes de autenticação, permissões/RLS, Storage e fluxos críticos.
+- Confirmar que migrations necessárias foram aprovadas, aplicadas e verificadas separadamente.
+- Obter autorização do responsável pela liberação.
 
-Production release gate:
+A PR #130 registra que a migration de anexos ainda não foi aplicada em produção. Não habilitar o fluxo novo como operacionalmente homologado antes da coordenação da migration com a versão frontend e dos testes pendentes.
 
-- Application reconciliation is complete and approved.
-- The tested application files are integrated into `main` through a reviewed pull request.
-- Root Directory is set to `app` only after that integration.
-- A Preview built from the same candidate passes the agreed checks.
-- Required environment variables exist in the correct Vercel environments.
-- No secret is embedded in browser-exposed `VITE_*` variables.
-- The release is explicitly approved by the responsible team.
+## 5. Variáveis e segredos
 
-Do not merge an incomplete recovery branch or promote an ERROR deployment to satisfy this checklist.
-
-## 5. Environment variables and secrets
-
-Current variable **names** observed in Vercel:
-
+Nomes de variáveis anteriormente observados:
 - `VITE_APP_NAME`
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-The `VITE_*` prefix means values are exposed to client-side code. Only public configuration and public/publishable keys belong there. Never put Supabase `service_role` keys, passwords, private API keys, access tokens, or other server secrets in a `VITE_*` variable.
+O prefixo `VITE_*` expõe o valor no bundle do navegador. Somente configuração pública e chave anon/publishable podem estar nesse grupo. Nunca colocar `service_role`, senhas, tokens privados ou chaves secretas em variáveis `VITE_*`.
 
-Store server-only secrets in server-side runtime variables and use the relevant backend/Edge Function. Use separate values/scopes for Production, Preview, and Development where appropriate. Rotate any credential that was accidentally committed or exposed. Do not paste values into GitHub issues or PRs.
+Manter secrets exclusivamente no ambiente server-side apropriado. Usar valores e escopos separados para Production, Preview e Development quando necessário. Rotacionar credenciais expostas acidentalmente. Não publicar valores em issues, commits, logs ou PRs.
 
-## 6. Rollback procedure
+## 6. Rollback
 
-Rollback is a production-impacting action. Perform it only when a known-good, previously successful production deployment exists and the responsible release owner authorizes the action.
+Rollback afeta produção e exige autorização do responsável pela liberação.
 
-1. Open Vercel → project `app-cef` → Deployments.
-2. Identify the last known-good deployment with state **Ready**, target **Production**, and a verified commit SHA.
-3. Confirm it is compatible with the current production data/schema and environment configuration.
-4. Record the current production deployment and the intended rollback target.
-5. Use Vercel's deployment rollback action, or the CLI command below, targeting the verified deployment ID/URL:
-
+1. Abrir Vercel → projeto `app-cef` → Deployments.
+2. Identificar deployment anterior com estado **Ready**, target **Production** e SHA conhecido.
+3. Confirmar compatibilidade com schema/dados e variáveis atuais.
+4. Registrar deployment atual e alvo pretendido.
+5. Executar rollback somente após autorização explícita:
    ```bash
    vercel rollback <deployment-url-or-id>
    ```
+6. Verificar domínio de produção e executar smoke tests de navegação, autenticação, fluxos críticos e backend.
+7. Registrar incidente, SHA, alvo, resultado e correção posterior.
 
-6. Verify the production domain serves the expected version.
-7. Run smoke checks for navigation, authentication, critical user flows, and backend connectivity.
-8. Record the incident, rollback target, commit SHA, verification evidence, and follow-up fix.
+O deployment READY observado em 01/12/2026 pode ser candidato de rollback no painel, mas ainda não há evidência de teste de rollback nem de compatibilidade com todas as alterações de banco. Não executar simulação em produção sem janela e autorização. Rollback de aplicação não comprova recuperação de dados ou cumprimento de RPO/RTO.
 
-Do not roll back to an arbitrary older deployment. Do not run a rollback drill against production while there is no verified healthy production deployment or without a coordinated maintenance window. A rollback has not yet been tested for this project.
+## 7. Evidências e critérios ainda pendentes
 
-## 7. Completion evidence
+| Evidência | Estado em 01/12/2026 |
+|---|---|
+| Aplicação integrada em `main` | Concluído pela PR #127 |
+| Integração frontend de anexos | Incorporada pela PR #130 |
+| Build de produção Vercel | READY no SHA registrado acima |
+| CI typecheck/build | Workflow versionado; confirmar checks recentes e obrigatoriedade |
+| Preview funcional do commit avaliado | Revalidar após integração |
+| Smoke tests e autenticação | Pendente de evidência |
+| Testes positivos/negativos de RLS | Pendente |
+| Migration de anexos aplicada e verificada | Pendente; não aplicar sem coordenação |
+| Upload e notificações ponta a ponta | Pendente de evidência autenticada |
+| Revisão de secrets e escopos Vercel | Pendente de confirmação atual |
+| Rollback testado e compatibilidade de dados | Pendente; exige autorização e alvo seguro |
+| Parecer DEV/SQA e aceite PO | Pendente |
 
-Close the deployment issue only after attaching evidence for:
-
-- Root Directory and Production Branch settings after application integration.
-- A successful Preview for the reviewed application commit.
-- A successful Production deployment from `main`.
-- Environment variable names/scopes reviewed without publishing values.
-- Smoke-test results.
-- A documented and safely verified rollback procedure (a production rollback test requires an approved, known-good target).
+A Issue #92 deve permanecer aberta até que seus quatro critérios de aceite sejam comprovados. Este runbook descreve o procedimento e as evidências disponíveis; não declara homologação operacional, rollback testado ou prontidão integral de produção.
