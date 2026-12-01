@@ -53,7 +53,7 @@ export type Conversation = {
 
 export type MessageKind = 'text' | 'image' | 'audio' | 'file';
 
-/** Arquivo de uma mensagem de foto, áudio ou documento (guardado no Storage privado chat-media). */
+/** Arquivo de uma mensagem de foto, áudio ou documento (anexos antigos em chat-media; arquivos novos em message-attachments). */
 export type MessageAttachment = {
   path: string;
   mime: string | null;
