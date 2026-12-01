@@ -24,6 +24,14 @@ A homologação é documental e acadêmica, não equivalendo à validação téc
 - [Baseline v2.0.0 — commit de publicação](https://github.com/Asa-3/App.cef/blob/7a87eb600343d15f2422d547a910e546fc55a582/Docs/Engenharia-de-Requisitos/Baseline_v2.0.0.md)
 - [TER-ENC-ER-001 — commit de publicação](https://github.com/Asa-3/App.cef/blob/dac1723c4f228cc38fde163bfe3ff9e638222b0d/Docs/Engenharia-de-Requisitos/Termo-de-Encerramento.md)
 
+## Código da aplicação
+
+- **Branch oficial:** `main`. O código do app fica em [`app/`](app/) (React + TypeScript + Vite, PWA, Supabase).
+- **Origem rastreável:** histórico de `apenasralfi/app-cef` incorporado por merge de subárvore, sem reescrever histórico. Ver o [relatório de integração da issue #114](Docs/Arquitetura/Integracao-Codigo-Issue-114.md).
+- **Rodar localmente:** `cd app && npm ci && npm run dev`. Antes, copie `app/.env.example` para `app/.env.local` e preencha só a chave *anon/publishable*.
+- **Checagens:** `npm run typecheck` e `npm run build`, também executados no CI ([`app-ci.yml`](.github/workflows/app-ci.yml)).
+- **Banco:** migrations do app em [`app/supabase/migrations/`](app/supabase/migrations/) e do backend em [`supabase/migrations/`](supabase/migrations/). Os conflitos e o que falta conferir estão no relatório.
+
 ## Governança técnica
 - [Arquitetura Técnica](Docs/Arquitetura/Arquitetura-Tecnica.md) — proposta preliminar sujeita à integração e revisão.
 - [Roadmap Técnico](Docs/Gestao/Roadmap-Tecnico.md) — etapas, prioridades, DoR e DoD.
