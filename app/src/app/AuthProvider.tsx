@@ -26,4 +26,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loadedProfileFor, setLoadedProfileFor] = useState<string | null>(null);
-  const [isInitializing, setIsInitializing] = useState(isSupabaseConfiֻǱ˞
+  const [isInitializing, setIsInitializing] = useState(isSupabaseConfigured);
+  const userId = session?.user.id;
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
+    getCurrentSession()
+      .then(setSession)
+      .catch(() => setSession(null))
+      .finally(() => setIsInitializing(false));
+
+    return onAuthChange((event, newSession) => {
+      // Sessão encerrada (logout, expiração ou outro aparelho): fecha as assinaturas em tempo real
+      if (event === 'SIGNED_OUT') void closeAllSubscriptions();
+      setSession(newSession);
+    });
+  }, []);
+
+  const refreshProfile = useCallback(async () => {
+    if (!userId) {
+      setProfile(null);
+      return;
+    }
+    try {
+      setProfile(await getMyProfile(userId));
+    } catch {
+      // Sem perfil o app continua funcionando (mostra o e-mail como nome)
+    } finally {
+      setLoadedProfileFor(userId);
+    }
+  }, [userId]);
+
+  const isProfileLoading = Boolean(userId) && loadedProfileFor !== userId;
+
+  // Carrega o perfil quando a pessoa entra (ou troca de conta)
+  useEffect(() => {
+    void refreshProfile();
+  }, [refreshProfile]);
+
+  const value = useMemo(
+    () => ({ session, user: session?.user ?? null, profile, refreshProfile, isProfileLoading, isInitializing }),
+    [session, profile, refreshProfile, isProfileLoading, isInitializing],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}

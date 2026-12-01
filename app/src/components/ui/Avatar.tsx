@@ -33,4 +33,14 @@ export function Avatar({ name, size = 44, photoPath, photoUrl, photoBucket = 'av
   return (
     <span
       className={styles.avatar}
-      style={{ width: size, height: size, fontSize: size * 0.38, background: GRADIENTS[hash ֻǱ˞
+      style={{ width: size, height: size, fontSize: size * 0.38, background: GRADIENTS[hash % GRADIENTS.length] }}
+      aria-hidden="true"
+    >
+      {src && src !== failedUrl ? (
+        <img className={styles.photo} src={src} alt="" loading="lazy" onError={() => setFailedUrl(src)} />
+      ) : (
+        getInitials(name)
+      )}
+    </span>
+  );
+}

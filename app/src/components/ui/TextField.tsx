@@ -40,4 +40,16 @@ export function TextField({ label, error, hint, type = 'text', ...props }: TextF
         )}
       </div>
       {error ? (
-        <p id={`${id}-error`} className={styles.eֻǱ˞
+        <p id={`${id}-error`} className={styles.error} role="alert">
+          {error}
+        </p>
+      ) : (
+        hint && (
+          <p id={`${id}-hint`} className={styles.hint}>
+            {hint}
+          </p>
+        )
+      )}
+    </div>
+  );
+}

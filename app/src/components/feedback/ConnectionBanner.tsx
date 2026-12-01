@@ -40,4 +40,13 @@ export function ConnectionBanner({ status }: { status: ConnectionStatus }) {
     return () => clearTimeout(timer);
   }, [status]);
 
-  ifֻǱ˞
+  if (!visibleStatus) return null;
+
+  const isOk = visibleStatus === 'reconnected';
+  return (
+    <div className={`${styles.banner} ${isOk ? styles.ok : styles.problem}`} role="status" aria-live="polite">
+      {!isOk && visibleStatus !== 'offline' && <span className={styles.dot} aria-hidden="true" />}
+      {isOk ? '✓ Conectado' : MESSAGES[visibleStatus]}
+    </div>
+  );
+}

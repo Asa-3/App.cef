@@ -24,4 +24,63 @@ import { ROUTES } from './routes';
 export const router = createBrowserRouter([
   {
     element: <RootRoute />,
-    errorElemenֻǱ˞
+    errorElement: <NotFoundPage />,
+    children: [
+      // Telas de acesso: só para quem NÃO está logado
+      {
+        element: <RedirectIfAuthenticated />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: ROUTES.login, element: <LoginPage /> },
+              { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+            ],
+          },
+        ],
+      },
+      // Criar nova senha: aberta pelo link do e-mail (o link já cria uma sessão temporária)
+      {
+        element: <AuthLayout />,
+        children: [{ path: ROUTES.resetPassword, element: <ResetPasswordPage /> }],
+      },
+      // App: só para quem está logado
+      {
+        element: <RequireAuth />,
+        children: [
+          // Boas-vindas: perguntas do perfil no primeiro acesso (uma única vez)
+          { path: ROUTES.welcome, element: <WelcomePage /> },
+          {
+            element: <RequireOnboarding />,
+            children: [
+              {
+                // Avisos de mensagem nova em todas as telas do app
+                element: <NotificationsLayout />,
+                children: [
+                  {
+                    element: <MainLayout />,
+                    children: [
+                      { path: ROUTES.home, element: <HomePage /> },
+                      { path: ROUTES.messages, element: <MessagesPage /> },
+                      { path: ROUTES.profile, element: <ProfilePage /> },
+                      { path: ROUTES.people, element: <PeoplePage /> },
+                      { path: '*', element: <NotFoundPage /> },
+                    ],
+                  },
+                  // Telas cheias (cabeçalho próprio, sem barra inferior)
+                  { path: ROUTES.search, element: <SearchPage /> },
+                  { path: ROUTES.conversation, element: <ConversationPage /> },
+                  { path: ROUTES.colleague, element: <ColleaguePage /> },
+                  { path: ROUTES.newChat, element: <NewChatPage /> },
+                  { path: ROUTES.newGroup, element: <NewGroupPage /> },
+                  { path: ROUTES.groupInfo, element: <GroupInfoPage /> },
+                  { path: ROUTES.groupAddMembers, element: <AddGroupMembersPage /> },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+]);
