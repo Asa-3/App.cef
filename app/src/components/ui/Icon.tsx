@@ -23,4 +23,19 @@ type IconProps = { name: IconName; size?: number; strokeWidth?: number };
 
 export function Icon({ name, size = 24, strokeWidth = 2 }: IconProps) {
   return (
-    <svg viewBox="0 0 24 24" width={size} height={sizeֻǱ˞
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
