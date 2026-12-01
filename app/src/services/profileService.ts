@@ -2,7 +2,7 @@ import { getSupabase } from '@/lib/supabase';
 import { compressAvatarImage } from '@/utils/image';
 import type { Profile } from '@/types';
 
-export type PhotoBucket = 'avatars' | 'group-avatars' | 'chat-media';
+export type PhotoBucket = 'avatars' | 'group-avatars' | 'chat-media' | 'message-attachments';
 
 const AVATAR_BUCKET: PhotoBucket = 'avatars';
 const SIGNED_URL_TTL_SECONDS = 3600;
