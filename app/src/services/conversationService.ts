@@ -210,13 +210,28 @@ export async function deleteMessage(messageId: string): Promise<DeleteMessageRes
     p_message_id: messageId,
   });
   if (deleteError) throw deleteError;
-  if (!deleted) return { deleted: false, storageCleanupPending: false };
 
-  if (!message?.attachment_path) return { deleted: true, storageCleanupPending: false };
+  // A RPC registra a limpeza na mesma transação do soft-delete. O worker usa
+  // service role apenas no servidor e reserva jobs do próprio usuário autenticado.
+  if (message?.attachment_path || !deleted) {
+    const { data: cleanup, error: cleanupError } = await supabase.functions.invoke(
+      'process-message-storage-cleanup',
+      { body: { messageId } },
+    );
+    return {
+      deleted: Boolean(deleted),
+      storageCleanupPending: Boolean(cleanupError || Number(cleanup?.pending ?? 0) > 0 || Number(cleanup?.failed ?? 0) > 0),
+    };
+  }
+  return { deleted: Boolean(deleted), storageCleanupPending: false };
+}
 
-  const bucket = message.kind === 'file' ? 'message-attachments' : CHAT_MEDIA_BUCKET;
-  const { error: storageError } = await supabase.storage.from(bucket).remove([message.attachment_path]);
-  return { deleted: true, storageCleanupPending: Boolean(storageError) };
+/** Tenta novamente jobs duráveis do usuário ao entrar/retomar uma conversa. */
+export async function retryPendingMessageStorageCleanup(): Promise<void> {
+  const { error } = await getSupabase().functions.invoke('process-message-storage-cleanup', {
+    body: {},
+  });
+  if (error) throw error;
 }
 
 /** IDs ainda visíveis pelo usuário; RLS omite mensagens excluídas. */
