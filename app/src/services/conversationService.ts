@@ -60,7 +60,7 @@ async function withCompatibleMessageColumns(
   return result;
 }
 
-function mapMessage(row: MessageRow): Message {
+function mapMessage(row: MessageRow, senderName?: string): Message {
   const kind: MessageKind =
     row.kind === 'image' || row.kind === 'audio' || row.kind === 'file'
       ? row.kind
@@ -70,7 +70,7 @@ function mapMessage(row: MessageRow): Message {
     id: row.id,
     conversationId: row.conversation_id,
     senderId: row.sender_id,
-    senderName: row.sender?.full_name ?? 'Colaborador',
+    senderName: senderName ?? row.sender?.full_name ?? 'Colaborador',
     body: row.body,
     createdAt: row.created_at,
     kind,
@@ -169,7 +169,7 @@ export async function getConversation(
 }
 
 
-export const messageFromRow = mapMessage;
+export function messageFromRow(row: MessageRow, senderName?: string): Message {\n  return mapMessage(row, senderName);\n}
 
 export function mergeMessages(
   current: Message[],
