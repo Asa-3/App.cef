@@ -209,3 +209,50 @@ Os avisos são itens de auditoria, não prova automática de exploração. A cor
 **Decisão de produto incorporada:** em 30/11/2026, o PO aprovou a equivalência semântica `colaborador` = Funcionário e `admin_ti` = Administrador (DEC-INT-PO-009-001 D02-B), preservando identificadores técnicos e permissões homologadas.
 
 **Conclusão:** este documento registra o modelo realmente observado no projeto Supabase em 30/11/2026. Ele atende à etapa de inventário e fornece um ERD inicial, mas não declara o banco homologado, seguro ou integralmente aderente aos requisitos. A revisão técnica/DEV/SQA e a confirmação de lacunas de organização/departamento continuam pendentes. Nenhuma alteração foi aplicada ao banco.
+
+
+---
+
+## 8. Atualização técnica e decisão de escopo — 01/12/2026
+
+### 8.1 Decisão do PO: uma única empresa
+
+Em 01/12/2026, o PO definiu que o MVP atenderá **uma única empresa** e que o departamento continuará armazenado como texto em `profiles.department`.
+
+Consequências para o modelo:
+- Não criar tabela `organizations`/ `companies` nem vínculo de organização por usuário.
+- Não criar tabela `departments`, FK ou cadastro administrativo de departamentos.
+- Preservar `profiles.department` como campo textual opcional.
+- Não executar migration para essa decisão: o schema existente já atende ao escopo escolhido.
+- Qualquer suporte futuro a múltiplas empresas ou gestão formal de departamentos deverá ser tratado como mudança de requisito, com nova decisão do PO e migration própria.
+
+A lacuna anteriormente descrita como ausência de organizações/departamentos deixa de ser pendência de arquitetura para o MVP; passa a ser uma exclusão intencional de escopo.
+
+### 8.2 Revalidação do catálogo Supabase
+
+Consulta somente leitura ao projeto ativo em 01/12/2026 confirmou:
+- **13 tabelas** no schema `public`: `admin_audit_log`, `admin_audit_logs`, `app_admins`, `contact_nicknames`, `conversation_members`, `conversation_reads`, `conversation_requests`, `conversations`, `messages`, `notifications`, `profile_name_changes`, `profiles` e `push_subscriptions`.
+- RLS habilitada nas 13 tabelas públicas.
+- 21 constraints de foreign key, incluindo a FK composta de `conversation_reads(conversation_id, user_id)` para `conversation_members(conversation_id, user_id)`.
+- `profiles.department` permanece `text`, anulável, sem FK para tabela de departamentos.
+- O histórico remoto de migrations retornou 14 versões aplicadas, até `20261129193903`.
+
+A listagem anterior de dez tabelas e 14 migrations é mantida como fotografia histórica de 30/11/2026. Esta seção registra o inventário atualizado e corrige a contagem atual; não houve alteração de schema durante a auditoria.
+
+### 8.3 Integridade e segurança — limites da validação
+
+- As FKs e constraints foram lidas diretamente de `pg_constraint`; isso confirma a estrutura declarada, mas não substitui testes de comportamento.
+- As 13 tabelas públicas têm RLS habilitada. A consulta às policies mostra regras por tabela e operação; a simples existência de policies não prova isolamento completo.
+- Os advisors atuais ainda apontam duas tabelas privadas sem policies (`private.push_sent`, `private.push_settings`), uma função com `search_path` mutável (`public.block_image_messages`), 27 funções `SECURITY DEFINER` executáveis por `authenticated` e proteção contra senhas vazadas desabilitada. Esses avisos não foram corrigidos nesta issue e não devem ser confundidos com falhas comprovadas de autorização.
+- Não foram executados testes autenticados positivos/negativos por perfil, nem testes de regressão de RLS.
+- Não foi feita alteração no banco, nas policies, nas funções ou nas configurações de Auth.
+
+### 8.4 Trabalho técnico restante para a #89
+
+1. Revisão de desenvolvimento do ERD, constraints e correspondência entre migrations versionadas e schema ativo.
+2. Revisão SQA das regras RLS e dos cenários de acesso positivo/negativo.
+3. Rastrear os consumidores de `admin_audit_log` e `admin_audit_logs` para determinar se são estruturas distintas ou legado; não consolidar nem excluir sem evidência.
+4. Confirmar a intenção de campos sem FK explícita, especialmente campos de auditoria e `notifications.actor_id`.
+5. Verificar divergências de migrations pendentes separadamente, sem aplicar DDL no escopo desta documentação.
+
+**Conclusão atualizada:** a decisão de produto sobre organização/departamento está resolvida para o MVP. O schema não precisa de novas entidades por esse motivo. A #89 permanece aberta somente para revisão técnica, SQA e reconciliação de integridade/migrations; esta atualização não declara o banco homologado operacionalmente.
