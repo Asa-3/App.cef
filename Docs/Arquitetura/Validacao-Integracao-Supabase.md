@@ -166,3 +166,17 @@ Arquivos atuais na `main`:
 - `20261201050000_contact_nicknames_and_group_realtime_issue_117.sql`
 
 Essa diferença é uma atualização de snapshot e não altera a recomendação: recuperar os SQLs originais e testar a reconstrução antes de qualquer reparo do histórico remoto. Não executar migrations em produção nem editar `schema_migrations` para forçar correspondência.
+
+
+## Evidência de build e produção — atualização 01/12/2026
+
+A inspeção do deployment Vercel da branch `main` encontrou:
+- Deployment `dpl_6w8SfmgNBaDQuFyVE1mfTweBjvHA`, estado `READY`.
+- Commit `d6a27700f8739009e842fb14051ff09116cb06a1`.
+- Build executou `tsc -b && vite build` e terminou com `Build Completed`.
+- 226 módulos transformados; publicação concluída.
+- URL de produção: https://app-cef.vercel.app
+
+Aviso não bloqueante do Vite: bundle JS principal ~672 kB (194,57 kB gzip), acima do limite de aviso de 500 kB. Recomenda-se code-splitting em trabalho separado de performance.
+
+O deployment comprova build e publicação, mas não smoke tests nem autenticação, autorização, RLS, RPC ou fluxo real de anexos. A validação funcional segue atribuída a DEV/SQA.
