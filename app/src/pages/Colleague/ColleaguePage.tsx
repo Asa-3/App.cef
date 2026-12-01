@@ -4,7 +4,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { LoadingState, ErrorState } from '@/components/feedback';
 import { getColleague, getColleagueErrorMessage, startDirectConversation, type ColleagueDetails } from '@/services/colleagueService';
-import { colleaguePath, conversationPath, ROUTES } from '@/app/routes';
+import { conversationPath, ROUTES } from '@/app/routes';
 import { PageFrame, cardStyle, Notice, mutedStyle } from '../PageFrame';
 
 export function ColleaguePage() {
@@ -28,6 +28,6 @@ export function ColleaguePage() {
       {person.bio && <p>{person.bio}</p>}
       <Button isLoading={busy} onClick={() => void message()}>Enviar mensagem</Button>
     </section>
-    <section style={cardStyle}><p><strong>E-mail:</strong> {person.email}</p>{person.phone && <p><strong>Telefone:</strong> {person.phone}</p>}{person.birthday && <p><strong>Aniversário:</strong> {person.birthday}</p>}</section>
+    <section style={cardStyle}><p><strong>E-mail:</strong> {person.email}</p>{person.phone && <p><strong>Telefone:</strong> {person.phone}</p>}{person.birthDate && <p><strong>Aniversário:</strong> {person.birthday}</p>}</section>
   </PageFrame>;
 }
