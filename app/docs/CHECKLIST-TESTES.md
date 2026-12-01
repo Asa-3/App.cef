@@ -6,7 +6,7 @@
 
 ## Preparação
 
-- **3 contas de teste ativas**, criadas pela TI: **A**, **B** e **C**. Pelo menos uma delas deve ser administradora do app; se não houver, rode `supabase/ti_administradores_do_app.sql`.
+- **3 contas de teste ativas**, criadas pela TI: **A**, **B** e **C**.
 - **2 aparelhos ou navegadores diferentes:** por exemplo, A no celular e B no computador.
 - **Um PDF e uma foto JPG de até 15 MB**, e um arquivo maior que 15 MB para o teste de limite.
 - **Antes de testar:** rode `supabase/ti_conferencia_compatibilidade.sql` e confirme que tudo aparece como "ok".
@@ -32,6 +32,7 @@
 | T-PER-02 | Perfil → Editar meus dados → mudar o recado | O recado novo aparece no perfil de A, visto por B | |
 | T-PER-03 | Trocar a foto de perfil (JPG) | A foto aparece para A e para B | |
 | T-PER-04 | Ver setor e cargo | Aparecem só para leitura ("atualizados pela equipe de TI") | |
+| T-PER-05 | A tenta alterar o próprio nome oficial após concluir o primeiro acesso (pela interface e chamada direta à RPC) | A interface não oferece edição; o servidor rejeita qualquer valor diferente do nome gravado | |
 
 ## 3. Pessoas e nomes de contato
 
@@ -40,8 +41,8 @@
 | T-PES-01 | Pessoas → buscar B pelo nome | B aparece; filtros de setor e cargo funcionam | |
 | T-PES-02 | A abre o perfil de B → "Dar nome do contato" → salvar "Beto" | A vê "Beto" na lista, na conversa e na busca | |
 | T-PES-03 | Conferir em C | C continua vendo o nome oficial de B (o apelido é só de A) | |
-| T-PES-04 | Admin abre o perfil de B → "Mudar nome oficial" | O nome novo aparece para todos | |
-| T-PES-05 | Usuário comum abre o perfil de B | Não aparece "Mudar nome oficial" | |
+| T-PES-04 | A abre o perfil de B | Não existe ação para alterar o nome oficial de B; somente o titular pode editar os próprios campos permitidos | |
+| T-PES-05 | A tenta atribuir um apelido a um perfil desativado | O servidor recusa a operação; nenhum apelido é criado | |
 
 ## 4. Conversas individuais
 
@@ -66,6 +67,7 @@
 | T-GRU-05 | A remove C | C não recebe mais mensagens novas do grupo | |
 | T-GRU-06 | A adiciona C de novo | Pela regra da issue #26, C vê só as mensagens depois da nova entrada. Se C vir mensagens antigas, registre como divergência CF-114-02. | |
 | T-GRU-07 | B sai do grupo | B some dos participantes; não recebe mais mensagens | |
+| T-GRU-08 | A e B observam entrada/saída de participantes sem recarregar; C não participa do grupo | Atualização chega em tempo real apenas aos participantes autorizados | |
 
 ## 6. Busca
 
@@ -104,6 +106,17 @@
 | T-MOB-01 | Instalar o app na tela inicial (Android/iPhone) | Ícone do App.cef; abre em tela cheia | |
 | T-MOB-02 | Usar todas as telas em celular pequeno | Nada cortado; botões fáceis de tocar; teclado não cobre o campo de mensagem | |
 
+
+## 10. Administração e histórico
+
+| ID | Passos | Resultado esperado | Resultado |
+|---|---|---|---|
+| T-ADM-01 | Conferir a reconciliação de administradores | Usuários ativos anteriormente designados em `app_admins` passam a `profiles.role = 'admin_ti'`; tabela `app_admins` deixa de existir | |
+| T-ADM-02 | Testar `is_admin_user()` com Administrador ativo, Funcionário e usuário inativo | Somente o Administrador ativo recebe `true` | |
+| T-ADM-03 | Tentar chamar `admin_update_colleague_name` e `is_app_admin` | Funções inexistentes; nenhum usuário consegue alterar nome oficial de terceiros | |
+| T-ADM-04 | Administrador e Funcionário consultam `profile_name_changes` | Somente `admin_ti` lê; nenhum usuário autenticado insere, altera ou apaga registros diretamente | |
+| T-ADM-05 | Em ambiente descartável, excluir perfil que possui histórico de alteração de nome | Exclusão definitiva é concluída e o histórico permanece com UUIDs e snapshots | |
+
 ## Resumo
 
 | Seção | Passou | Falhou | Não testado |
@@ -117,5 +130,6 @@
 | 7. Anexos | | | |
 | 8. Notificações | | | |
 | 9. Celular | | | |
+| 10. Administração e histórico | | | |
 
 **Parecer do SQA:** ________________________________________________

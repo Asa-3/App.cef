@@ -11,15 +11,9 @@ import { useAsync } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
 import { useContactNames } from '@/hooks/useContactNames';
 import {
-  COLLEAGUE_NAME_MAX,
-  COLLEAGUE_NAME_MIN,
-  amIAppAdmin,
   getColleague,
   getColleagueErrorMessage,
-  getRenameErrorMessage,
-  normalizeColleagueName,
   startDirectConversation,
-  updateColleagueName,
 } from '@/services/colleagueService';
 import { CONTACT_NAME_MAX, getContactNameErrorMessage } from '@/services/contactNameService';
 import { formatPhone } from '@/utils/format';
@@ -29,7 +23,8 @@ import styles from './ColleaguePage.module.css';
 
 /**
  * Perfil de um colega, com o botão para iniciar (ou retomar) a conversa.
- * Cada pessoa pode dar um nome ao contato (só ela vê); administradores do app mudam o nome oficial.
+ * Cada pessoa pode dar um nome privado ao próprio contato; o nome oficial
+ * permanece sob edição exclusiva do titular do perfil.
  */
 export function ColleaguePage() {
   const { userId = '' } = useParams();
@@ -38,13 +33,9 @@ export function ColleaguePage() {
   const [isStarting, setIsStarting] = useState(false);
   const [startError, setStartError] = useState<string>();
 
-  // Nomes: "contact" = nome que EU dou ao contato (só eu vejo);
-  // "official" = nome oficial, só administradores do app (o servidor confere de novo)
   const { user } = useAuth();
   const { nicknameOf, setContactName } = useContactNames();
-  const { data: isAdmin } = useAsync(() => amIAppAdmin(), []);
-  const [savedOfficialName, setSavedOfficialName] = useState<string>();
-  const [editing, setEditing] = useState<'contact' | 'official' | null>(null);
+  const [editing, setEditing] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [isSavingName, setIsSavingName] = useState(false);
   const [renameError, setRenameError] = useState<string>();
@@ -53,32 +44,31 @@ export function ColleaguePage() {
   isSavingNameRef.current = isSavingName;
 
   useEffect(() => {
-    setSavedOfficialName(undefined);
-    setEditing(null);
+    setEditing(false);
     setDoneMessage(undefined);
+    setRenameError(undefined);
+    setNameDraft('');
   }, [userId]);
 
   const isMe = userId === user?.id;
-  const officialName = savedOfficialName ?? person?.fullName ?? '';
+  const officialName = person?.fullName ?? '';
   const nickname = nicknameOf(userId);
   const displayName = nickname ?? officialName;
-  const cleanDraft = normalizeColleagueName(nameDraft);
+  const cleanDraft = nameDraft.trim().replace(/\s+/g, ' ');
   const canSaveName =
-    editing === 'contact'
-      ? cleanDraft.length <= CONTACT_NAME_MAX &&
-        (nickname ? cleanDraft !== nickname : cleanDraft !== '' && cleanDraft !== officialName)
-      : cleanDraft.length >= COLLEAGUE_NAME_MIN && cleanDraft !== officialName;
+    cleanDraft.length <= CONTACT_NAME_MAX &&
+    (nickname ? cleanDraft !== nickname : cleanDraft !== '' && cleanDraft !== officialName);
 
-  function openEditor(mode: 'contact' | 'official') {
-    setNameDraft(mode === 'contact' ? (nickname ?? officialName) : officialName);
+  function openEditor() {
+    setNameDraft(nickname ?? officialName);
     setRenameError(undefined);
     setDoneMessage(undefined);
-    setEditing(mode);
+    setEditing(true);
   }
 
   function closeEditor() {
     if (isSavingNameRef.current) return;
-    setEditing(null);
+    setEditing(false);
   }
 
   async function handleSaveName(event: FormEvent) {
@@ -87,27 +77,21 @@ export function ColleaguePage() {
     setIsSavingName(true);
     setRenameError(undefined);
     try {
-      if (editing === 'contact') {
-        await setContactName(userId, cleanDraft);
-        setDoneMessage(cleanDraft ? 'Nome do contato salvo. Só você vê esse nome.' : 'Nome do contato removido. Voltou o nome oficial.');
-      } else {
-        setSavedOfficialName(await updateColleagueName(userId, nameDraft));
-        setDoneMessage('Nome oficial atualizado. Todos já veem o nome novo.');
-      }
-      setEditing(null);
+      await setContactName(userId, cleanDraft);
+      setDoneMessage(cleanDraft ? 'Nome do contato salvo. Só você vê esse nome.' : 'Nome do contato removido. Voltou o nome oficial.');
+      setEditing(false);
     } catch (err) {
-      setRenameError(editing === 'contact' ? getContactNameErrorMessage(err) : getRenameErrorMessage(err));
+      setRenameError(getContactNameErrorMessage(err));
     } finally {
       setIsSavingName(false);
     }
   }
 
-  // Janela aberta: Esc fecha e a tela atrás não rola
-  const isEditorOpen = editing !== null;
+  // Janela aberta: Esc fecha e a tela atrás não rola.
   useEffect(() => {
-    if (!isEditorOpen) return;
+    if (!editing) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !isSavingNameRef.current) setEditing(null);
+      if (event.key === 'Escape' && !isSavingNameRef.current) setEditing(false);
     };
     document.addEventListener('keydown', onKey);
     const previousOverflow = document.body.style.overflow;
@@ -116,7 +100,7 @@ export function ColleaguePage() {
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = previousOverflow;
     };
-  }, [isEditorOpen]);
+  }, [editing]);
 
   async function handleStartConversation() {
     setIsStarting(true);
@@ -160,14 +144,9 @@ export function ColleaguePage() {
           {!person.isActive && <span className={styles.inactive}>Colaborador desativado</span>}
           {!isMe && (
             <div className={styles.renameActions}>
-              <button type="button" className={styles.renameButton} onClick={() => openEditor('contact')}>
+              <button type="button" className={styles.renameButton} onClick={openEditor}>
                 <Icon name="pencil" size={16} /> {nickname ? 'Editar nome do contato' : 'Dar nome ao contato'}
               </button>
-              {isAdmin && (
-                <button type="button" className={styles.renameButton} onClick={() => openEditor('official')}>
-                  <Icon name="user" size={16} /> Mudar nome oficial
-                </button>
-              )}
             </div>
           )}
         </div>
@@ -178,7 +157,6 @@ export function ColleaguePage() {
           </div>
         )}
 
-        {/* Blocos de informação (como "Pacientes / Experiência / Nota" na referência) */}
         <ul className={styles.stats}>
           {stats.map((stat) => (
             <li key={stat.label} className={styles.stat}>
@@ -218,7 +196,6 @@ export function ColleaguePage() {
           </ul>
         </section>
 
-        {/* Botão fixo no rodapé, sempre ao alcance do polegar */}
         {person.isActive && (
           <div className={styles.cta}>
             {startError && <Alert variant="error">{startError}</Alert>}
@@ -238,7 +215,6 @@ export function ColleaguePage() {
       </ScreenHeader>
       <main className={styles.body}>{renderBody()}</main>
 
-      {/* Nome do contato ou nome oficial (janela no alto da tela, longe do teclado) */}
       {editing && person && (
         <div className={styles.sheetBackdrop} onClick={closeEditor}>
           <form
@@ -249,23 +225,17 @@ export function ColleaguePage() {
             onClick={(e) => e.stopPropagation()}
             onSubmit={handleSaveName}
           >
-            <h2 id="rename-title" className={styles.sheetTitle}>
-              {editing === 'contact' ? 'Nome do contato' : 'Mudar nome oficial'}
-            </h2>
+            <h2 id="rename-title" className={styles.sheetTitle}>Nome do contato</h2>
             <TextField
-              label={editing === 'contact' ? 'Como você quer ver este colega' : 'Nome completo'}
+              label="Como você quer ver este colega"
               value={nameDraft}
               onChange={(e) => setNameDraft(e.target.value)}
-              maxLength={editing === 'contact' ? CONTACT_NAME_MAX : COLLEAGUE_NAME_MAX}
+              maxLength={CONTACT_NAME_MAX}
               autoComplete="off"
               autoCapitalize="words"
               enterKeyHint="done"
               autoFocus
-              hint={
-                editing === 'contact'
-                  ? `Só você vê esse nome. Nome oficial: ${officialName}. Deixe vazio para voltar ao oficial.`
-                  : 'Todos vão ver o nome novo. A troca fica registrada.'
-              }
+              hint={`Só você vê esse nome. Nome oficial: ${officialName}. Deixe vazio para voltar ao oficial.`}
             />
             {renameError && <Alert variant="error">{renameError}</Alert>}
             <div className={styles.sheetActions}>
