@@ -18,7 +18,7 @@
 | Frente | Evidência observada | Situação |
 |---|---|---|
 | Baseline documental | Baseline v2.0.0 e TER-ENC-ER-001 publicados em `main` | Concluído documentalmente |
-| Código da aplicação | Snapshot `app/` na branch `import/vercel-source` | Existe, mas não integrado à `main` |
+| Código da aplicação | Snapshot parcial `app/` na branch `import/vercel-source`; auditoria estática reprovou sua integridade | Candidata à recuperação, não fonte oficial definitiva; não integrada à `main` |
 | Divergência de branches | `import/vercel-source` 49 commits à frente e 57 atrás de `main` | Bloqueio prioritário |
 | Stack | React, TypeScript, Vite, React Router e Supabase JS declarados no package.json da branch importada | Observado, sujeito à integração |
 | Banco/RLS | Não foram confirmadas migrations, schema nem policies no material inspecionado | Evidência pendente |
@@ -140,7 +140,7 @@ Esta seção substitui números de divergência anteriores quando houver conflit
 
 | Frente | Evidência | Situação / próximo passo |
 |---|---|---|
-| Fonte de código | main vs import/vercel-source: 49 commits exclusivos à importada e 245 commits atrás de main | Divergência aumentou; manter #114 como P0. Não fazer merge/force push sem reconciliação dos dois históricos. |
+| Fonte de código | DEC-INT-PO-009-001 D05-B: `import/vercel-source` é candidata à recuperação, não fonte oficial definitiva; auditoria estática reprovou a integridade (ponto de entrada ausente, lockfile inválido e roteador interrompido). Comparação reportada: 49 commits à frente e 245 atrás de `main`. | Decisão do PO registrada; nenhuma fonte definitiva homologada. Manter #114 como P0; não fazer merge/force push sem recuperar e reconciliar os históricos. |
 | Recuperação do frontend | PR #119 aponta recovery/restore-complete-app para import/vercel-source, não para main; compare indica 77 commits à frente e 245 atrás | Não integrar como se fosse PR de produção. Corrigir base/estratégia após revisão da #114 e validar arquivos/build. |
 | Estrutura GitHub | PR #122 adiciona .gitignore, templates, README com setup condicionado à integração e app/.env.example | Revisão independente solicitada ao PO e SQA. |
 | Modelo Supabase | PR #123 documenta 10 tabelas públicas, 14 migrations e ERD observado | Revisão independente solicitada a desenvolvimento, SQA e PO; não equivale a homologação. |
@@ -152,7 +152,7 @@ Esta seção substitui números de divergência anteriores quando houver conflit
 
 ### Ordem de execução e dependências
 
-1. **P0 — #114:** PO confirma a fonte oficial (a decisão anterior mantém o snapshot de 49 arquivos como código oficial); Tech Lead e desenvolvimento inventariam commits/arquivos; SQA revisa integridade; abrir PR de integração a partir de branch reconciliada. Não substituir os 49 arquivos oficiais por snapshot histórico da Vercel com 136 arquivos.
+1. **P0 — #114:** decisão do PO registrada: `import/vercel-source` é candidata à recuperação, não fonte oficial definitiva; sua integridade foi reprovada. Tech Lead e desenvolvimento devem identificar a origem integral dos módulos e inventariar commits/arquivos; SQA revisa integridade; abrir PR de integração somente a partir de branch reconciliada. Não substituir o conteúdo por snapshot histórico da Vercel sem rastreabilidade.
 2. **P0 — #117/#119:** recuperar e validar os módulos ausentes somente a partir de fontes verificadas; corrigir arquivos truncados, instalar com npm ci, passar typecheck/build e executar testes antes de considerar CI concluída.
 3. **P1 — #87/#88:** concluir onboarding/templates e submeter padrões de contribuição para validação de PO/SQA/equipe. Branch protection/checks são uma configuração separada (#93).
 4. **P1 — #89/#90/#120:** revisar modelo de dados, papéis, policies, funções privilegiadas, Auth e Storage; alterações de escopo ou papel exigem decisão do PO; correções de segurança precisam de teste negativo.
@@ -164,7 +164,7 @@ Esta seção substitui números de divergência anteriores quando houver conflit
 ### Decisões de planejamento ainda reservadas ao PO/equipe
 
 - Datas, capacidade e compromisso de milestones; não criar datas fictícias.
-- Confirmação final da semântica dos papéis e do contrato de login.
+- Semântica dos papéis e contrato de login: PO aprovou `colaborador`=Funcionário, `admin_ti`=Administrador e login por nome de usuário/senha, mantendo e-mail para autenticação inicial e recuperação (DEC-INT-PO-009-001 D02-B/D03-B); implementação e compatibilidade técnica continuam pendentes.
 - Validação do escopo do MVP e vínculos individuais dos PBIs com issues.
 - Aceite das regras de contribuição e diretrizes de IA.
 
