@@ -197,7 +197,7 @@ export function FileMessage({ attachment, isMine }: { attachment: MessageAttachm
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const load = () => {
-      getAvatarUrl(attachment.path, 'chat-media')
+      getAvatarUrl(attachment.path, 'message-attachments')
         .then((url) => {
           if (!active) return;
           linkAtRef.current = Date.now();
