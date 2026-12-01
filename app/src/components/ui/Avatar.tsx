@@ -24,7 +24,13 @@ type AvatarProps = {
 };
 
 /** Foto de perfil, ou um círculo com as iniciais (a cor é sempre a mesma para o mesmo nome). */
-export function Avatar({ name, size = 44, photoPath, photoUrl, photoBucket = 'avatars' }: AvatarProps) {
+export function Avatar({
+  name,
+  size = 44,
+  photoPath,
+  photoUrl,
+  photoBucket = 'avatars',
+}: AvatarProps) {
   const signedUrl = useAvatarUrl(photoUrl ? null : photoPath, photoBucket);
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const src = photoUrl ?? signedUrl;
@@ -33,4 +39,25 @@ export function Avatar({ name, size = 44, photoPath, photoUrl, photoBucket = 'av
   return (
     <span
       className={styles.avatar}
-      style={{ width: size, height: size, fontSize: size * 0.38, background: GRADIENTS[hash ֻǱ˞
+      style={{
+        width: size,
+        height: size,
+        fontSize: size * 0.38,
+        background: GRADIENTS[hash % GRADIENTS.length],
+      }}
+      aria-label={name}
+      title={name}
+    >
+      {src && src !== failedUrl ? (
+        <img
+          className={styles.photo}
+          src={src}
+          alt={name}
+          onError={() => setFailedUrl(src)}
+        />
+      ) : (
+        getInitials(name)
+      )}
+    </span>
+  );
+}
