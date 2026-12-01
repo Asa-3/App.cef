@@ -15,7 +15,9 @@ const MESSAGES: Record<ProblemStatus, string> = {
 
 /** Faixa discreta sobre o estado da conexão em tempo real. Só aparece quando necessário. */
 export function ConnectionBanner({ status }: { status: ConnectionStatus }) {
-  const [visibleStatus, setVisibleStatus] = useState<ProblemStatus | 'reconnected' | null>(null);
+  const [visibleStatus, setVisibleStatus] = useState<
+    ProblemStatus | 'reconnected' | null
+  >(null);
   const wasShowingProblem = useRef(false);
 
   useEffect(() => {
@@ -24,11 +26,13 @@ export function ConnectionBanner({ status }: { status: ConnectionStatus }) {
         setVisibleStatus(null);
         return;
       }
+
       wasShowingProblem.current = false;
       setVisibleStatus('reconnected');
       const timer = setTimeout(() => setVisibleStatus(null), RECONNECTED_MS);
       return () => clearTimeout(timer);
     }
+
     const problem: ProblemStatus = status;
     const timer = setTimeout(
       () => {
@@ -40,4 +44,20 @@ export function ConnectionBanner({ status }: { status: ConnectionStatus }) {
     return () => clearTimeout(timer);
   }, [status]);
 
-  ifֻǱ˞
+  if (!visibleStatus) return null;
+
+  const isReconnected = visibleStatus === 'reconnected';
+
+  return (
+    <div
+      className={`${styles.banner} ${isReconnected ? styles.ok : styles.problem}`}
+      role="status"
+      aria-live="polite"
+    >
+      {!isReconnected && visibleStatus !== 'offline' && (
+        <span className={styles.dot} aria-hidden="true" />
+      )}
+      {isReconnected ? '✓ Conectado' : MESSAGES[visibleStatus]}
+    </div>
+  );
+}
