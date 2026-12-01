@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { subscribeToNewMessages, type MessageInsertEvent } from '@/services/realtimeService';
+import { subscribeToNewMessages, type MessageDeletionEvent, type MessageInsertEvent } from '@/services/realtimeService';
 import type { ConnectionStatus } from '@/types';
 
 type Options = {
@@ -8,6 +8,7 @@ type Options = {
   /** Só assina quando os dados iniciais já foram carregados. */
   enabled: boolean;
   onInsert: (message: MessageInsertEvent) => void;
+  onDelete: (message: MessageDeletionEvent) => void;
   /**
    * Chamado sempre que a conexão (re)abre e quando o app volta a ficar visível:
    * é o momento de buscar na API o que pode ter chegado enquanto estava desconectado.
@@ -19,16 +20,18 @@ type Options = {
  * Assina novas mensagens em tempo real, encerra a assinatura ao sair da tela
  * e informa o estado da conexão.
  */
-export function useRealtimeMessages({ conversationId, enabled, onInsert, onResync }: Options): ConnectionStatus {
+export function useRealtimeMessages({ conversationId, enabled, onInsert, onDelete, onResync }: Options): ConnectionStatus {
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [hasConnectedOnce, setHasConnectedOnce] = useState(false);
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 
   // Refs: o canal não precisa ser recriado quando as funções mudam
   const onInsertRef = useRef(onInsert);
+  const onDeleteRef = useRef(onDelete);
   const onResyncRef = useRef(onResync);
   useEffect(() => {
     onInsertRef.current = onInsert;
+    onDeleteRef.current = onDelete;
     onResyncRef.current = onResync;
   });
 
@@ -38,6 +41,7 @@ export function useRealtimeMessages({ conversationId, enabled, onInsert, onResyn
     const unsubscribe = subscribeToNewMessages({
       conversationId,
       onInsert: (message) => onInsertRef.current(message),
+      onDelete: (message) => onDeleteRef.current(message),
       onStatus: (status) => {
         if (status === 'subscribed') {
           setIsSubscribed(true);
