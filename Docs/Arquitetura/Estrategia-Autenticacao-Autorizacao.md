@@ -21,16 +21,16 @@ Princípios:
 
 ## 2. Papéis e identidade
 
-### 2.1 Mapeamento a validar
+### 2.1 Mapeamento semântico aprovado pelo PO
 
 A baseline descreve os papéis de produto como **Funcionário** e **Administrador**. O schema ativo observado usa:
 
 | Papel de produto | Valor atual no banco | Evidência | Observação |
 |---|---|---|---|
-| Funcionário | `colaborador` | `profiles.role` default e constraint | Mapeamento semântico proposto; confirmar com PO. |
-| Administrador | `admin_ti` | `profiles.role` e função `is_admin_user()` | Mapeamento semântico proposto; confirmar com PO. |
+| Funcionário | `colaborador` | `profiles.role` default e constraint; DEC-INT-PO-009-001 D02-B | Equivalência semântica aprovada pelo PO; manter identificador técnico e permissões homologadas. |
+| Administrador | `admin_ti` | `profiles.role` e função `is_admin_user()`; DEC-INT-PO-009-001 D02-B | Equivalência semântica aprovada pelo PO; manter identificador técnico e permissões homologadas. |
 
-Não criar papéis adicionais nem renomear valores sem decisão formal do PO e migration revisada.
+O PO aprovou a equivalência semântica, sem autorizar novos papéis, renomeação de valores, alteração de permissões ou migration. Qualquer mudança técnica continua sujeita a revisão e testes.
 
 ### 2.2 Fonte de identidade
 
@@ -46,7 +46,7 @@ O Supabase Auth é o provedor de identidade. O ciclo funcional precisa implement
 
 | Requisito | Comportamento exigido | Situação técnica observada |
 |---|---|---|
-| RF-AUT-001 | Login com identificador único e senha | Supabase Auth está presente no projeto; o identificador de usuário/login ainda precisa ser mapeado para o contrato Auth efetivo. |
+| RF-AUT-001 | Login com nome de usuário e senha | Contrato aprovado pelo PO (DEC-INT-PO-009-001 D03-B). E-mail fica reservado à autenticação inicial e recuperação conforme M01. A implementação/mapeamento técnico para o Supabase Auth ainda não foi comprovada. |
 | RF-AUT-002 | Troca obrigatória da senha inicial | Não foi comprovado estado/flag de senha inicial no schema inspecionado. |
 | RF-AUT-003 | Onboarding obrigatório antes do app | `profiles.onboarding_completed_at` existe; RPC `complete_my_onboarding()` existe. Fluxo ponta a ponta não foi testado. |
 | RF-AUT-004 | Mínimo de oito caracteres | Configuração de política de senha Auth não foi acessível nesta inspeção; validar no painel/API e por teste. |
@@ -135,12 +135,12 @@ Cada execução deve registrar ID do cenário, ambiente, versão/commit, executo
 
 ## 8. Pendências e decisões que não podem ser presumidas
 
-1. Confirmar com PO o mapeamento `colaborador → Funcionário` e `admin_ti → Administrador`.
-2. Confirmar com PO se o login por nome de usuário será mapeado para e-mail interno ou outro identificador compatível com Supabase Auth, sem alterar o requisito.
+1. **Decisões de produto registradas:** PO aprovou `colaborador → Funcionário`, `admin_ti → Administrador` (D02-B) e login por nome de usuário/senha, com e-mail reservado à autenticação inicial e recuperação (D03-B). Não há autorização para alterar a baseline ou permissões.
+2. Definir e validar a implementação técnica do nome de usuário no Supabase Auth, preservando o contrato aprovado e sem expor/duplicar credenciais.
 3. Verificar configurações reais de Auth: política de senha, confirmação de e-mail, templates/redirects, expiração de links, limites de tentativa e revogação.
 4. Implementar ou comprovar os fluxos customizados de troca de dispositivo, bloqueio de 60 segundos e limpeza offline.
 5. Revisar policies de Storage e todas as RPCs/grants, inclusive as funções SECURITY DEFINER.
-6. Executar testes positivos e negativos e obter revisão de backend, SQA e PO.
+6. Executar testes positivos e negativos e obter revisão de backend e SQA; o aceite documental do PO não substitui a validação técnica.
 
 ## 9. Conclusão
 
