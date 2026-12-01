@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { TextField } from '@/components/ui/TextField';
 import { initialAuthLinkError, initialAuthLinkType } from '@/lib/supabase';
 import { getAuthErrorMessage, updatePassword } from '@/services/authService';
-import { validatePassword } from '@/utils/validation';
+import { validateNewPassword } from '@/utils/validation';
 import styles from '../Auth.module.css';
 
 export function ResetPasswordPage() {
@@ -25,7 +25,7 @@ export function ResetPasswordPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
-    const validationError = validatePassword(password);
+    const validationError = validateNewPassword(password);
     if (validationError) {
       setError(validationError);
       return;
