@@ -1,4 +1,6 @@
-export const CHAT_FILE_MAX_BYTES = 15 * 1024 * 1024; // mesmo limite do espaço chat-media no Supabase
+export const CHAT_PDF_MAX_BYTES = 50 * 1024 * 1024; // teto global do Supabase Free
+export const CHAT_JPEG_MAX_BYTES = 20 * 1024 * 1024;
+export const CHAT_FILE_MAX_BYTES = CHAT_PDF_MAX_BYTES; // maior limite; a validação abaixo é por tipo
 export const CHAT_FILE_NAME_MAX_LENGTH = 120;
 
 /**
@@ -49,12 +51,17 @@ function cleanName(raw: string, mime: PreparedFile['mime']): string {
   return name;
 }
 
-/** Confere se o arquivo pode ser enviado na conversa (só JPG ou PDF, até 15 MB). */
+/** Confere tipo e limite por formato: PDF 50 MiB (teto atual do Storage Free) e JPEG 20 MiB. */
 export function prepareChatFile(file: File): PreparedFile {
   const mime = detectMime(file);
   if (!mime) throw new Error('Só é possível enviar arquivos JPG ou PDF.');
   if (file.size === 0) throw new Error('Este arquivo está vazio. Escolha outro.');
-  if (file.size > CHAT_FILE_MAX_BYTES) throw new Error('O arquivo é muito grande. O limite é 15 MB.');
+  const maxBytes = mime === 'application/pdf' ? CHAT_PDF_MAX_BYTES : CHAT_JPEG_MAX_BYTES;
+  if (file.size > maxBytes) {
+    throw new Error(mime === 'application/pdf'
+      ? 'O PDF deve ter até 50 MiB no armazenamento atual.'
+      : 'A imagem JPEG deve ter até 20 MiB.');
+  }
   return { blob: file, mime, name: cleanName(file.name, mime), size: file.size };
 }
 

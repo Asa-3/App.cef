@@ -176,6 +176,25 @@ export function FileBadge({ kind }: { kind: 'pdf' | 'jpg' }) {
   );
 }
 
+/**
+ * Os anexos enviados antes da migração #130 permanecem em chat-media.
+ * Os novos arquivos ficam em message-attachments. Só tenta o bucket legado
+ * quando o objeto não existe no bucket novo; erros de autorização/rede não
+ * são mascarados por um fallback.
+ */
+async function getFileAttachmentUrl(path: string): Promise<string> {
+  try {
+    return await getAvatarUrl(path, 'message-attachments');
+  } catch (error) {
+    const storageError = error as { statusCode?: string | number; status?: string | number; message?: string } | undefined;
+    const isMissingObject =
+      String(storageError?.statusCode ?? storageError?.status ?? '') === '404' ||
+      /object not found|not found/i.test(storageError?.message ?? '');
+    if (!isMissingObject) throw error;
+    return getAvatarUrl(path, 'chat-media');
+  }
+}
+
 const FILE_LINK_REFRESH_MS = 45 * 60 * 1000; // o link do servidor vale 1 hora: renova antes
 
 /**
@@ -197,7 +216,7 @@ export function FileMessage({ attachment, isMine }: { attachment: MessageAttachm
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const load = () => {
-      getAvatarUrl(attachment.path, 'message-attachments')
+      getFileAttachmentUrl(attachment.path)
         .then((url) => {
           if (!active) return;
           linkAtRef.current = Date.now();
