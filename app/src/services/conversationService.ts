@@ -391,3 +391,8 @@ export async function sendAttachment(
   if (!row) throw new Error('O servidor não retornou o anexo enviado.');
   return mapMessage(row);
 }
+
+/** Indica se o banco já possui as colunas necessárias para anexos de arquivo. */
+export function canSendFiles(): boolean {
+  return messageSchemaLevel >= 2;
+}
