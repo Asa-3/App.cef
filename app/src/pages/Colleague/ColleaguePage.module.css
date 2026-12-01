@@ -199,7 +199,7 @@ li + li .contact {
   word-break: break-word;
 }
 
-/* Botões de nome: do contato (todos) e oficial (administradores do app) */
+/* Ação para personalizar o nome do contato, visível somente ao próprio usuário */
 .renameActions {
   display: flex;
   flex-wrap: wrap;
@@ -229,7 +229,7 @@ li + li .contact {
   box-shadow: var(--focus-ring);
 }
 
-/* Janela "Mudar nome do colega": fica no alto da tela para o teclado do celular não cobrir */
+/* Janela de edição do nome privado do contato: fica no alto para o teclado não cobrir */
 .sheetBackdrop {
   position: fixed;
   inset: 0;
