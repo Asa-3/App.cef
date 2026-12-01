@@ -1,5 +1,8 @@
 # MAT-SEG-SUP-001
 
+> **Vigência — DEC-DESC-120-001 (01/12/2026):** a issue #120 foi descartada administrativamente. Este registro conserva o conteúdo histórico homologado; as obrigações exclusivas da #120, inclusive ENC-006-001 a 006, não integram mais o planejamento ativo. Preservam-se integralmente a #121, ENC-006-007 a 010, as obrigações transversais aplicáveis ENC-006-011/012, requisitos de segurança, critérios oficiais e todas as demais condicionantes. O descarte não comprova resolução técnica nem autoriza alterações no banco. Referências históricas à manutenção da #120 aberta ficam superadas exclusivamente quanto a ela.
+
+
 Versão 1.0 — 30/11/2026 — materialização local; aguardando DEC-HOM-PO-006-001.
 
 ## Evidências históricas, não verificadas diretamente
