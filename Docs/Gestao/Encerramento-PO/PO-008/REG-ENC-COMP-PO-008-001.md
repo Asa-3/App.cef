@@ -1,5 +1,8 @@
 # REG-ENC-COMP-PO-008-001 — Registro de encerramento complementar
 
+> **DEC-DESC-120-001 (01/12/2026):** retirar a issue #120 das pendências, responsabilidades e dependências ativas, inclusive MS-03 e HOM-MVP-002/003. Preservar a #121, segurança homologada e demais dependências; nenhum critério técnico é dispensado. As referências originais ficam mantidas como histórico e superadas exclusivamente quanto à vigência da #120.
+
+
 Versão 1.0 | 30/11/2026 | PO-008 | Encerramento aprovado pela DEC-ENC-PO-008-001, condicionado à publicação e verificação dos três instrumentos finais. Não constitui termo substitutivo.
 
 ## Consolidação

@@ -1,5 +1,8 @@
 # REL-PUB-PO-008-001 — Relatório definitivo de publicação
 
+> **DEC-DESC-120-001 (01/12/2026):** retirar a issue #120 das pendências, responsabilidades e dependências ativas, inclusive MS-03 e HOM-MVP-002/003. Preservar a #121, segurança homologada e demais dependências; nenhum critério técnico é dispensado. As referências originais ficam mantidas como histórico e superadas exclusivamente quanto à vigência da #120.
+
+
 Versão 1.0 | 30/11/2026 | Aprovado pela DEC-ENC-PO-008-001.
 
 Asa-3/App.cef, main, Docs/Gestao/Encerramento-PO/PO-008/. Oito caminhos ausentes antes da publicação; oito commits individuais na ordem aprovada; oito conteúdos recuperados e comparados integralmente; oito blobs coincidentes. ZIP homologado SHA-256: fa7fc05d6ea78fcb25ec84e6c3665fdedb38930f728e9733292c3297c86346e2.
