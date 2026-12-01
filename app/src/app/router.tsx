@@ -18,10 +18,68 @@ import { NewChatPage } from '@/pages/NewChat/NewChatPage';
 import { NotificationsLayout } from '@/components/notifications/NotificationsLayout';
 import { GroupInfoPage } from '@/pages/Group/GroupInfoPage';
 import { AddGroupMembersPage } from '@/pages/Group/AddGroupMembersPage';
-import { RedirectIfAuthenticated, RequireAuth, RequireOnboarding, RootRoute } from './guards/AuthGuards';
+import {
+  RedirectIfAuthenticated,
+  RequireAuth,
+  RequireOnboarding,
+  RootRoute,
+} from './guards/AuthGuards';
 import { ROUTES } from './routes';
 
 export const router = createBrowserRouter([
   {
     element: <RootRoute />,
-    errorElemenֻǱ˞
+    errorElement: <NotFoundPage />,
+    children: [
+      {
+        element: <RedirectIfAuthenticated />,
+        children: [
+          {
+            element: <AuthLayout />,
+            children: [
+              { path: ROUTES.login, element: <LoginPage /> },
+              { path: ROUTES.forgotPassword, element: <ForgotPasswordPage /> },
+            ],
+          },
+        ],
+      },
+      {
+        element: <AuthLayout />,
+        children: [{ path: ROUTES.resetPassword, element: <ResetPasswordPage /> }],
+      },
+      {
+        element: <RequireAuth />,
+        children: [
+          { path: ROUTES.welcome, element: <WelcomePage /> },
+          {
+            element: <RequireOnboarding />,
+            children: [
+              {
+                element: <MainLayout />,
+                children: [
+                  {
+                    element: <NotificationsLayout />,
+                    children: [
+                      { path: ROUTES.home, element: <HomePage /> },
+                      { path: ROUTES.messages, element: <MessagesPage /> },
+                      { path: ROUTES.profile, element: <ProfilePage /> },
+                      { path: ROUTES.people, element: <PeoplePage /> },
+                      { path: '*', element: <NotFoundPage /> },
+                    ],
+                  },
+                  { path: ROUTES.search, element: <SearchPage /> },
+                  { path: ROUTES.conversation, element: <ConversationPage /> },
+                  { path: ROUTES.colleague, element: <ColleaguePage /> },
+                  { path: ROUTES.newChat, element: <NewChatPage /> },
+                  { path: ROUTES.newGroup, element: <NewGroupPage /> },
+                  { path: ROUTES.groupInfo, element: <GroupInfoPage /> },
+                  { path: ROUTES.groupAddMembers, element: <AddGroupMembersPage /> },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+]);
