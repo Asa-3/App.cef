@@ -131,3 +131,43 @@ Uma issue só pode ser concluída quando:
 - [MVP-08 — Matriz de Rastreabilidade](../MVP/08-Matriz-de-Rastreabilidade.md)
 - [Board CEF Asa 3](https://github.com/orgs/Asa-3/projects/3/views/1)
 - [Comparação entre main e import/vercel-source](https://github.com/Asa-3/App.cef/compare/main...import/vercel-source)
+
+## Atualização de execução — 01/12/2026
+
+Esta seção substitui números de divergência anteriores quando houver conflito com o estado abaixo. É um retrato técnico, não uma aprovação de escopo ou cronograma pelo PO.
+
+### Estado atual verificado
+
+| Frente | Evidência | Situação / próximo passo |
+|---|---|---|
+| Fonte de código | main vs import/vercel-source: 49 commits exclusivos à importada e 245 commits atrás de main | Divergência aumentou; manter #114 como P0. Não fazer merge/force push sem reconciliação dos dois históricos. |
+| Recuperação do frontend | PR #119 aponta recovery/restore-complete-app para import/vercel-source, não para main; compare indica 77 commits à frente e 245 atrás | Não integrar como se fosse PR de produção. Corrigir base/estratégia após revisão da #114 e validar arquivos/build. |
+| Estrutura GitHub | PR #122 adiciona .gitignore, templates, README com setup condicionado à integração e app/.env.example | Revisão independente solicitada ao PO e SQA. |
+| Modelo Supabase | PR #123 documenta 10 tabelas públicas, 14 migrations e ERD observado | Revisão independente solicitada a desenvolvimento, SQA e PO; não equivale a homologação. |
+| Autenticação/autorização | PR #124 documenta requisitos M01, policies e RPCs observadas | Revisão de desenvolvimento, SQA e PO pendente; sessão única, transferência, bloqueio e limpeza offline sem comprovação. |
+| CI | Workflow está na branch de recuperação; typecheck/build ainda falham em fontes incompletas | Lint/testes e checks obrigatórios continuam pendentes. |
+| Vercel | Projeto conectado, mas builds observados falham por package.json ausente na raiz efetiva; a aplicação está em app/ | Não mudar Root Directory/produção antes da integração segura. Último comentário Vercel também registra limite diário de deployments. |
+| Supabase | 10 tabelas públicas com RLS; 13 policies consultadas; advisors apontam alertas | Revisão por operação e testes negativos ainda necessários. |
+| Governança | CONTRIBUTING.md e diretrizes de IA são propostas publicadas | Aprovação e adoção pela equipe não podem ser presumidas pelo Tech Lead. |
+
+### Ordem de execução e dependências
+
+1. **P0 — #114:** PO confirma a fonte oficial (a decisão anterior mantém o snapshot de 49 arquivos como código oficial); Tech Lead e desenvolvimento inventariam commits/arquivos; SQA revisa integridade; abrir PR de integração a partir de branch reconciliada. Não substituir os 49 arquivos oficiais por snapshot histórico da Vercel com 136 arquivos.
+2. **P0 — #117/#119:** recuperar e validar os módulos ausentes somente a partir de fontes verificadas; corrigir arquivos truncados, instalar com npm ci, passar typecheck/build e executar testes antes de considerar CI concluída.
+3. **P1 — #87/#88:** concluir onboarding/templates e submeter padrões de contribuição para validação de PO/SQA/equipe. Branch protection/checks são uma configuração separada (#93).
+4. **P1 — #89/#90/#120:** revisar modelo de dados, papéis, policies, funções privilegiadas, Auth e Storage; alterações de escopo ou papel exigem decisão do PO; correções de segurança precisam de teste negativo.
+5. **P1 — #91/#93:** depois de estabilizar a aplicação, configurar CI em main, exigir checks adequados, branch protection e controles de segredo; verificar disponibilidade no plano GitHub antes de marcar como ativo.
+6. **P1 — #92:** somente depois da integração e build válido, ajustar Root Directory, Preview, branch de produção, envs e rollback; validar deployment de preview e produção.
+7. **Contínuo — #94:** equipe revisa e adota diretrizes de IA, demonstrando aplicação em PR real.
+8. **P1 — #95:** PO/equipe validam prioridades, capacidade, datas e milestones; Tech Lead atualiza dependências e board depois dessa decisão.
+
+### Decisões de planejamento ainda reservadas ao PO/equipe
+
+- Datas, capacidade e compromisso de milestones; não criar datas fictícias.
+- Confirmação final da semântica dos papéis e do contrato de login.
+- Validação do escopo do MVP e vínculos individuais dos PBIs com issues.
+- Aceite das regras de contribuição e diretrizes de IA.
+
+### Critério de encerramento das issues Tech Lead
+
+Fechar apenas quando os critérios da issue estiverem satisfeitos por evidência no repositório, execução técnica, configuração externa verificada e/ou revisão/aceite de quem tem autoridade. PR aberto, documento preliminar, advisor sem remediação ou configuração não consultável não são evidência de conclusão.
