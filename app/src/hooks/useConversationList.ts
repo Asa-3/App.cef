@@ -10,7 +10,7 @@ export function useConversationList() {
   const [items, setItems] = useState<ConversationSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<unknown>();
-  const refreshTimer = useRef<ReturnType<typeof setTimeout>>();
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { user } = useAuth();
   const myIdRef = useRef(user?.id);
 
