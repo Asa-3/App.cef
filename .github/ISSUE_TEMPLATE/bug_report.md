@@ -9,6 +9,11 @@ assignees: []
 ## Descrição
 <!-- O que está acontecendo? -->
 
+## Comportamento observado
+
+## Frequência de ocorrência
+<!-- Sempre, intermitente ou ocorrência única; informe condições conhecidas. -->
+
 ## Comportamento esperado
 
 ## Passos para reproduzir
@@ -29,3 +34,6 @@ assignees: []
 
 ## Impacto e prioridade sugerida
 <!-- A prioridade final deve ser validada pelo PO/equipe. -->
+
+## Critérios de aceite afetados e dependências
+<!-- IDs aplicáveis, impedimentos e pendências conhecidos. -->
