@@ -10,9 +10,10 @@ export function useConversationList() {
   const [items, setItems] = useState<ConversationSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<unknown>();
-  const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const refreshTimer = useRef<ReturnType<typeof setTimeout>>();
   const { user } = useAuth();
   const myIdRef = useRef(user?.id);
+
   useEffect(() => {
     myIdRef.current = user?.id;
   }, [user?.id]);
@@ -22,6 +23,7 @@ export function useConversationList() {
       setIsLoading(true);
       setError(undefined);
     }
+
     try {
       setItems(await listMyConversations());
       setError(undefined);
@@ -40,4 +42,29 @@ export function useConversationList() {
   /** Junta vários eventos seguidos numa única atualização. */
   const scheduleRefresh = useCallback(() => {
     clearTimeout(refreshTimer.current);
-    refreshTimer.current = setTimeout(() =>ֻǱ˞
+    refreshTimer.current = setTimeout(() => {
+      void load(true);
+    }, 250);
+  }, [load]);
+
+  const handleMessage = useCallback(
+    (event: MessageInsertEvent) => {
+      // A mensagem enviada pelo próprio usuário já foi refletida na interface.
+      if (event.sender_id === myIdRef.current) return;
+      scheduleRefresh();
+    },
+    [scheduleRefresh],
+  );
+
+  useRealtimeMessages({
+    enabled: Boolean(user),
+    onInsert: handleMessage,
+    onResync: scheduleRefresh,
+  });
+
+  const refresh = useCallback(() => {
+    void load(false);
+  }, [load]);
+
+  return { items, isLoading, error, refresh };
+}
