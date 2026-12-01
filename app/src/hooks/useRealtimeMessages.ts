@@ -8,7 +8,7 @@ type Options = {
   /** Só assina quando os dados iniciais já foram carregados. */
   enabled: boolean;
   onInsert: (message: MessageInsertEvent) => void;
-  onDelete: (message: MessageDeletionEvent) => void;
+  onDelete?: (message: MessageDeletionEvent) => void;
   /**
    * Chamado sempre que a conexão (re)abre e quando o app volta a ficar visível:
    * é o momento de buscar na API o que pode ter chegado enquanto estava desconectado.
@@ -27,11 +27,11 @@ export function useRealtimeMessages({ conversationId, enabled, onInsert, onDelet
 
   // Refs: o canal não precisa ser recriado quando as funções mudam
   const onInsertRef = useRef(onInsert);
-  const onDeleteRef = useRef(onDelete);
+  const onDeleteRef = useRef(onDelete ?? (() => undefined));
   const onResyncRef = useRef(onResync);
   useEffect(() => {
     onInsertRef.current = onInsert;
-    onDeleteRef.current = onDelete;
+    onDeleteRef.current = onDelete ?? (() => undefined);
     onResyncRef.current = onResync;
   });
 
