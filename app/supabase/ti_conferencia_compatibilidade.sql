@@ -12,9 +12,9 @@
 with
 -- 1) Funções (RPC) que o app chama: precisam existir e o usuário logado precisa poder usar
 rpc(nome) as (
-  values ('add_group_members'), ('admin_update_colleague_name'), ('complete_my_onboarding'),
+  values ('add_group_members'), ('complete_my_onboarding'),
          ('conversation_display_title'), ('create_group'), ('delete_push_subscription'),
-         ('get_colleague'), ('get_group_info'), ('is_app_admin'), ('leave_group'),
+         ('get_colleague'), ('get_group_info'), ('leave_group'),
          ('list_colleague_filters'), ('list_group_members'), ('list_my_conversations'),
          ('mark_conversation_read'), ('remove_group_member'), ('rename_group'),
          ('save_push_subscription'), ('search_colleagues'), ('search_conversations'),
