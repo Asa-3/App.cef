@@ -1,10 +1,12 @@
 # Arquitetura técnica — App.cef
 
-**Status:** documento de análise técnica preliminar; depende de revisão da equipe e de integração controlada da branch `import/vercel-source`.
+**Status:** documento de análise técnica preliminar; depende de revisão da equipe. Atualização de 30/11/2026: o código foi integrado em `app/` pela issue #114. Ver [Integração do código — Issue #114](Integracao-Codigo-Issue-114.md).
 **Baseline funcional:** `Docs/Engenharia-de-Requisitos/Baseline_v2.0.0.md`.
 **Governança:** alterações de requisitos dependem de aprovação do PO. Este documento não cria nem altera requisitos.
 
 ## 1. Evidências e limites da análise
+
+> **Atualização (30/11/2026, issue #114):** a branch oficial é `main` e o código completo fica em `app/`, vindo do histórico rastreável de `apenasralfi/app-cef` (ponta `46f02c9`). As migrations do app estão em `app/supabase/migrations/`. O texto abaixo é mantido como registro histórico da análise de 29/11/2026.
 
 A branch `main` é a referência documental atual. A implementação localizada durante a análise está na branch `import/vercel-source`, que, em 29/11/2026, está divergente de `main`: 49 commits à frente e 57 atrás. Portanto, os componentes abaixo descrevem o snapshot importado, não uma arquitetura já integrada ou aprovada como fonte oficial.
 
@@ -88,5 +90,6 @@ Regra de dependência documentada: páginas → componentes/hooks → services �
 - [Termo de Encerramento da Engenharia de Requisitos](../Engenharia-de-Requisitos/Termo-de-Encerramento.md)
 - [MVP-07 — Plano de Testes](../MVP/07-Plano-de-Testes.md)
 - [MVP-08 — Matriz de Rastreabilidade](../MVP/08-Matriz-de-Rastreabilidade.md)
-- [README da aplicação na branch importada](https://github.com/Asa-3/App.cef/blob/import/vercel-source/app/README.md)
-- [Convenções da aplicação na branch importada](https://github.com/Asa-3/App.cef/blob/import/vercel-source/app/docs/CONVENCOES.md)
+- [README da aplicação](../../app/README.md)
+- [Convenções da aplicação](../../app/docs/CONVENCOES.md)
+- [Integração do código — Issue #114](Integracao-Codigo-Issue-114.md)

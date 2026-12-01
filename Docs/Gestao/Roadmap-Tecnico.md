@@ -26,6 +26,8 @@
 | Vercel | README da aplicação descreve deploy/preview; configuração efetiva e branch vinculada precisam ser confirmadas | Parcial / não verificado |
 | Testes | MVP-07 define estratégia e exemplos, mas declara que nenhum teste foi executado | Execução pendente |
 
+> **Atualização E0 (30/11/2026, issue #114):** o código completo foi integrado em `app/` na branch `integration/vercel-source`, por PR para `main` (branch oficial). Typecheck e build passam e o CI foi criado. Os testes automatizados, a evidência do banco remoto e o ajuste da Vercel continuam pendentes. Detalhes em [Integração do código — Issue #114](../Arquitetura/Integracao-Codigo-Issue-114.md).
+
 ## 3. Roadmap por etapas
 
 ### E0 — Proteger a fonte de verdade e integrar o código

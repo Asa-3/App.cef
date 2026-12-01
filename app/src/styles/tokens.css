@@ -1,0 +1,71 @@
+/* Design tokens: cores, espaçamentos e tamanhos. Altere aqui para mudar o app inteiro. */
+:root {
+  /* O app declara suporte a claro e escuro para o navegador do celular (Samsung Internet, Chrome)
+     não escurecer a página sozinho; mas usa sempre as mesmas cores do modo dia. */
+  color-scheme: light dark;
+
+  /* Paleta inspirada no Mercado Livre: topo amarelo, ações em azul, fundo cinza claro */
+  --color-brand-yellow: #ffe600;
+  --color-brand-navy: #2d3277;
+
+  --color-primary: #3483fa; /* botões, balões e destaques */
+  --color-primary-strong: #2968c8;
+  --color-accent: #2968c8; /* textos e links em azul (mais contraste) */
+  --color-highlight: #ffe600;
+  --color-on-primary: #ffffff;
+
+  /* Topo das telas e áreas de destaque (perfil, grupo, login) */
+  --color-header: var(--color-brand-yellow);
+  --color-on-header: #333333;
+  --header-overlay: rgba(0, 0, 0, 0.08);
+  --header-shadow: none; /* o topo emenda com o degradê do fundo */
+  /* Fundo das telas: amarelo no topo clareando até quase branco */
+  --gradient-page: linear-gradient(180deg, #ffe600 0px, #ffe600 96px, #fff7b0 230px, #f5f5f5 420px);
+  --color-on-hero: #333333; /* texto sobre o degradê */
+  --color-hero-title: var(--color-brand-navy);
+
+  --color-bg: #f5f5f5;
+  --color-surface: #ffffff;
+  --color-text: #333333;
+  --color-text-muted: #666666;
+  --color-border: #e6e6e6;
+  --color-danger: #d42a2a;
+  --color-danger-bg: #fdecec;
+  --color-success: #00a650;
+  --color-success-bg: #e6f7ee;
+  --focus-ring: 0 0 0 3px rgba(52, 131, 250, 0.4);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-card: 0 8px 28px rgba(0, 0, 0, 0.08);
+  --shadow-soft: 0 4px 16px rgba(0, 0, 0, 0.06);
+
+  /* Campos de texto preenchidos (sem borda dura) */
+  --color-field: #f2f3f5;
+
+  /* Tons pastel para cartões e ícones de categoria */
+  --tint-yellow: #fff7c2;
+  --tint-blue: #e3eeff;
+  --tint-green: #ddf5e8;
+  --tint-orange: #ffe9dc;
+  --tint-purple: #ece7ff;
+  --tint-pink: #ffe4ee;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+
+  --header-height: 56px;
+  --bottom-nav-height: 68px;
+  --tap-target: 48px; /* tamanho mínimo de toque */
+  --content-max-width: 640px;
+}

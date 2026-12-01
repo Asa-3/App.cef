@@ -1,0 +1,401 @@
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+.title {
+  font-size: var(--font-size-md);
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.body {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+}
+.notice {
+  margin-bottom: var(--space-3);
+}
+.messages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.row {
+  display: flex;
+}
+.mine {
+  justify-content: flex-end;
+}
+.bubble {
+  max-width: 82%;
+  padding: 10px 14px 6px;
+  border-radius: 22px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+.theirs .bubble {
+  background: var(--color-surface);
+  border-bottom-left-radius: 6px;
+}
+.mine .bubble {
+  background: var(--color-primary);
+  color: #fff;
+  border-bottom-right-radius: 6px;
+}
+.sender {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-accent);
+}
+.text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  min-height: 16px;
+}
+.time {
+  font-size: 0.6875rem;
+  opacity: 0.75;
+}
+
+/* Mensagem aberta pela busca: pisca em laranja para chamar atenção */
+.target {
+  animation: highlight 2.4s ease-out 1;
+  outline: 3px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+@keyframes highlight {
+  0%, 30% { box-shadow: 0 0 0 8px rgba(255, 230, 0, 0.8); }
+  100% { box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .target { animation: none; }
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.composer {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: var(--space-3) var(--space-3) calc(env(safe-area-inset-bottom) + var(--space-3));
+  background: var(--color-surface);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.06);
+}
+.sendError {
+  margin: 0 var(--space-1) var(--space-2);
+}
+.composerForm {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+.input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-target);
+  max-height: 140px;
+  padding: 13px var(--space-4);
+  border: 1.5px solid transparent;
+  border-radius: 24px;
+  background: var(--color-field);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px; /* evita zoom no iPhone */
+  line-height: 1.35;
+  resize: none;
+  outline: none;
+}
+.input:focus {
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+}
+.sendButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(52, 131, 250, 0.3);
+  transition: transform 0.1s ease;
+}
+.sendButton:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.sendButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sendButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Cabeçalho de grupo: nome clicável que abre os dados do grupo */
+.headerLink {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-target);
+  color: inherit;
+}
+.headerLink:focus-visible {
+  outline: 2px solid currentColor;
+  border-radius: var(--radius-md);
+}
+.headerText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.subtitle {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+.headerButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 50%;
+  color: inherit;
+}
+.headerButton:active {
+  background: var(--header-overlay);
+}
+.headerButton:focus-visible {
+  outline: 2px solid currentColor;
+}
+
+/* Botões redondos do rodapé (foto, descartar áudio) */
+.iconButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+}
+.iconButton:active:not(:disabled) {
+  background: var(--color-field);
+}
+.iconButton:disabled {
+  opacity: 0.5;
+}
+.iconButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Barra "Gravando 0:12" */
+.recording {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-target);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border-radius: 24px;
+  background: var(--color-field);
+}
+.recordingDot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #e5383b;
+  animation: rec-blink 1s ease-in-out infinite;
+}
+@keyframes rec-blink {
+  50% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recordingDot { animation: none; }
+}
+.recordingTime {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.recordingLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Confirmação do arquivo: folha que sobe de baixo (como no WhatsApp) */
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+  border-radius: 24px 24px 0 0;
+  background: var(--color-surface);
+  color: var(--color-text);
+  animation: sheet-up 0.2s ease-out;
+}
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet { animation: none; }
+}
+.sheetTitle {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.sheetFile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--color-field);
+}
+.sheetFileText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sheetFileName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.sheetFileDetails {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.sheetHint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+.sheetActions {
+  display: flex;
+  gap: var(--space-3);
+}
+.sheetCancel,
+.sheetSend {
+  flex: 1;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  font: inherit;
+  font-weight: 800;
+}
+.sheetCancel {
+  border: 1.5px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.sheetSend {
+  border: 0;
+  background: var(--color-primary);
+  color: #fff;
+}
+.sheetCancel:disabled,
+.sheetSend:disabled {
+  opacity: 0.7;
+}
+.sheetCancel:focus-visible,
+.sheetSend:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Opções do clipe (Documento PDF / Foto JPG) */
+.attachOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: 12px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--color-field);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+}
+.attachOption:active {
+  opacity: 0.75;
+}
+.attachOption:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
