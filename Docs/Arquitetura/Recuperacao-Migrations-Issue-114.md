@@ -41,4 +41,4 @@ A presença de alterações equivalentes no schema atual ou em outras migrations
 
 ## Observação sobre o aviso de `search_path`
 
-A função `public.block_image_messages()` foi corrigida no projeto remoto e verificada com `proconfig = {search_path=""}`. A versão registrada é `20261201231528_fix_block_image_messages_search_path_issue_114`. A PR #158 também contém uma correção equivalente com outro timestamp; os autores devem alinhar a migration versionada para evitar duplicidade antes do merge.
+A função `public.block_image_messages()` foi corrigida no projeto remoto e verificada com `proconfig = {search_path=""}`. A versão registrada é `20261201231528_fix_block_image_messages_search_path_issue_114`. A PR #158 foi atualizada para carregar o arquivo `20261201231528_fix_block_image_messages_search_path_issue_114.sql`, correspondente ao version ID já registrado remotamente; a migration duplicada com timestamp anterior foi removida da branch.
