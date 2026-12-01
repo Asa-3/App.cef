@@ -347,7 +347,7 @@ export function GroupInfoPage() {
           </ul>
         </section>
 
-        {profile?.role === 'admin_ti' && (
+        {profile?.role === 'admin_ti' && me && (
           <button type="button" className={styles.leaveButton} onClick={handleLeave} disabled={busy !== null}>
             {busy === 'leave' ? 'Saindo...' : '🚪 Sair do grupo'}
           </button>
