@@ -267,3 +267,36 @@ A inspeção das funções e triggers do banco identificou consumidores distinto
 Portanto, as duas tabelas **não são duplicatas comprovadas**: têm formatos diferentes e usos observados distintos. Não consolidar nem remover nenhuma delas nesta issue.
 
 Os campos `target_id`/ `target_type` representam alvos polimórficos e não têm FK simples única. `notifications.actor_id` é anulável e não possui FK declarada; a integridade e o comportamento esperado quando o ator deixa de existir ainda precisam ser justificados pelo responsável do domínio. Os campos de auditoria sem FK também devem ser avaliados sob o requisito de preservação histórica, sem adicionar constraints que possam impedir exclusões legítimas ou apagar rastreabilidade.
+
+
+### 8.6 Complemento do ERD — entidades presentes no catálogo atual
+
+O ERD da seção 2 é a fotografia de 30/11/2026. Para representar também as três tabelas identificadas na revalidação de 01/12/2026, considerar as relações adicionais abaixo:
+
+```mermaid
+erDiagram
+  PROFILES ||--o| APP_ADMINS : "user_id"
+  PROFILES ||--o{ CONTACT_NICKNAMES : "owner_id"
+  PROFILES ||--o{ CONTACT_NICKNAMES : "contact_id"
+  PROFILES ||--o{ PROFILE_NAME_CHANGES : "profile_id"
+  PROFILES ||--o{ PROFILE_NAME_CHANGES : "changed_by"
+
+  APP_ADMINS {
+    uuid user_id PK,FK
+  }
+  CONTACT_NICKNAMES {
+    uuid owner_id PK,FK
+    uuid contact_id PK,FK
+    text nickname
+  }
+  PROFILE_NAME_CHANGES {
+    bigint id PK
+    uuid profile_id FK
+    text old_name
+    text new_name
+    uuid changed_by FK
+    timestamptz changed_at
+  }
+```
+
+O complemento não altera a seção histórica nem cria novas relações. As cardinalidades ilustram as FKs declaradas; regras adicionais de unicidade/atividade devem ser consultadas nas constraints e policies correspondentes.
