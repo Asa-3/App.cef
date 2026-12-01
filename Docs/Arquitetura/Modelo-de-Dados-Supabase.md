@@ -252,7 +252,7 @@ A listagem anterior de dez tabelas e 14 migrations é mantida como fotografia hi
 1. Revisão de desenvolvimento do ERD, constraints e correspondência entre migrations versionadas e schema ativo.
 2. Revisão SQA das regras RLS e dos cenários de acesso positivo/negativo.
 3. Rastrear os consumidores de `admin_audit_log` e `admin_audit_logs` para determinar se são estruturas distintas ou legado; não consolidar nem excluir sem evidência.
-4. Confirmar a intenção de campos sem FK explícita, especialmente campos de auditoria e `notifications.actor_id`.
+4. Confirmar a intenção de ciclo de vida dos campos de auditoria sem FK e a semântica `ON DELETE SET NULL` já aplicada a `notifications.actor_id`.
 5. Verificar divergências de migrations pendentes separadamente, sem aplicar DDL no escopo desta documentação.
 
 **Conclusão atualizada:** a decisão de produto sobre organização/departamento está resolvida para o MVP. O schema não precisa de novas entidades por esse motivo. A fotografia de 01/12/2026 registra 13 tabelas públicas, 21 FKs e 16 versões de migration aplicadas; os 12 arquivos SQL encontrados em `main` ainda exigem reconciliação documental na #121. A #89 permanece aberta para revisão técnica, SQA e validação de integridade; esta atualização não declara o banco homologado operacionalmente.
@@ -266,7 +266,7 @@ A inspeção das funções e triggers do banco identificou consumidores distinto
 
 Portanto, as duas tabelas **não são duplicatas comprovadas**: têm formatos diferentes e usos observados distintos. Não consolidar nem remover nenhuma delas nesta issue.
 
-Os campos `target_id`/ `target_type` representam alvos polimórficos e não têm FK simples única. `notifications.actor_id` é anulável e não possui FK declarada; a integridade e o comportamento esperado quando o ator deixa de existir ainda precisam ser justificados pelo responsável do domínio. Os campos de auditoria sem FK também devem ser avaliados sob o requisito de preservação histórica, sem adicionar constraints que possam impedir exclusões legítimas ou apagar rastreabilidade.
+Os campos `target_id`/ `target_type` representam alvos polimórficos e não têm FK simples única. `notifications.actor_id` agora possui a FK `notifications_actor_id_fkey` para `profiles.id`, com `ON DELETE SET NULL`, registrada na migration `20261201031136` e verificada no catálogo em 01/12/2026. A constraint está aplicada no banco remoto; não reaplicar a migration. A justificativa de domínio para preservar a notificação com `actor_id` nulo quando o perfil do ator é removido ainda requer decisão explícita do PO. Os demais campos de auditoria sem FK devem ser avaliados sob o requisito de preservação histórica, sem adicionar constraints que possam impedir exclusões legítimas ou apagar rastreabilidade.
 
 
 ### 8.6 Complemento do ERD — entidades presentes no catálogo atual
