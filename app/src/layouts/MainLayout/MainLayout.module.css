@@ -1,0 +1,178 @@
+.shell {
+  flex-direction: column;
+  min-height: 100dvh;
+  display: flex;
+}
+.header {
+  z-index: 10;
+  min-height: calc(var(--header-height) + 12px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--space-2) 0 var(--space-4);
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-header);
+  color: var(--color-on-header);
+  box-shadow: var(--header-shadow);
+  display: flex;
+  position: sticky;
+  top: 0;
+}
+.headerAction {
+  width: var(--tap-target);
+  height: var(--tap-target);
+  color: inherit;
+  background: #ffffff8c;
+  border: 0;
+  border-radius: 50%;
+  flex-shrink: 0;
+  place-items: center;
+  display: grid;
+}
+.headerAction:active {
+  background: #ffffffd9;
+}
+.headerAction:focus-visible {
+  outline: 2px solid;
+}
+.headerAction + .menuWrap {
+  margin-left: var(--space-1);
+}
+.title {
+  letter-spacing: -0.02em;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.greeting {
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--tap-target);
+  border-radius: var(--radius-pill);
+  flex: auto;
+  display: flex;
+}
+.greeting > span:first-child {
+  border: 2px solid #fff;
+  flex-shrink: 0;
+}
+.greeting:focus-visible {
+  outline-offset: 2px;
+  outline: 2px solid;
+}
+.greetingText {
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+  display: flex;
+}
+.greetingName {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.125rem;
+  font-weight: 800;
+  overflow: hidden;
+}
+.greetingSub {
+  font-size: var(--font-size-sm);
+  opacity: 0.75;
+}
+.content {
+  width: 100%;
+  max-width: var(--content-max-width);
+  padding: var(--space-4);
+  padding-bottom: calc(
+    var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-6)
+  );
+  flex: 1;
+  margin: 0 auto;
+}
+.bottomNav {
+  z-index: 10;
+  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  padding: 0 var(--space-2) env(safe-area-inset-bottom);
+  background: var(--color-surface);
+  border-radius: 24px 24px 0 0;
+  display: flex;
+  position: fixed;
+  inset: auto 0 0;
+  box-shadow: 0 -6px 24px #00000014;
+}
+.navItem {
+  min-width: 0;
+  min-height: var(--tap-target);
+  color: var(--color-text-muted);
+  flex-direction: column;
+  flex: 1;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  display: flex;
+}
+.navItem:focus-visible {
+  outline: none;
+}
+.navItem:focus-visible .navIcon {
+  box-shadow: var(--focus-ring);
+}
+.navLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.active {
+  color: var(--color-accent);
+}
+.active .navLabel {
+  font-weight: 800;
+}
+.active .navIcon {
+  background: var(--tint-blue);
+}
+.pushRight {
+  margin-left: auto;
+}
+.menuWrap {
+  position: relative;
+}
+.menu {
+  z-index: 20;
+  min-width: 210px;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+}
+.menuItem {
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  color: var(--color-text);
+  font-weight: 600;
+  display: flex;
+}
+.menuItem:active {
+  background: var(--tint-blue);
+}
+.menuItem:focus-visible {
+  box-shadow: inset var(--focus-ring);
+  outline: none;
+}
+.navIcon {
+  border-radius: var(--radius-pill);
+  place-items: center;
+  width: 56px;
+  height: 30px;
+  transition: background 0.15s;
+  display: grid;
+  position: relative;
+}
+.srOnly {
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  overflow: hidden;
+}
