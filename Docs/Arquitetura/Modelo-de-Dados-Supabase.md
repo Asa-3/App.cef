@@ -5,6 +5,8 @@
 **Natureza:** inventário técnico do banco ativo; não é proposta de migração nem aprovação de requisitos.  
 **Baseline funcional:** `Docs/Engenharia-de-Requisitos/Baseline_v2.0.0.md`.
 
+**Nota de vigência:** seções 1–7 preservadas como fotografia histórica de 30/11/2026; seções 8–9 registram a atualização e as decisões posteriores.
+
 ## 1. Escopo e método
 
 Inventário realizado por leitura do catálogo do Supabase: tabelas, colunas, chaves primárias, FKs, estado de RLS e histórico de migrations. Nenhum dado de usuário foi consultado ou alterado. Nenhuma migration, policy, função ou configuração foi aplicada durante esta inspeção.
@@ -252,7 +254,7 @@ A listagem anterior de dez tabelas e 14 migrations é mantida como fotografia hi
 1. Revisão de desenvolvimento do ERD, constraints e correspondência entre migrations versionadas e schema ativo.
 2. Revisão SQA das regras RLS e dos cenários de acesso positivo/negativo.
 3. Rastrear os consumidores de `admin_audit_log` e `admin_audit_logs` para determinar se são estruturas distintas ou legado; não consolidar nem excluir sem evidência.
-4. Confirmar a intenção de ciclo de vida dos campos de auditoria sem FK e a semântica `ON DELETE SET NULL` já aplicada a `notifications.actor_id`.
+4. Validar tecnicamente a decisão de domínio registrada na revisão PO da PR #139 (ver seção 9), incluindo preservação histórica e comportamento das duas FKs.
 5. Verificar divergências de migrations pendentes separadamente, sem aplicar DDL no escopo desta documentação.
 
 **Conclusão atualizada:** a decisão de produto sobre organização/departamento está resolvida para o MVP. O schema não precisa de novas entidades por esse motivo. A fotografia de 01/12/2026 registra 13 tabelas públicas, 21 FKs e 16 versões de migration aplicadas; os 12 arquivos SQL encontrados em `main` ainda exigem reconciliação documental na #121. A #89 permanece aberta para revisão técnica, SQA e validação de integridade; esta atualização não declara o banco homologado operacionalmente.
@@ -266,7 +268,7 @@ A inspeção das funções e triggers do banco identificou consumidores distinto
 
 Portanto, as duas tabelas **não são duplicatas comprovadas**: têm formatos diferentes e usos observados distintos. Não consolidar nem remover nenhuma delas nesta issue.
 
-Os campos `target_id`/ `target_type` representam alvos polimórficos e não têm FK simples única. `notifications.actor_id` agora possui a FK `notifications_actor_id_fkey` para `profiles.id`, com `ON DELETE SET NULL`, registrada na migration `20261201031136` e verificada no catálogo em 01/12/2026. A constraint está aplicada no banco remoto; não reaplicar a migration. A justificativa de domínio para preservar a notificação com `actor_id` nulo quando o perfil do ator é removido ainda requer decisão explícita do PO. Os demais campos de auditoria sem FK devem ser avaliados sob o requisito de preservação histórica, sem adicionar constraints que possam impedir exclusões legítimas ou apagar rastreabilidade.
+Os campos `target_id`/ `target_type` representam alvos polimórficos e não têm FK simples única. `notifications.actor_id` agora possui a FK `notifications_actor_id_fkey` para `profiles.id`, com `ON DELETE SET NULL`, registrada na migration `20261201031136` e verificada no catálogo em 01/12/2026. A constraint está aplicada no banco remoto; não reaplicar a migration. A semântica de domínio foi aprovada pelo PO na PR #139 em 01/12/2026 (ver seção 9); a comprovação técnica permanece pendente. Os demais campos de auditoria sem FK devem ser avaliados sob o requisito de preservação histórica, sem adicionar constraints que possam impedir exclusões legítimas ou apagar rastreabilidade.
 
 
 ### 8.6 Complemento do ERD — entidades presentes no catálogo atual
@@ -300,3 +302,28 @@ erDiagram
 ```
 
 O complemento não altera a seção histórica nem cria novas relações. As cardinalidades ilustram as FKs declaradas; regras adicionais de unicidade/atividade devem ser consultadas nas constraints e policies correspondentes.
+
+## 9. Reconciliação documental — decisão de domínio da PR #139
+
+Fonte: [revisão PO #139](https://github.com/Asa-3/App.cef/pull/139#pullrequestreview-6140783762), 01/12/2026, commit `679fcc0e9273168bba51eb07d7171a33f2576145`. A aprovação é de domínio, não homologação técnica.
+
+| Relação | Semântica aprovada | Condição preservada |
+|---|---|---|
+| notifications.actor_id → profiles.id | ON DELETE SET NULL | Preservar notificação e nome histórico quando exigido pela baseline; não depender exclusivamente do perfil excluído. |
+| admin_audit_logs.conversation_id → conversations.id | ON DELETE SET NULL | Preservar registro de auditoria e snapshots históricos de autoria. |
+| Campos actor_id da auditoria | Sem FK, snapshots históricos | Preservar atribuição histórica; validar retenção de um ano e ausência de conteúdo sensível. |
+| target_id polimórfico | Sem FK genérica | Preservar rastreabilidade e validar integridade conforme tipo de alvo. |
+
+Complemento relacional das duas FKs reportadas no catálogo de 01/12/2026 (referências opcionais após exclusão):
+
+```mermaid
+erDiagram
+  PROFILES |o--o{ NOTIFICATIONS : "actor_id (SET NULL)"
+  CONVERSATIONS |o--o{ ADMIN_AUDIT_LOGS : "conversation_id (SET NULL)"
+```
+
+A migration `20261201031136` é reportada como já aplicada; não reaplicar. O catálogo reportado e o arquivo da PR #139 não comprovam equivalência byte a byte com o SQL originalmente executado. Evidência independente do autor, revisão DEV/Tech Lead, testes SQA de exclusão e preservação histórica, RLS positiva/negativa e reconciliação #121 permanecem exigíveis. Os números da seção 8 são snapshots datados, não nova inspeção remota. A revisão Tech Lead da #138 sobre contagens e Advisor foi contemplada na seção 8, mas requer revalidação independente do ERD.
+
+A [DEC-INT-PO-148-001](../Gestao/Encerramento-PO/PO-148/DEC-INT-PO-148-001.md), publicada pela PR #152, mantém Supabase Free, sem gastos ou upgrade; alerta de senhas vazadas conhecido e aceito temporariamente, não resolvido tecnicamente. Demais controles preservados; #148, #146 e #147 permanecem rastreadas. O campo department opcional observado não dispensa o preenchimento obrigatório de setor no fluxo inicial homologado; validar aderência sem alterar schema nesta PR.
+
+Preservar baseline v2.0.0, 155 RF, 12 RNF, 60 PBIs, 412 CEN oficiais, 326 complementares, prazo 10/12/2026, postergação M09 e RF-SINC-014, descarte administrativo #120 e manutenção #121, RPO específico zero segundos, RPO geral 24 h, RTO 30 min, disponibilidade 99,9%, auditoria um ano e HOM-MVP-002/003 pendentes. Não autorizar DDL, alterações remotas, deploy manual, gastos, merge técnico ou encerramento de issues. Não presumir homologação técnica, conformidade jurídica ou reconciliação histórica integral.
