@@ -6,7 +6,7 @@
 
 ## Preparação
 
-- **3 contas de teste ativas**, criadas pela TI: **A**, **B** e **C**. Pelo menos uma delas deve ser administradora do app; se não houver, rode `supabase/ti_administradores_do_app.sql`.
+- **3 contas de teste ativas**, criadas pela TI: **A**, **B** e **C**.
 - **2 aparelhos ou navegadores diferentes:** por exemplo, A no celular e B no computador.
 - **Um PDF e uma foto JPG de até 15 MB**, e um arquivo maior que 15 MB para o teste de limite.
 - **Antes de testar:** rode `supabase/ti_conferencia_compatibilidade.sql` e confirme que tudo aparece como "ok".
