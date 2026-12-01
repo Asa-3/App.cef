@@ -27,8 +27,11 @@ $$;
 do $
 begin
   if to_regclass('public.profile_name_changes') is not null then
+    execute 'alter table public.profile_name_changes enable row level security';
     execute 'drop policy if exists "Administradores veem trocas de nome" on public.profile_name_changes';
     execute 'create policy "Administradores veem trocas de nome" on public.profile_name_changes for select to authenticated using (public.is_admin_user())';
+    execute 'revoke all on table public.profile_name_changes from public, anon, authenticated';
+    execute 'grant select on table public.profile_name_changes to authenticated';
   end if;
 end
 $;
