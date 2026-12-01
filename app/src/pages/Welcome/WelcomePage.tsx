@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 import { useAuth } from '@/hooks/useAuth';
 import { completeMyOnboarding } from '@/services/profileService';
 import { ROUTES } from '@/app/routes';
-import { PageFrame, cardStyle, fieldStyle, Notice, buttonStyle } from '../PageFrame';
+import { PageFrame, cardStyle, Notice, buttonStyle } from '../PageFrame';
 
 export function WelcomePage() {
   const { profile, refreshProfile } = useAuth();
