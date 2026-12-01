@@ -47,3 +47,26 @@ export type ConnectionStatus =
   | 'connected'
   | 'reconnecting'
   | 'offline';
+
+export type SearchMessageResult = {
+  messageId: string;
+  conversationId: string;
+  conversationTitle: string;
+  conversationType: ConversationType;
+  senderId: string;
+  senderName: string;
+  createdAt: string;
+  snippet: string;
+};
+
+export type SearchConversationResult = {
+  conversationId: string;
+  title: string;
+  conversationType: ConversationType;
+  lastMessageAt: string | null;
+};
+
+export type SearchResults = {
+  conversations: SearchConversationResult[];
+  messages: SearchMessageResult[];
+};
