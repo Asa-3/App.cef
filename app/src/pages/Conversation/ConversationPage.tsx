@@ -268,11 +268,6 @@ export function ConversationPage() {
             <Alert variant="error">A mensagem procurada não está mais disponível. Mostrando as mais recentes.</Alert>
           </div>
         )}
-        {(deleteError || deleteNotice) && (
-          <div className={styles.notice} role="status" aria-live="polite">
-            {deleteError ? <Alert variant="error">{deleteError}</Alert> : <p>{deleteNotice}</p>}
-          </div>
-        )}
         <ol className={styles.messages}>
           {messages.map((message) => {
             const isMine = message.senderId === user?.id;
@@ -363,6 +358,11 @@ export function ConversationPage() {
 
       <main className={styles.body}>
         {renderBody()}
+        {(deleteError || deleteNotice) && (
+          <div className={styles.notice} role="status" aria-live="polite">
+            {deleteError ? <Alert variant="error">{deleteError}</Alert> : <p>{deleteNotice}</p>}
+          </div>
+        )}
         <div ref={endRef} />
       </main>
 
