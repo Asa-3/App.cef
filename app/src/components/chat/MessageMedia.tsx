@@ -227,7 +227,7 @@ export function AudioMessage({
   );
 }
 
-function FileBadge({ kind }: { kind: 'pdf' | 'jpg' }) {
+export function FileBadge({ kind }: { kind: 'pdf' | 'jpg' }) {
   return (
     <span
       className={[
