@@ -18,6 +18,7 @@ import type { MessageInsertEvent } from '@/services/realtimeService';
 import type { ConversationSummary } from '@/types';
 import { conversationPath, ROUTES } from '@/app/routes';
 import styles from './Notifications.module.css';
+import { PushPrompt } from './PushSettings';
 
 type NotificationsContextValue = {
   /** Total de mensagens não lidas (todas as conversas). */
@@ -223,6 +224,7 @@ export function NotificationsLayout() {
   return (
     <NotificationsContext.Provider value={value}>
       <Outlet />
+      <PushPrompt />
       {toast && (
         <div className={styles.toastArea} role="status" aria-live="polite">
           <button
