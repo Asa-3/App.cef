@@ -2,7 +2,7 @@ import { getSupabase } from '@/lib/supabase';
 import { compressAvatarImage } from '@/utils/image';
 import type { Profile } from '@/types';
 
-export type PhotoBucket = 'avatars' | 'group-avatars';
+export type PhotoBucket = 'avatars' | 'group-avatars' | 'chat-media';
 
 const AVATAR_BUCKET: PhotoBucket = 'avatars';
 const SIGNED_URL_TTL_SECONDS = 3600;
@@ -64,12 +64,13 @@ export async function getMyProfile(userId: string): Promise<Profile | null> {
     if (error) throw error;
     if (!data) return null;
 
+    const row = data as unknown as ProfileRow;
     return mapProfile({
-      ...(data as ProfileRow),
-      birth_date: (data as ProfileRow).birth_date ?? null,
-      phone: (data as ProfileRow).phone ?? null,
-      bio: (data as ProfileRow).bio ?? null,
-      avatar_path: (data as ProfileRow).avatar_path ?? null,
+      ...row,
+      birth_date: row.birth_date ?? null,
+      phone: row.phone ?? null,
+      bio: row.bio ?? null,
+      avatar_path: row.avatar_path ?? null,
     });
   }
 
