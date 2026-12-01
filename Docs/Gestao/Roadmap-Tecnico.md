@@ -161,9 +161,10 @@ Esta seção substitui números de divergência anteriores quando houver conflit
 7. **Contínuo — #94:** equipe revisa e adota diretrizes de IA, demonstrando aplicação em PR real.
 8. **P1 — #95:** PO/equipe validam prioridades, capacidade, datas e milestones; Tech Lead atualiza dependências e board depois dessa decisão.
 
-### Decisões de planejamento ainda reservadas ao PO/equipe
+### Decisões de planejamento e parâmetros aprovados
 
-- Datas, capacidade e compromisso de milestones; não criar datas fictícias.
+- **Sprint:** duração de 7 dias aprovada pelo PO (DEC-INT-PO-009-001 D04).
+- **Ainda pendentes:** data de início/fim, número de integrantes, horas semanais por integrante, capacidade e compromisso de milestones; não criar datas fictícias.
 - Semântica dos papéis e contrato de login: PO aprovou `colaborador`=Funcionário, `admin_ti`=Administrador e login por nome de usuário/senha, mantendo e-mail para autenticação inicial e recuperação (DEC-INT-PO-009-001 D02-B/D03-B); implementação e compatibilidade técnica continuam pendentes.
 - Validação do escopo do MVP e vínculos individuais dos PBIs com issues.
 - Aceite das regras de contribuição e diretrizes de IA.
