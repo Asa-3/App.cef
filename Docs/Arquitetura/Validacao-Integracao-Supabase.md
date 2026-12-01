@@ -138,3 +138,31 @@ order by p.proname;
 **Manter aberta.** A documentação da arquitetura e os inventários do banco avançaram, mas a divergência de migrations, os alertas de segurança e a ausência de testes de integração/RLS e evidência de deploy impedem marcar como concluídos os critérios de aceite de integração, schema, RLS e deploy.
 
 Esta documentação registra o estado observado e o plano de fechamento; não declara o banco homologado nem substitui a revisão do DEV/SQA.
+
+
+## Retificação do inventário — atualização da main em 01/12/2026
+
+A contagem acima representa o snapshot da `main` no commit-base da PR #145. Após novas integrações na branch principal, a listagem foi refeita em 01/12/2026:
+
+- Arquivos em `supabase/migrations` na `main`: **12**.
+- Versões no histórico remoto do Supabase: **16**.
+- Prefixos de versão coincidentes: **7**.
+- Versões registradas no banco sem arquivo correspondente: **9**.
+- Arquivos na `main` sem versão correspondente no histórico remoto: **5**.
+
+Arquivos atuais na `main`:
+
+- `20261126200634_harden_rls_permissions_issue_26.sql`
+- `20261126200721_implement_admin_and_group_history_authorization_issue_26.sql`
+- `20261127193908_grant_group_admin_helper_for_storage_policies_issue_26.sql`
+- `20261127193939_make_group_admin_helper_security_invoker_issue_26.sql`
+- `20261128180628_complete_profile_backend_services_issue_27.sql`
+- `20261128182549_implement_conversation_requests_issue_52.sql`
+- `20261129164000_implement_lightweight_admin_audit_issue_97.sql`
+- `20261130231000_defer_attachment_notifications_until_upload.sql`
+- `20261201031558_reconcile_foreign_key_support_indexes_issue_121.sql`
+- `20261201040000_reconcile_legacy_app_admins_and_profile_name_history_issue_117.sql`
+- `20261201040100_enforce_immutable_official_profile_name_issue_117.sql`
+- `20261201050000_contact_nicknames_and_group_realtime_issue_117.sql`
+
+Essa diferença é uma atualização de snapshot e não altera a recomendação: recuperar os SQLs originais e testar a reconstrução antes de qualquer reparo do histórico remoto. Não executar migrations em produção nem editar `schema_migrations` para forçar correspondência.
