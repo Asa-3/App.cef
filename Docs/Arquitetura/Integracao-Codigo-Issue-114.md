@@ -4,7 +4,7 @@
 **Data:** 30/11/2026
 **Branch de integração:** `integration/vercel-source` → `main` (Pull Request)
 **Branch oficial após o merge:** `main`
-**Status:** aguardando revisão de desenvolvedores/SQA e aprovação do PO. O SHA final é registrado na issue #114 após o merge.
+**Status:** PR #127 integrado em `main` em 01/12/2026. A integração de código foi concluída; validação de migrations/Supabase, testes funcionais e homologação permanecem acompanhados na issue #114.
 
 Este relatório registra só o que foi verificado. Itens sem evidência ficam marcados como **pendente**. Nenhuma chave, token ou segredo foi copiado para este documento, para commits ou para logs.
 
@@ -104,3 +104,43 @@ Há **dois conjuntos** de migrations, mantidos separados para não alterar a ord
 - **Compatibilidade com o banco:** o script só de leitura está em [`app/supabase/ti_conferencia_compatibilidade.sql`](../../app/supabase/ti_conferencia_compatibilidade.sql). **O resultado deve ser anexado à #117**; até lá, a compatibilidade não é declarada.
 - **Anexos:** em 30/11/2026, `20261130140000_corrigir_abrir_arquivos.sql` foi executado no Supabase. A tabela de diagnóstico mostrou os 5 últimos arquivos (4 PDF e 1 JPG) com `existe_no_espaco = true` e `quem_enviou_consegue_abrir = true`, sem erros.
 - **Vercel Preview com Root Directory `app`:** pendente. Precisa de um token de acesso e do fim do limite diário de builds do plano gratuito.
+
+
+## 9. Retificação pós-merge — 01/12/2026
+
+Esta seção atualiza o estado do relatório após a conclusão do PR #127. As seções anteriores preservam o registro histórico da análise e das pendências existentes antes do merge.
+
+### Integração efetivamente concluída
+
+| Item | Evidência atual |
+|---|---|
+| PR de integração | [#127](https://github.com/Asa-3/App.cef/pull/127) — merged |
+| Branch oficial | `main` |
+| Diretório do app | `app/` |
+| SHA do merge | `d7e024227451e529480899267891f105cf456222` |
+| Aprovações registradas | PO, Tech Lead e SQA |
+| CI no PR | App CI aprovado: `npm ci`, typecheck e build |
+| Histórico | Preservado por merge; sem force push |
+| Documentação | README, arquitetura e roadmap atualizados |
+
+### Evidência posterior de produção
+
+Em consulta posterior, o deployment Vercel de produção da branch `main` no commit `c41793b5f1baea6959b1a84208867293025f1e3c` estava em estado `READY`. Os logs registram `tsc -b && vite build`, transformação de 226 módulos e publicação concluída. O status Vercel do commit estava `success`.
+
+Essa evidência posterior comprova build e publicação da branch principal, mas não substitui Preview dedicado, smoke tests ou testes funcionais de autenticação, autorização, RLS e anexos.
+
+### Pendências técnicas preservadas
+
+1. **Migrations:** o relatório [Validação de integração, schema e RLS do Supabase](Validacao-Integracao-Supabase.md) registra 16 versões remotas, 12 arquivos em `supabase/migrations`, 7 prefixos coincidentes, 9 versões remotas sem arquivo correspondente e 5 arquivos locais sem versão remota. Recuperar SQL original e testar reconstrução isolada antes de qualquer mudança; não editar `schema_migrations` nem reaplicar migrations por aproximação.
+2. **RLS e funções:** 13 tabelas públicas observadas com RLS habilitada; 27 funções `SECURITY DEFINER` executáveis por `authenticated` exigem revisão individual e testes negativos com contas distintas. Não revogar permissões em lote.
+3. **Autenticação:** a proteção contra senhas vazadas permanece temporariamente desabilitada conforme DEC-INT-PO-148-001, alternativa B (Supabase Free, sem upgrade/custos); o risco residual foi aceito pelo PO. Os controles gratuitos continuam sujeitos a teste.
+4. **Testes:** a suíte automatizada e os cenários do MVP-07 ainda precisam ser implementados/executados por DEV/SQA.
+5. **Vercel:** produção da `main` está publicada; Preview dedicado e smoke tests ainda precisam de evidência.
+6. **Homologação:** aceite técnico/operacional final permanece pendente.
+
+### PRs substituídas
+
+- PR #116: fechada/merged no mesmo SHA da integração #127.
+- PR #119: fechada sem merge; recuperação superada pela integração #127.
+
+**Conclusão:** a reconciliação e integração do código previstas na frente principal da #114 foram executadas. A issue permanece aberta para as verificações externas e testes acima, sem declarar como concluídas atividades sem evidência.
