@@ -60,3 +60,6 @@ export async function compressAvatarImage(file: File): Promise<Blob> {
     );
   });
 }
+
+/** Prepara a imagem quadrada usada nos avatares de pessoas e grupos. */
+export const prepareAvatar = compressAvatarImage;
