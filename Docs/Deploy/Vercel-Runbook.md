@@ -1,9 +1,11 @@
 # Vercel deployment runbook — App.cef
 
-**Versão:** 1.1 candidata à revisão | **Atualização:** 01/12/2026
+**Versão:** 1.2 candidata à revisão | **Atualização:** 01/12/2026
 **Vercel project:** `app-cef` (team `appcef`, plano Hobby)
 **Git repository:** `Asa-3/App.cef`
 **Production branch pretendida:** `main`
+
+**Decisão:** DEC-REV-PO-126-001 — alternativa B, D01–D12, homologada pelo PO em 01/12/2026. Auditoria AUD-PO-126-002. Publicação documental não equivale a homologação operacional.
 
 ## 1. Estado verificado após integração — 01/12/2026
 
@@ -124,3 +126,44 @@ Rastreabilidade dos quatro critérios de aceite da Issue #92:
 **Responsáveis pelas evidências:** Tech Lead coordena o gate e consolida rastreabilidade; DEV executa e registra validações técnicas de Preview, produção e rollback; SQA revisa os resultados e riscos; PO concede o aceite formal da HOM-MVP-003. A Issue #92 permanece aberta enquanto qualquer critério estiver sem evidência ou enquanto a homologação não tiver parecer formal.
 
 A Issue #92 deve permanecer aberta até que seus quatro critérios de aceite sejam comprovados. Este runbook descreve o procedimento e as evidências disponíveis; não declara homologação operacional, rollback testado ou prontidão integral de produção.
+
+
+## 9. Complementação homologada — DEC-REV-PO-126-001
+
+Os snapshots anteriores permanecem históricos, não constituem nova inspeção dos ambientes. AUD-126-001, 005 e 006 saneados documentalmente; AUD-126-002, 003 e 004 dependem de evidências operacionais.
+
+| Achado | Criticidade | Complementação normativa |
+|---|---|---|
+| AUD-126-007 | Alta | RTO até 30 min; RPO geral até 24 h; RPO específico zero segundos para efeitos críticos de segurança efetivamente confirmados e registrados. Disponibilidade mensal 99,9% excluída manutenção programada; backups diários, retenção 30 dias e restauração mensal fora da produção. Medir e registrar resultados, sem presumir capacidade dos planos gratuitos. |
+| AUD-126-008 | Alta | Após rollback, conferir autoatribuição de domínio e fluxo automático de publicação; rollback pode suspender autoatribuição. Restabelecer somente após validação e autorização específica, registrar estado antes/depois e evidência. |
+| AUD-126-009 | Alta | Separar rollback de aplicação, restauração de dados e preservação dos efeitos críticos de segurança. Validar compatibilidade de schema, integridade e objetivos de recuperação separadamente; não executar migrations ou restauração sem autorização. |
+| AUD-126-010 | Média | App CI possui filtros de caminho app/** e .github/workflows/app-ci.yml; PR exclusivamente documental pode não disparar o workflow. Registrar checks aplicáveis e não confundir ausência de execução com aprovação técnica. |
+| AUD-126-011 | Média | Tech Lead coordena e responde pela autorização técnica de liberação/rollback, DEV executa mediante autorização específica, SQA revisa evidências e riscos, PO concede aceite formal HOM-MVP-003. Nenhuma autorização de execução decorre deste documento. |
+| AUD-126-012 | Média | Preview e produção podem gerar artefatos diferentes mesmo com SHA idêntico, devido a configuração, variáveis e contexto de build. Registrar IDs, SHA, ambiente e testes de cada artefato; não presumir equivalência. |
+| AUD-126-013 | Média | Preservar Vercel Hobby e Supabase Free, sem gastos ou upgrades. DEC-INT-PO-148-001 B mantém risco residual específico de senhas vazadas aceito academicamente, não tecnicamente resolvido; demais controles exigíveis. Limitações de quota devem ser registradas, sem contratar recursos. |
+| AUD-126-014 | Média | Vincular #121 (reconciliação de migrations), #146 (segurança backend), #147 (SQA), #148 (CA-148-004 e 006 pendentes conforme registros anteriores) às evidências aplicáveis de liberação; preservar #90, #86, #114 e #117. Não presumir conclusão nem reaplicar migrations. |
+
+### 9.1 Responsabilidades homologadas
+
+| Atividade | PO | Tech Lead | DEV | SQA |
+|---|---|---|---|---|
+| Complementar runbook | C | R/A | C | C |
+| Conferir configuração Vercel | I | A | R | C |
+| Validar Preview e produção | I | A | R | C |
+| Verificar exposição de secrets | I | A | R | R |
+| Planejar teste de rollback | C | A | R | C |
+| Validar recuperação e segurança | I | A | R | R |
+| Consolidar evidências | C | A | R | R |
+| Homologar HOM-MVP-003 | A/R | C | C | C |
+
+R: execução; A: responsabilidade final; C: consultado; I: informado.
+
+### 9.2 Deliberações e evidências
+
+D01 homologa AUD-PO-126-002; D02 reconhece três saneamentos documentais; D03 preserva três achados operacionais; D04 homologa oito novos apontamentos e criticidades; D05 autoriza complementação v1.2; D06 preserva quatro critérios da #92; D07 preserva objetivos e requisitos; D08 homologa RACI; D09 exige revisão independente DEV/SQA; D10 preserva planos gratuitos; D11 mantém #92 aberta e HOM-MVP-002/003 pendentes; D12 condiciona integração documental a conferência final, aprovações e proteções aplicáveis.
+
+EV-126-001: runbook complementado, revisão pendente; EV-126-002: Preview funcional pendente; EV-126-003: prontidão de produção parcialmente evidenciada; EV-126-004: segurança, desempenho e disponibilidade pendentes; EV-126-005: rollback, backup e recuperação pendentes; EV-126-006: relatório consolidado e parecer HOM-MVP-003 pendentes. Os quatro critérios da #92 continuam sem comprovação integral.
+
+Preservar baseline v2.0.0, 865 elementos oficiais, 805 MVP, 60 postergados, 155 RF, 12 RNF e 12 CA-NF, 60 PBIs, 143 RF/RNF Must Have, 412 CEN oficiais, 326 cenários complementares anteriormente consolidados, delta candidato v2.4.0 — Adendo nº 27, CH-MVP-001 a 015 e ET-001 a 015, M09 e RF-SINC-014 postergados, #120 descartada e #121 preservada, TER-ENC-PO-001 vigente, HOM-MVP-001 documental aprovada, retenção de auditoria de um ano, texto até 1 s com 100 usuários simultâneos e percentil pendente, prazo máximo 10/12/2026 e demais homologações anteriores.
+
+Versão candidata sujeita a revisões DEV e SQA e aprovação documental final. Não presumir validação técnica, reconciliação histórica integral ou conformidade jurídica. Não autoriza merge imediato, alterações técnicas, migrations, deploy, rollback, gastos ou encerramento de issues.
