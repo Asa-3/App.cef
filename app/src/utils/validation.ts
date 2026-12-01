@@ -1,6 +1,6 @@
 /** Regras de validação de formulários. Retornam a mensagem de erro ou undefined. */
 
-const EMAIL_PATTERN = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const PASSWORD_MIN_LENGTH = 8;
 
 export function validateEmail(value: string): string | undefined {
