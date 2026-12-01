@@ -7,6 +7,7 @@ import { useContactNames } from '@/hooks/useContactNames';
 import { useRealtimeMessages } from '@/hooks/useRealtimeMessages';
 import { getMessageById, listMyConversations } from '@/services/conversationService';
 import { getPushStatus, registerServiceWorker, setAppBadge } from '@/services/pushService';
+import { getNotificationForMessage, listMyNotifications, markNotificationRead } from '@/services/notificationService';
 import { subscribeToMyMemberships } from '@/services/receiptService';
 import type { MessageInsertEvent } from '@/services/realtimeService';
 import type { ConversationSummary } from '@/types';
@@ -33,6 +34,7 @@ type Toast = {
   text: string;
   photoPath: string | null;
   isGroup: boolean;
+  notificationId: string | null;
 };
 
 const TOAST_MS = 5000;
@@ -58,6 +60,9 @@ export function NotificationsLayout() {
   const pushOnRef = useRef(false);
   const refreshTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const toastRef = useRef<Toast | null>(null);
+  const shownNotificationIds = useRef(new Set<string>());
+  const restoringNotifications = useRef(false);
 
   useEffect(() => {
     pathnameRef.current = pathname;
@@ -103,6 +108,7 @@ export function NotificationsLayout() {
   }, [totalUnread]);
 
   const showToast = useCallback((next: Toast) => {
+    toastRef.current = next;
     setToast(next);
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), TOAST_MS);
@@ -163,19 +169,78 @@ export function NotificationsLayout() {
       const title = conversation?.title ?? 'Nova mensagem';
       const text = isGroup && senderName ? `${senderName}: ${row.body}` : row.body;
 
+      const notification = await getNotificationForMessage(row.id).catch(() => null);
+      if (notification) shownNotificationIds.current.add(notification.id);
       await notify(
-        { id: row.id, conversationId: row.conversation_id, title, text, photoPath: conversation?.avatarPath ?? null, isGroup },
+        { id: row.id, conversationId: row.conversation_id, title, text, photoPath: conversation?.avatarPath ?? null, isGroup, notificationId: notification?.id ?? null },
         { skipOnMessagesList: true },
       );
     },
     [user, refresh, load, notify],
   );
 
+  /** Recupera o aviso persistido mais recente sem criar uma central independente. */
+  const restorePersistentNotification = useCallback(async () => {
+    if (!user || restoringNotifications.current || toastRef.current) return;
+    restoringNotifications.current = true;
+    try {
+      await load();
+      const pending = await listMyNotifications({ pageSize: 20, page: 0, unreadOnly: true });
+      for (const notification of pending) {
+        if (shownNotificationIds.current.has(notification.id)) continue;
+        if (pathnameRef.current === conversationPath(notification.conversationId) && document.visibilityState === 'visible') {
+          await markNotificationRead(notification.id).catch(() => undefined);
+          shownNotificationIds.current.add(notification.id);
+          continue;
+        }
+        const message = await getMessageById(notification.messageId).catch(() => null);
+        if (!message) {
+          // Mensagem excluída/inacessível: nunca reconstruir o conteúdo a partir do aviso.
+          await markNotificationRead(notification.id).catch(() => undefined);
+          shownNotificationIds.current.add(notification.id);
+          continue;
+        }
+        const conversation = conversationsRef.current.get(notification.conversationId);
+        const isGroup = conversation?.conversationType === 'group';
+        const senderName = isGroup ? nameForRef.current(notification.actorId ?? message.senderId, message.senderName).split(' ')[0] : '';
+        const title = conversation?.title ?? 'Nova mensagem';
+        const text = isGroup && senderName ? `${senderName}: ${message.body}` : message.body;
+        shownNotificationIds.current.add(notification.id);
+        await notify({
+          id: notification.messageId,
+          conversationId: notification.conversationId,
+          title,
+          text,
+          photoPath: conversation?.avatarPath ?? null,
+          isGroup,
+          notificationId: notification.id,
+        }, { skipOnMessagesList: false });
+        break; // Um aviso por vez; os demais permanecem persistidos até serem vistos.
+      }
+    } catch {
+      // Offline: mantém a fila no banco e tenta novamente na próxima reconexão/retorno.
+    } finally {
+      restoringNotifications.current = false;
+    }
+  }, [user, load, notify]);
+
   useRealtimeMessages({
     enabled: Boolean(user),
     onInsert: (row) => void handleInsert(row),
-    onResync: refresh,
+    onResync: () => {
+      refresh();
+      void restorePersistentNotification();
+    },
   });
+
+  useEffect(() => {
+    void restorePersistentNotification();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void restorePersistentNotification();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [restorePersistentNotification]);
 
   // Atividade relevante: alguém me adicionou a um grupo
   const userId = user?.id;
@@ -190,6 +255,7 @@ export function NotificationsLayout() {
           {
             id: `grupo-${conversationId}-${Date.now()}`,
             conversationId,
+            notificationId: null,
             title: conversation.title,
             text: 'Você foi adicionado(a) a este grupo',
             photoPath: conversation.avatarPath,
@@ -212,7 +278,13 @@ export function NotificationsLayout() {
             type="button"
             className={styles.toast}
             onClick={() => {
+              toastRef.current = null;
               setToast(null);
+              if (toast.notificationId) {
+                void markNotificationRead(toast.notificationId)
+                  .then(() => void restorePersistentNotification())
+                  .catch(() => undefined);
+              }
               navigate(conversationPath(toast.conversationId));
             }}
           >
@@ -227,7 +299,7 @@ export function NotificationsLayout() {
               <span className={styles.toastText}>{toast.text}</span>
             </span>
           </button>
-          <button type="button" className={styles.toastClose} onClick={() => setToast(null)} aria-label="Fechar aviso">
+          <button type="button" className={styles.toastClose} onClick={() => { toastRef.current = null; setToast(null); }} aria-label="Fechar aviso">
             ✕
           </button>
         </div>
