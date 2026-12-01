@@ -54,7 +54,7 @@ async function loadGroup(conversationId: string) {
 export function GroupInfoPage() {
   const { conversationId = '' } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { data, error, isLoading, reload } = useAsync(() => loadGroup(conversationId), [conversationId]);
   const namedMembers = useNamedPeople(data?.members);
 
@@ -347,9 +347,11 @@ export function GroupInfoPage() {
           </ul>
         </section>
 
-        <button type="button" className={styles.leaveButton} onClick={handleLeave} disabled={busy !== null}>
-          {busy === 'leave' ? 'Saindo...' : '🚪 Sair do grupo'}
-        </button>
+        {profile?.role === 'admin_ti' && (
+          <button type="button" className={styles.leaveButton} onClick={handleLeave} disabled={busy !== null}>
+            {busy === 'leave' ? 'Saindo...' : '🚪 Sair do grupo'}
+          </button>
+        )}
       </>
     );
   }
