@@ -60,7 +60,7 @@ export function NotificationsLayout() {
   const conversationsRef = useRef(new Map<string, ConversationSummary>());
   const pathnameRef = useRef(pathname);
   const pushEnabledRef = useRef(false);
-  const refreshTimer = useRef<ReturnType<typeof setTimeout>>();
+  const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
