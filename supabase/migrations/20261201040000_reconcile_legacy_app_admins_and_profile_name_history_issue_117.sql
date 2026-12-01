@@ -24,7 +24,7 @@ end
 $$;
 
 -- Replace the legacy audit policy with the approved admin_ti authorization function.
-do $
+do $$
 begin
   if to_regclass('public.profile_name_changes') is not null then
     execute 'alter table public.profile_name_changes enable row level security';
@@ -34,7 +34,7 @@ begin
     execute 'grant select on table public.profile_name_changes to authenticated';
   end if;
 end
-$;
+$$;
 
 drop function if exists public.is_app_admin();
 
