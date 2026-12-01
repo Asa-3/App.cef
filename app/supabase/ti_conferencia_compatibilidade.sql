@@ -161,6 +161,29 @@ admin_check as (
                     or has_table_privilege('authenticated', to_regclass('public.profile_name_changes'), 'DELETE') then 'ATENÇÃO: escrita direta permitida'
                   else 'ok' end
       union all
+      select 'profile_name_changes snapshots',
+             case when to_regclass('public.profile_name_changes') is null then 'NÃO EXISTE'
+                  else coalesce((select string_agg(column_name, ', ' order by column_name)
+                                   from information_schema.columns
+                                  where table_schema = 'public' and table_name = 'profile_name_changes'
+                                    and column_name in ('profile_name_snapshot', 'changed_by_name_snapshot')), 'nenhum snapshot') end,
+             case when to_regclass('public.profile_name_changes') is not null
+                       and (select count(*) from information_schema.columns
+                             where table_schema = 'public' and table_name = 'profile_name_changes'
+                               and column_name in ('profile_name_snapshot', 'changed_by_name_snapshot')) = 2
+                  then 'ok' else 'ATENÇÃO: snapshots históricos ausentes' end
+      union all
+      select 'profile_name_changes sem FK para profiles',
+             case when exists (select 1 from pg_constraint
+                                where conrelid = to_regclass('public.profile_name_changes')
+                                  and confrelid = 'public.profiles'::regclass and contype = 'f')
+                  then 'FK encontrada' else 'nenhuma FK' end,
+             case when to_regclass('public.profile_name_changes') is not null
+                       and not exists (select 1 from pg_constraint
+                                        where conrelid = to_regclass('public.profile_name_changes')
+                                          and confrelid = 'public.profiles'::regclass and contype = 'f')
+                  then 'ok' else 'ATENÇÃO: FK pode bloquear exclusão definitiva' end
+      union all
       select 'update_my_profile (nome oficial imutável)',
              case when to_regprocedure('public.update_my_profile(text,date,text,text)') is null then 'NÃO EXISTE'
                   else case when pg_get_functiondef(to_regprocedure('public.update_my_profile(text,date,text,text)')) like '%não pode ser alterado%' then 'regra encontrada' else 'regra não encontrada' end end,
