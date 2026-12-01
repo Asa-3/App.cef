@@ -167,3 +167,227 @@ export async function getConversation(
     title: title ?? 'Conversa',
   };
 }
+
+
+export const messageFromRow = mapMessage;
+
+export function mergeMessages(
+  current: Message[],
+  incoming: Message[],
+): Message[] {
+  if (incoming.length === 0) return current;
+  const byId = new Map(current.map((message) => [message.id, message]));
+  for (const message of incoming) byId.set(message.id, message);
+  return [...byId.values()].sort(
+    (left, right) =>
+      left.createdAt.localeCompare(right.createdAt) ||
+      left.id.localeCompare(right.id),
+  );
+}
+
+export type MessagesAroundResult = {
+  messages: Message[];
+  targetFound: boolean;
+};
+
+const MESSAGE_CONTEXT_SIZE = 25;
+const MESSAGE_CATCH_UP_LIMIT = 200;
+export const MESSAGE_MAX_LENGTH = 4000;
+
+function asMessageRows(
+  data: MessageQueryResult['data'],
+): MessageRow[] {
+  if (!data) return [];
+  return Array.isArray(data) ? data : [data];
+}
+
+/** Carrega as últimas mensagens ou o contexto ao redor de uma mensagem específica. */
+export async function getMessagesAround(
+  conversationId: string,
+  targetMessageId?: string,
+): Promise<MessagesAroundResult> {
+  let target: MessageRow | null = null;
+
+  if (targetMessageId) {
+    const { data, error } = await withCompatibleMessageColumns((columns) =>
+      getSupabase()
+        .from('messages')
+        .select(columns)
+        .eq('conversation_id', conversationId)
+        .eq('id', targetMessageId)
+        .maybeSingle() as unknown as Promise<MessageQueryResult>,
+    );
+    if (error) throw error;
+    target = asMessageRows(data)[0] ?? null;
+  }
+
+  if (!target) {
+    const { data, error } = await withCompatibleMessageColumns((columns) =>
+      getSupabase()
+        .from('messages')
+        .select(columns)
+        .eq('conversation_id', conversationId)
+        .order('created_at', { ascending: false })
+        .limit(50) as unknown as Promise<MessageQueryResult>,
+    );
+    if (error) throw error;
+    return {
+      messages: asMessageRows(data).map(mapMessage).reverse(),
+      targetFound: !targetMessageId,
+    };
+  }
+
+  const [before, after] = await Promise.all([
+    withCompatibleMessageColumns((columns) =>
+      getSupabase()
+        .from('messages')
+        .select(columns)
+        .eq('conversation_id', conversationId)
+        .lt('created_at', target!.created_at)
+        .order('created_at', { ascending: false })
+        .limit(MESSAGE_CONTEXT_SIZE) as unknown as Promise<MessageQueryResult>,
+    ),
+    withCompatibleMessageColumns((columns) =>
+      getSupabase()
+        .from('messages')
+        .select(columns)
+        .eq('conversation_id', conversationId)
+        .gt('created_at', target!.created_at)
+        .order('created_at', { ascending: true })
+        .limit(MESSAGE_CONTEXT_SIZE) as unknown as Promise<MessageQueryResult>,
+    ),
+  ]);
+
+  if (before.error) throw before.error;
+  if (after.error) throw after.error;
+
+  return {
+    messages: [
+      ...asMessageRows(before.data).map(mapMessage).reverse(),
+      mapMessage(target),
+      ...asMessageRows(after.data).map(mapMessage),
+    ],
+    targetFound: true,
+  };
+}
+
+/** Recupera mensagens criadas desde o último registro conhecido após reconexão. */
+export async function getMessagesSince(
+  conversationId: string,
+  afterCreatedAt: string | null,
+): Promise<Message[]> {
+  const { data, error } = await withCompatibleMessageColumns((columns) => {
+    let query = getSupabase()
+      .from('messages')
+      .select(columns)
+      .eq('conversation_id', conversationId);
+    if (afterCreatedAt) query = query.gte('created_at', afterCreatedAt);
+    return query
+      .order('created_at', { ascending: true })
+      .limit(MESSAGE_CATCH_UP_LIMIT) as unknown as Promise<MessageQueryResult>;
+  });
+  if (error) throw error;
+  return asMessageRows(data).map(mapMessage);
+}
+
+export async function sendMessage(
+  conversationId: string,
+  text: string,
+): Promise<Message> {
+  const body = text.trim();
+  if (!body) throw new Error('Escreva uma mensagem antes de enviar.');
+  if (body.length > MESSAGE_MAX_LENGTH) {
+    throw new Error(
+      `A mensagem pode ter no máximo ${MESSAGE_MAX_LENGTH} caracteres.`,
+    );
+  }
+
+  const { data, error } = await withCompatibleMessageColumns((columns) =>
+    getSupabase()
+      .from('messages')
+      .insert({ conversation_id: conversationId, body })
+      .select(columns)
+      .single() as unknown as Promise<MessageQueryResult>,
+  );
+  if (error) throw error;
+  const row = asMessageRows(data)[0];
+  if (!row) throw new Error('O servidor não retornou a mensagem enviada.');
+  return mapMessage(row);
+}
+
+export type AttachmentInput = {
+  kind: 'audio' | 'file';
+  mime: string;
+  blob: Blob;
+  durationMs?: number;
+  name?: string;
+};
+
+/** Envia áudio ou arquivo pelo Storage privado e grava somente o caminho no banco. */
+export async function sendAttachment(
+  conversationId: string,
+  userId: string,
+  attachment: AttachmentInput,
+): Promise<Message> {
+  if (messageSchemaLevel < 1) {
+    throw new Error(
+      'Áudios ainda não foram ativados no servidor. Avise a equipe de TI.',
+    );
+  }
+  if (attachment.kind === 'file' && messageSchemaLevel < 2) {
+    throw new Error(
+      'O envio de arquivos ainda não foi ativado no servidor. Avise a equipe de TI.',
+    );
+  }
+
+  const mime = attachment.mime.split(';')[0].trim();
+  const extensions: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'application/pdf': 'pdf',
+    'audio/webm': 'webm',
+    'audio/ogg': 'ogg',
+    'audio/mp4': 'm4a',
+    'audio/mpeg': 'mp3',
+    'audio/aac': 'aac',
+  };
+  const path = `${conversationId}/${userId}/${crypto.randomUUID()}.${extensions[mime] ?? 'bin'}`;
+  const supabase = getSupabase();
+  const { error: uploadError } = await supabase.storage
+    .from('chat-media')
+    .upload(path, attachment.blob, {
+      contentType: mime,
+      upsert: false,
+      cacheControl: '31536000',
+    });
+  if (uploadError) throw uploadError;
+
+  const metadata =
+    attachment.kind === 'file'
+      ? {
+          body: `📎 ${attachment.name ?? 'Arquivo'}`,
+          attachment_name: attachment.name ?? 'Arquivo',
+        }
+      : {
+          body: '🎤 Áudio',
+          audio_duration_ms: Math.round(attachment.durationMs ?? 0),
+        };
+
+  const { data, error } = await withCompatibleMessageColumns((columns) =>
+    supabase
+      .from('messages')
+      .insert({
+        conversation_id: conversationId,
+        kind: attachment.kind,
+        attachment_path: path,
+        attachment_mime: mime,
+        attachment_size: attachment.blob.size,
+        ...metadata,
+      })
+      .select(columns)
+      .single() as unknown as Promise<MessageQueryResult>,
+  );
+  if (error) throw error;
+  const row = asMessageRows(data)[0];
+  if (!row) throw new Error('O servidor não retornou o anexo enviado.');
+  return mapMessage(row);
+}
