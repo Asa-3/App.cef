@@ -23,20 +23,17 @@ begin
 end
 $$;
 
--- Keep the legacy audit reader policy compatible, but derive authorization from the
--- approved admin_ti role rather than the separate app_admins table.
-create or replace function public.is_app_admin()
-returns boolean
-language sql
-stable
-security definer
-set search_path = ''
-as $function$
-  select public.is_admin_user();
-$function$;
+-- Replace the legacy audit policy with the approved admin_ti authorization function.
+do $
+begin
+  if to_regclass('public.profile_name_changes') is not null then
+    execute 'drop policy if exists "Administradores veem trocas de nome" on public.profile_name_changes';
+    execute 'create policy "Administradores veem trocas de nome" on public.profile_name_changes for select to authenticated using (public.is_admin_user())';
+  end if;
+end
+$;
 
-revoke all on function public.is_app_admin() from public, anon;
-grant execute on function public.is_app_admin() to authenticated;
+drop function if exists public.is_app_admin();
 
 -- No role may continue changing another person's immutable official name.
 drop function if exists public.admin_update_colleague_name(uuid, text);
