@@ -105,7 +105,7 @@ export function useConversationMessages(
       .catch(() => undefined);
   }, [conversationId, merge]);
 
-  const readTimer = useRef<ReturnType<typeof setTimeout>>();
+  const readTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const isReady = !isLoading && !error && conversation !== null;
 
   const scheduleMarkRead = useCallback(() => {
