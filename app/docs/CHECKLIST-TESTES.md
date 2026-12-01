@@ -6,7 +6,7 @@
 
 ## Preparação
 
-- **3 contas de teste ativas**, criadas pela TI: **A**, **B** e **C**. Pelo menos uma delas deve ser administradora do app; se não houver, rode `supabase/ti_administradores_do_app.sql`.
+- **3 contas de teste ativas**, criadas pela TI: **A**, **B** e **C**.
 - **2 aparelhos ou navegadores diferentes:** por exemplo, A no celular e B no computador.
 - **Um PDF e uma foto JPG de até 15 MB**, e um arquivo maior que 15 MB para o teste de limite.
 - **Antes de testar:** rode `supabase/ti_conferencia_compatibilidade.sql` e confirme que tudo aparece como "ok".
@@ -86,7 +86,8 @@
 | T-ANX-04 | Clipe → "Foto JPG" → enviar | Envia; B consegue abrir | |
 | T-ANX-05 | Enviar um arquivo maior que 15 MB | Mensagem de limite de 15 MB; nada é enviado | |
 | T-ANX-06 | Tentar enviar outro tipo (ex.: .docx) | O app recusa com mensagem clara | |
-| T-ANX-07 | C (fora da conversa) tenta abrir o link de um arquivo de A e B | Não abre (acesso negado) | |\n| T-ANX-08 | B abre um PDF/JPG enviado antes da migração para `message-attachments` | O arquivo legado em `chat-media` continua abrindo apenas para participantes autorizados | |
+| T-ANX-07 | C (fora da conversa) tenta abrir o link de um arquivo de A e B | Não abre (acesso negado) | |
+| T-ANX-08 | B abre um PDF/JPG enviado antes da migração para `message-attachments` | O arquivo legado em `chat-media` continua abrindo apenas para participantes autorizados | |
 
 ## 8. Notificações
 
