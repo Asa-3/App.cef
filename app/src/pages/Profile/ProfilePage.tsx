@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { updateMyProfile, uploadAvatar, removeAvatar, getProfileErrorMessage } from '@/services/profileService';
 import { Avatar } from '@/components/ui/Avatar';
@@ -22,7 +22,7 @@ export function ProfilePage() {
     setBio(profile?.bio ?? '');
   }, [profile]);
 
-  async function save(event: React.FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setSuccess('');
     try {
       await updateMyProfile({ fullName: fullName.trim(), birthDate: birthDate || null, phone: phone.trim() || null, bio: bio.trim() || null });
