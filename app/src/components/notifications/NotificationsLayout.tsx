@@ -61,7 +61,7 @@ export function NotificationsLayout() {
   const pathnameRef = useRef(pathname);
   const pushEnabledRef = useRef(false);
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>();
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
     pathnameRef.current = pathname;
