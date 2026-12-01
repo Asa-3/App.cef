@@ -173,7 +173,7 @@ O histórico confirma que houve alterações relacionadas a RLS/autorização, p
 ## 5. Lacunas e decisões pendentes
 
 1. **Organizações e departamentos:** não foi observada tabela própria de organizações ou departamentos. O perfil possui apenas `department` textual. Não criar tabelas sem requisito e decisão do PO.
-2. **Papéis:** os valores atuais `colaborador/admin_ti` não coincidem literalmente com os papéis funcionais descritos na issue #90 (`Funcionário/Administrador`). É necessário mapear semântica e nomenclatura com a baseline/PO; não renomear por inferência.
+2. **Papéis:** decisão do PO DEC-INT-PO-009-001 D02-B confirma `colaborador` = Funcionário e `admin_ti` = Administrador. Manter os identificadores técnicos e permissões homologadas; a equivalência semântica não comprova que policies, grants ou implementação estejam corretos. Não renomear valores por esta decisão.
 3. **Auditoria duplicada:** `admin_audit_log` e `admin_audit_logs` coexistem com formatos distintos. Identificar consumidores, triggers e histórico antes de consolidar ou descontinuar qualquer uma.
 4. **Integridade:** `notifications.actor_id`, `admin_audit_logs.actor_id`, `admin_audit_logs.target_id` e `admin_audit_logs.conversation_id` não apresentaram FKs no inventário consultado. Confirmar se é intencional.
 5. **RLS:** as 10 tabelas públicas aparecem com RLS habilitada; políticas precisam de revisão por operação e papel. RLS habilitada não prova isolamento correto.
@@ -206,4 +206,6 @@ Os avisos são itens de auditoria, não prova automática de exploração. A cor
 - Auditoria duplicada esclarecida sem apagar histórico.
 - Decisões pendentes registradas e aprovadas antes de qualquer mudança estrutural.
 
-**Conclusão:** este documento registra o modelo realmente observado no projeto Supabase em 30/11/2026. Ele atende à etapa de inventário e fornece um ERD inicial, mas não declara o banco homologado, seguro ou integralmente aderente aos requisitos. Nenhuma alteração foi aplicada ao banco.
+**Decisão de produto incorporada:** em 30/11/2026, o PO aprovou a equivalência semântica `colaborador` = Funcionário e `admin_ti` = Administrador (DEC-INT-PO-009-001 D02-B), preservando identificadores técnicos e permissões homologadas.
+
+**Conclusão:** este documento registra o modelo realmente observado no projeto Supabase em 30/11/2026. Ele atende à etapa de inventário e fornece um ERD inicial, mas não declara o banco homologado, seguro ou integralmente aderente aos requisitos. A revisão técnica/DEV/SQA e a confirmação de lacunas de organização/departamento continuam pendentes. Nenhuma alteração foi aplicada ao banco.
