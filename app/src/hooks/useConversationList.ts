@@ -56,7 +56,7 @@ export function useConversationList() {
     [scheduleRefresh],
   );
 
-  useRealtimeMessages({
+  const connectionStatus = useRealtimeMessages({
     enabled: Boolean(user),
     onInsert: handleMessage,
     onResync: scheduleRefresh,
@@ -66,5 +66,5 @@ export function useConversationList() {
     void load(false);
   }, [load]);
 
-  return { items, isLoading, error, refresh };
+  return { items, isLoading, error, refresh, connectionStatus };
 }
