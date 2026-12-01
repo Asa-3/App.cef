@@ -62,7 +62,7 @@ export async function getPushStatus(): Promise<PushStatus> {
   return subscription && Notification.permission === 'granted' ? 'on' : 'off';
 }
 
-function base64UrlToBytes(value: string): Uint8Array {
+function base64UrlToBytes(value: string): ArrayBuffer {
   const normalized = (value + '='.repeat((4 - (value.length % 4)) % 4))
     .replace(/-/g, '+')
     .replace(/_/g, '/');
@@ -71,7 +71,7 @@ function base64UrlToBytes(value: string): Uint8Array {
   for (let index = 0; index < binary.length; index += 1) {
     bytes[index] = binary.charCodeAt(index);
   }
-  return bytes;
+  return bytes.buffer as ArrayBuffer;
 }
 
 async function getPublicKey(): Promise<string> {
