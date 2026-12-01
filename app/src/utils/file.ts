@@ -41,48 +41,67 @@ function detectMime(file: File): PreparedFile['mime'] | null {
 function cleanName(raw: string, mime: PreparedFile['mime']): string {
   const base = raw.split(/[\\/]/).pop() ?? '';
   // eslint-disable-next-line no-control-regex
-  let name = base.replace(/[\u0000-\u001f\u007f]/g, '').trim();
-  name = name.replace(/\s+/g, ' ').replace(/[. ]+$/g, '');
-  const extension = mime === 'application/pdf' ? '.pdf' : '.jpg';
-  const stem = name.replace(/\.[^.]*$/, '') || 'arquivo';
-  return `${stem.slice(0, CHAT_FILE_NAME_MAX_LENGTH - extension.length)}${extension}`;
-}
+  let name = base
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const extension = mime === 'application/pdf' ? 'pdf' : 'jpg';
 
-export function fileKindOf(
-  input: PreparedFile | File | string,
-): ChatFileKind {
-  const mime =
-    typeof input === 'string'
-      ? input
-      : 'mime' in input
-        ? input.mime
-        : input.type;
-  return mime === 'application/pdf' ? 'pdf' : 'jpg';
-}
-
-export function formatFileSize(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
-}
-
-/** Valida e prepara o arquivo para o bucket privado de anexos. */
-export async function prepareChatFile(file: File): Promise<PreparedFile> {
-  if (file.size > CHAT_FILE_MAX_BYTES) {
-    throw new Error('O arquivo deve ter no máximo 15 MB.');
+  if (!name || name.startsWith('.')) name = `arquivo.${extension}`;
+  if (name.length > CHAT_FILE_NAME_MAX_LENGTH) {
+    const ext = extensionOf(name);
+    const suffix = ext && ext.length <= 5 ? `.${ext}` : '';
+    name = `${name.slice(0, CHAT_FILE_NAME_MAX_LENGTH - suffix.length - 1).trimEnd()}…${suffix}`;
   }
+  return name;
+}
 
+/** Valida e prepara um arquivo JPG ou PDF para envio. */
+export function prepareChatFile(file: File): PreparedFile {
   const mime = detectMime(file);
   if (!mime) {
-    throw new Error('Formato não permitido. Envie uma imagem JPG ou um PDF.');
+    throw new Error('Só é possível enviar arquivos JPG ou PDF.');
   }
-
-  const name = cleanName(file.name, mime);
+  if (file.size === 0) {
+    throw new Error('Este arquivo está vazio. Escolha outro.');
+  }
+  if (file.size > CHAT_FILE_MAX_BYTES) {
+    throw new Error('O arquivo é muito grande. O limite é 15 MB.');
+  }
   return {
     blob: file,
     mime,
-    name,
+    name: cleanName(file.name, mime),
     size: file.size,
   };
+}
+
+export function fileKindOf(
+  mimeOrFile: string | PreparedFile | File,
+  name?: string,
+): ChatFileKind {
+  const mime =
+    typeof mimeOrFile === 'string'
+      ? mimeOrFile
+      : 'mime' in mimeOrFile
+        ? mimeOrFile.mime
+        : mimeOrFile.type;
+  const fileName =
+    typeof mimeOrFile === 'string'
+      ? name
+      : mimeOrFile.name;
+  return mime === 'application/pdf'
+    ? 'pdf'
+    : mime === 'image/jpeg'
+      ? 'jpg'
+      : fileName && extensionOf(fileName) === 'pdf'
+        ? 'pdf'
+        : 'jpg';
+}
+
+export function formatFileSize(size: number | null | undefined): string {
+  if (size == null || size < 0) return '';
+  if (size < 1024) return `${size} B`;
+  if (size < 1048576) return `${Math.round(size / 1024)} KB`;
+  return `${(size / 1048576).toFixed(1).replace('.', ',')} MB`;
 }
