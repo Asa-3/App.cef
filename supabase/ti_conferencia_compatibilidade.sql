@@ -96,7 +96,7 @@ rt_check as (
               then 'ligado' else 'desligado' end,
          case when exists (select 1 from pg_publication_tables
                            where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t.nome)
-              then 'ok' else 'ATENÇÃO: mensagens não chegam na hora' end
+              then 'ok' else 'ATENÇÃO: avisos não chegam na hora (rode 20261201120000)' end
   from (values ('messages'), ('conversation_members')) as t(nome)
 ),
 -- 6) Pontos de conflito entre as migrations do app e as do time (CF-114-01 a 04)
