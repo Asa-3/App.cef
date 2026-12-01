@@ -28,6 +28,6 @@ export function ColleaguePage() {
       {person.bio && <p>{person.bio}</p>}
       <Button isLoading={busy} onClick={() => void message()}>Enviar mensagem</Button>
     </section>
-    <section style={cardStyle}><p><strong>E-mail:</strong> {person.email}</p>{person.phone && <p><strong>Telefone:</strong> {person.phone}</p>}{person.birthDate && <p><strong>Aniversário:</strong> {person.birthday}</p>}</section>
+    <section style={cardStyle}><p><strong>E-mail:</strong> {person.email}</p>{person.phone && <p><strong>Telefone:</strong> {person.phone}</p>}{person.birthDate && <p><strong>Aniversário:</strong> {person.birthDate ? new Date(`${person.birthDate}T00:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''}</p>}</section>
   </PageFrame>;
 }
