@@ -49,7 +49,7 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   user_not_found: 'E-mail ou senha incorretos. Confira e tente novamente.',
   over_request_rate_limit: 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.',
   over_email_send_rate_limit: 'Muitos e-mails enviados. Aguarde alguns minutos antes de pedir outro.',
-  weak_password: 'Senha fraca. Use pelo menos 8 caracteres, com letras e números.',
+  weak_password: 'Senha fraca. Use pelo menos 8 caracteres.',
   same_password: 'A nova senha precisa ser diferente da atual.',
   session_not_found: 'Sua sessão expirou. Entre novamente.',
   session_expired: 'Sua sessão expirou. Entre novamente.',
