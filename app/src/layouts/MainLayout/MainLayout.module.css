@@ -1,0 +1,193 @@
+.shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  min-height: calc(var(--header-height) + 12px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) var(--space-2) 0 var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  background: var(--color-header);
+  color: var(--color-on-header);
+  box-shadow: var(--header-shadow);
+}
+
+.headerAction {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border-radius: 50%;
+  border: 0;
+  background: rgba(255, 255, 255, 0.55);
+  color: inherit;
+}
+.headerAction:active {
+  background: rgba(255, 255, 255, 0.85);
+}
+.headerAction:focus-visible {
+  outline: 2px solid currentColor;
+}
+.headerAction + .menuWrap {
+  margin-left: var(--space-1);
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Saudação do Início: foto + "Olá, Nome" */
+.greeting {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--tap-target);
+  border-radius: var(--radius-pill);
+}
+.greeting > span:first-child {
+  flex-shrink: 0;
+  border: 2px solid #fff;
+}
+.greeting:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.greetingText {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.greetingName {
+  font-size: 1.125rem;
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.greetingSub {
+  font-size: var(--font-size-sm);
+  opacity: 0.75;
+}
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+  /* espaço para a barra inferior não cobrir o conteúdo */
+  padding-bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-6));
+}
+
+/* Barra inferior: cantos arredondados e sombra suave para cima */
+.bottomNav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  padding: 0 var(--space-2) env(safe-area-inset-bottom);
+  display: flex;
+  background: var(--color-surface);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.08);
+}
+
+.navItem {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap-target);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: var(--color-text-muted);
+}
+.navItem:focus-visible {
+  outline: none;
+}
+.navItem:focus-visible .navIcon {
+  box-shadow: var(--focus-ring);
+}
+
+.navLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.active {
+  color: var(--color-accent);
+}
+.active .navLabel {
+  font-weight: 800;
+}
+.active .navIcon {
+  background: var(--tint-blue);
+}
+
+.pushRight {
+  margin-left: auto;
+}
+
+/* Menu ⋮ do topo */
+.menuWrap {
+  position: relative;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  min-width: 210px;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-4);
+  color: var(--color-text);
+  font-weight: 600;
+}
+.menuItem:active {
+  background: var(--tint-blue);
+}
+.menuItem:focus-visible {
+  outline: none;
+  box-shadow: inset var(--focus-ring);
+}
+
+/* Ícone da aba com espaço para a bolinha de não lidas */
+.navIcon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  transition: background 0.15s ease;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

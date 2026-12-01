@@ -1,0 +1,37 @@
+name: App CI
+
+# Verifica instalação reproduzível, typecheck e build da aplicação em app/.
+# Não faz deploy e não usa segredos: o build usa só valores fictícios de ambiente.
+on:
+  pull_request:
+    paths:
+      - 'app/**'
+      - '.github/workflows/app-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - '.github/workflows/app-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      VITE_SUPABASE_URL: https://exemplo.supabase.co
+      VITE_SUPABASE_ANON_KEY: chave-ficticia-para-build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run build
