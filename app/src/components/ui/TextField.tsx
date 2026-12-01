@@ -8,7 +8,13 @@ type TextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id'> & {
 };
 
 /** Campo de formulário com rótulo, mensagem de erro e botão de mostrar senha. */
-export function TextField({ label, error, hint, type = 'text', ...props }: TextFieldProps) {
+export function TextField({
+  label,
+  error,
+  hint,
+  type = 'text',
+  ...props
+}: TextFieldProps) {
   const id = useId();
   const [showPassword, setShowPassword] = useState(false);
   const isPassword = type === 'password';
@@ -19,7 +25,11 @@ export function TextField({ label, error, hint, type = 'text', ...props }: TextF
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
-      <div className={[styles.inputWrapper, error && styles.hasError].filter(Boolean).join(' ')}>
+      <div
+        className={[styles.inputWrapper, error && styles.hasError]
+          .filter(Boolean)
+          .join(' ')}
+      >
         <input
           id={id}
           type={isPassword && showPassword ? 'text' : type}
@@ -32,7 +42,7 @@ export function TextField({ label, error, hint, type = 'text', ...props }: TextF
           <button
             type="button"
             className={styles.toggle}
-            onClick={() => setShowPassword((v) => !v)}
+            onClick={() => setShowPassword((visible) => !visible)}
             aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
           >
             {showPassword ? '🙈' : '👁️'}
@@ -40,4 +50,14 @@ export function TextField({ label, error, hint, type = 'text', ...props }: TextF
         )}
       </div>
       {error ? (
-        <p id={`${id}-error`} className={styles.eֻǱ˞
+        <p id={`${id}-error`} className={styles.error}>
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-hint`} className={styles.hint}>
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
