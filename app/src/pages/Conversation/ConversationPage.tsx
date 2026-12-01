@@ -25,9 +25,9 @@ export function ConversationPage() {
   const { conversationId = '' } = useParams();
   const [params] = useSearchParams();
   const targetId = params.get('mensagem') ?? undefined;
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { nameFor } = useContactNames();
-  const { conversation, messages, targetFound, isLoading, error, reload, send, sendMedia, connectionStatus } =
+  const { conversation, messages, targetFound, isLoading, error, reload, send, sendMedia, removeMessage, connectionStatus } =
     useConversationMessages(conversationId, targetId);
 
   // Foto do grupo no topo (se falhar, ficam as iniciais)
@@ -45,6 +45,9 @@ export function ConversationPage() {
   const [draft, setDraft] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sendError, setSendError] = useState<string>();
+  const [deleteError, setDeleteError] = useState<string>();
+  const [deleteNotice, setDeleteNotice] = useState<string>();
+  const [deletingMessageId, setDeletingMessageId] = useState<string>();
 
   // Antes de cada atualização, guarda se o usuário estava no fim da conversa
   useLayoutEffect(() => {
@@ -88,6 +91,29 @@ export function ConversationPage() {
       setSendError(getSendErrorMessage(err));
     } finally {
       setIsSending(false);
+    }
+  }
+
+  async function handleDeleteMessage(messageId: string) {
+    const message = messages.find((item) => item.id === messageId);
+    if (!message || !user) return;
+    const canDelete = message.senderId === user.id || profile?.role === 'admin_ti';
+    if (!canDelete || !window.confirm('Excluir esta mensagem para todos os participantes? Esta ação não pode ser desfeita.')) {
+      return;
+    }
+
+    setDeleteError(undefined);
+    setDeleteNotice(undefined);
+    setDeletingMessageId(messageId);
+    try {
+      const result = await removeMessage(messageId);
+      setDeleteNotice(result.storageCleanupPending
+        ? 'Mensagem excluída para todos. A remoção física do anexo ficou pendente; será necessário acompanhamento técnico.'
+        : 'Mensagem excluída para todos.');
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : 'Não foi possível excluir a mensagem. Tente novamente.');
+    } finally {
+      setDeletingMessageId(undefined);
     }
   }
 
@@ -242,6 +268,11 @@ export function ConversationPage() {
             <Alert variant="error">A mensagem procurada não está mais disponível. Mostrando as mais recentes.</Alert>
           </div>
         )}
+        {(deleteError || deleteNotice) && (
+          <div className={styles.notice} role="status" aria-live="polite">
+            {deleteError ? <Alert variant="error">{deleteError}</Alert> : <p>{deleteNotice}</p>}
+          </div>
+        )}
         <ol className={styles.messages}>
           {messages.map((message) => {
             const isMine = message.senderId === user?.id;
@@ -264,6 +295,17 @@ export function ConversationPage() {
                     <p className={styles.text}>{message.body}</p>
                   )}
                   <span className={styles.meta}>
+                    {(isMine || profile?.role === 'admin_ti') && (
+                      <button
+                        type="button"
+                        className={styles.deleteButton}
+                        onClick={() => void handleDeleteMessage(message.id)}
+                        disabled={deletingMessageId === message.id}
+                        aria-label={deletingMessageId === message.id ? 'Excluindo mensagem' : 'Excluir mensagem para todos'}
+                      >
+                        {deletingMessageId === message.id ? 'Excluindo…' : 'Excluir'}
+                      </button>
+                    )}
                     <time className={styles.time} dateTime={message.createdAt}>
                       {formatTime(message.createdAt)}
                     </time>
