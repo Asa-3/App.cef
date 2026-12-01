@@ -28,3 +28,5 @@ begin
     grant select on public.contact_nicknames to authenticated;
   end if;
 end $$;
+
+notify pgrst, 'reload schema';
