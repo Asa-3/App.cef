@@ -56,7 +56,7 @@ tab_check as (
   left join pg_class c on c.relname = t.nome and c.relnamespace = 'public'::regnamespace
 ),
 -- 3) Espaços de arquivos (Storage)
-bk(nome) as (values ('avatars'), ('group-avatars'), ('chat-media')),
+bk(nome) as (values ('avatars'), ('group-avatars'), ('chat-media'), ('message-attachments')),
 bk_check as (
   select '3. Espaço de arquivos' as area,
          k.nome as item,
@@ -66,8 +66,10 @@ bk_check as (
          case
            when b.id is null then 'ATENÇÃO: espaço não existe'
            when b.public then 'ATENÇÃO: espaço público'
-           when k.nome = 'chat-media' and not ('application/pdf' = any (coalesce(b.allowed_mime_types, array['application/pdf'])))
+           when k.nome in ('chat-media', 'message-attachments') and not ('application/pdf' = any (coalesce(b.allowed_mime_types, array['application/pdf'])))
              then 'ATENÇÃO: não aceita PDF'
+           when k.nome = 'message-attachments' and not ('image/jpeg' = any (coalesce(b.allowed_mime_types, array['image/jpeg'])))
+             then 'ATENÇÃO: não aceita JPEG'
            else 'ok'
          end
   from bk k left join storage.buckets b on b.id = k.nome
@@ -85,7 +87,8 @@ pol_check as (
               then 'ok' else 'ATENÇÃO: sem regra' end
   from (values ('chat-media', 'SELECT'), ('chat-media', 'INSERT'),
                ('avatars', 'SELECT'), ('avatars', 'INSERT'),
-               ('group-avatars', 'SELECT'), ('group-avatars', 'INSERT')) as x(bucket, cmd)
+               ('group-avatars', 'SELECT'), ('group-avatars', 'INSERT'),
+               ('message-attachments', 'SELECT'), ('message-attachments', 'INSERT')) as x(bucket, cmd)
 ),
 -- 5) Tempo real: tabelas que o app escuta
 rt_check as (
@@ -96,7 +99,7 @@ rt_check as (
               then 'ligado' else 'desligado' end,
          case when exists (select 1 from pg_publication_tables
                            where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = t.nome)
-              then 'ok' else 'ATENÇÃO: avisos não chegam na hora (rode 20261201120000)' end
+              then 'ok' else 'ATENÇÃO: Realtime de participantes não está habilitado (migration 20261201050000)' end
   from (values ('messages'), ('conversation_members')) as t(nome)
 ),
 -- 6) Pontos de conflito entre as migrations do app e as do time (CF-114-01 a 04)
@@ -116,7 +119,83 @@ cf_check as (
          case when to_regclass('public.admin_audit_log') is null then 'não aplicada' else 'tabela existe' end,
          'informativo'
 ),
--- 7) Migrations registradas pelo Supabase (as rodadas pelo SQL Editor não aparecem aqui)
+-- 7) Administração e trilha histórica: papéis oficiais, sem RPC de renomeação
+admin_check as (
+  select '7. Administração e histórico' as area,
+         x.item,
+         x.valor,
+         x.situacao
+    from (
+      select 'app_admins (deve estar removida)' as item,
+             coalesce(to_regclass('public.app_admins')::text, 'ausente') as valor,
+             case when to_regclass('public.app_admins') is null then 'ok' else 'ATENÇÃO: registro paralelo de administradores' end as situacao
+      union all
+      select 'admin_update_colleague_name (deve estar ausente)',
+             coalesce(to_regprocedure('public.admin_update_colleague_name(uuid,text)')::text, 'ausente'),
+             case when to_regprocedure('public.admin_update_colleague_name(uuid,text)') is null then 'ok' else 'ATENÇÃO: renomeação administrativa ainda disponível' end
+      union all
+      select 'is_app_admin (deve estar ausente)',
+             coalesce(to_regprocedure('public.is_app_admin()')::text, 'ausente'),
+             case when to_regprocedure('public.is_app_admin()') is null then 'ok' else 'ATENÇÃO: função de papel paralela ainda existe' end
+      union all
+      select 'is_admin_user (papel oficial)',
+             coalesce(to_regprocedure('public.is_admin_user()')::text, 'NÃO EXISTE'),
+             case when to_regprocedure('public.is_admin_user()') is not null then 'ok' else 'ATENÇÃO: função de papel oficial ausente' end
+      union all
+      select 'profile_name_changes (histórico preservado e somente leitura)',
+             case when to_regclass('public.profile_name_changes') is null then 'NÃO EXISTE'
+                  else 'RLS=' || coalesce((select relrowsecurity::text from pg_class where oid = to_regclass('public.profile_name_changes')), 'false')
+                       || '; SELECT=' || has_table_privilege('authenticated', to_regclass('public.profile_name_changes'), 'SELECT')::text
+                       || '; INSERT=' || has_table_privilege('authenticated', to_regclass('public.profile_name_changes'), 'INSERT')::text
+                       || '; UPDATE=' || has_table_privilege('authenticated', to_regclass('public.profile_name_changes'), 'UPDATE')::text
+                       || '; DELETE=' || has_table_privilege('authenticated', to_regclass('public.profile_name_changes'), 'DELETE')::text end,
+             case when to_regclass('public.profile_name_changes') is null then 'ATENÇÃO: histórico ausente'
+                  when not (select relrowsecurity from pg_class where oid = to_regclass('public.profile_name_changes')) then 'ATENÇÃO: RLS desligada'
+                  when not has_table_privilege('authenticated', to_regclass('public.profile_name_changes'), 'SELECT') then 'ATENÇÃO: SELECT ausente'
+                  when has_table_privilege('authenticated', to_regclass('public.profile_name_changes'), 'INSERT')
+                    or has_table_privilege('authenticated', to_regclass('public.profile_name_changes'), 'UPDATE')
+                    or has_table_privilege('authenticated', to_regclass('public.profile_name_changes'), 'DELETE') then 'ATENÇÃO: escrita direta permitida'
+                  else 'ok' end
+      union all
+      select 'update_my_profile (nome oficial imutável)',
+             case when to_regprocedure('public.update_my_profile(text,date,text,text)') is null then 'NÃO EXISTE'
+                  else case when pg_get_functiondef(to_regprocedure('public.update_my_profile(text,date,text,text)')) like '%não pode ser alterado%' then 'regra encontrada' else 'regra não encontrada' end end,
+             case when to_regprocedure('public.update_my_profile(text,date,text,text)') is not null
+                       and pg_get_functiondef(to_regprocedure('public.update_my_profile(text,date,text,text)')) like '%não pode ser alterado%'
+                  then 'ok' else 'ATENÇÃO: nome pode continuar editável' end
+    ) x
+),
+-- 8) Isolamento dos apelidos e grants
+nickname_check as (
+  select '8. Apelidos privados' as area,
+         x.item,
+         x.valor,
+         x.situacao
+    from (
+      select 'contact_nicknames (RLS e SELECT sem escrita direta)' as item,
+             case when to_regclass('public.contact_nicknames') is null then 'NÃO EXISTE'
+                  else 'RLS=' || coalesce((select relrowsecurity::text from pg_class where oid = to_regclass('public.contact_nicknames')), 'false')
+                       || '; SELECT=' || has_table_privilege('authenticated', to_regclass('public.contact_nicknames'), 'SELECT')::text
+                       || '; INSERT=' || has_table_privilege('authenticated', to_regclass('public.contact_nicknames'), 'INSERT')::text
+                       || '; UPDATE=' || has_table_privilege('authenticated', to_regclass('public.contact_nicknames'), 'UPDATE')::text
+                       || '; DELETE=' || has_table_privilege('authenticated', to_regclass('public.contact_nicknames'), 'DELETE')::text end as valor,
+             case when to_regclass('public.contact_nicknames') is null then 'ATENÇÃO: tabela ausente'
+                  when not (select relrowsecurity from pg_class where oid = to_regclass('public.contact_nicknames')) then 'ATENÇÃO: RLS desligada'
+                  when not has_table_privilege('authenticated', to_regclass('public.contact_nicknames'), 'SELECT') then 'ATENÇÃO: SELECT ausente'
+                  when has_table_privilege('authenticated', to_regclass('public.contact_nicknames'), 'INSERT')
+                    or has_table_privilege('authenticated', to_regclass('public.contact_nicknames'), 'UPDATE')
+                    or has_table_privilege('authenticated', to_regclass('public.contact_nicknames'), 'DELETE') then 'ATENÇÃO: escrita direta permitida'
+                  else 'ok' end as situacao
+      union all
+      select 'set_contact_nickname (exige contato ativo)',
+             case when to_regprocedure('public.set_contact_nickname(uuid,text)') is null then 'NÃO EXISTE'
+                  else case when pg_get_functiondef(to_regprocedure('public.set_contact_nickname(uuid,text)')) like '%is_active%' then 'verificação de ativo encontrada' else 'verificação não encontrada' end end,
+             case when to_regprocedure('public.set_contact_nickname(uuid,text)') is not null
+                       and pg_get_functiondef(to_regprocedure('public.set_contact_nickname(uuid,text)')) like '%is_active%'
+                  then 'ok' else 'ATENÇÃO: função ausente ou sem verificação de ativo' end
+    ) x
+),
+-- 9) Migrations registradas pelo Supabase (as rodadas no SQL Editor não aparecem aqui)
 mig_check as (
   select '7. Migrations registradas' as area,
          'total registrado' as item,
@@ -130,5 +209,7 @@ union all select * from bk_check
 union all select * from pol_check
 union all select * from rt_check
 union all select * from cf_check
+union all select * from admin_check
+union all select * from nickname_check
 union all select * from mig_check
 order by 1, 2;
