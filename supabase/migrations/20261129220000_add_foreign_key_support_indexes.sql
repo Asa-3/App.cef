@@ -7,3 +7,5 @@ create index if not exists idx_conversations_created_by on public.conversations(
 create index if not exists idx_messages_sender_id on public.messages(sender_id);
 create index if not exists idx_notifications_conversation_id on public.notifications(conversation_id);
 create index if not exists idx_notifications_message_id on public.notifications(message_id);
+create index if not exists idx_contact_nicknames_contact_id on public.contact_nicknames(contact_id);
+create index if not exists idx_profile_name_changes_changed_by on public.profile_name_changes(changed_by);
