@@ -32,6 +32,7 @@
 | T-PER-02 | Perfil → Editar meus dados → mudar o recado | O recado novo aparece no perfil de A, visto por B | |
 | T-PER-03 | Trocar a foto de perfil (JPG) | A foto aparece para A e para B | |
 | T-PER-04 | Ver setor e cargo | Aparecem só para leitura ("atualizados pela equipe de TI") | |
+| T-PER-05 | A tenta alterar o próprio nome oficial após concluir o primeiro acesso (pela interface e chamada direta à RPC) | A interface não oferece edição; o servidor rejeita qualquer valor diferente do nome gravado | |
 
 ## 3. Pessoas e nomes de contato
 
