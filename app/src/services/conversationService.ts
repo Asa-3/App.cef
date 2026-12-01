@@ -343,6 +343,22 @@ export async function sendAttachment(
   }
 
   const mime = attachment.mime.split(';')[0].trim();
+  if (attachment.kind === 'file') {
+    const extension = attachment.name?.split('.').pop()?.toLowerCase();
+    const allowedExtensions =
+      mime === 'application/pdf' ? ['pdf'] :
+      mime === 'image/jpeg' ? ['jpg', 'jpeg'] : [];
+    if (!allowedExtensions.length || !extension || !allowedExtensions.includes(extension)) {
+      throw new Error('Anexe somente arquivos PDF ou JPEG com extensão correspondente ao tipo do arquivo.');
+    }
+    const maxSize = mime === 'application/pdf' ? 50 * 1024 * 1024 : 20 * 1024 * 1024;
+    if (attachment.blob.size <= 0 || attachment.blob.size > maxSize) {
+      throw new Error(mime === 'application/pdf'
+        ? 'O PDF deve ter até 50 MiB.'
+        : 'A imagem JPEG deve ter até 20 MiB.');
+    }
+  }
+  const bucket = attachment.kind === 'file' ? 'message-attachments' : 'chat-media';
   const extensions: Record<string, string> = {
     'image/jpeg': 'jpg',
     'application/pdf': 'pdf',
@@ -355,7 +371,7 @@ export async function sendAttachment(
   const path = `${conversationId}/${userId}/${crypto.randomUUID()}.${extensions[mime] ?? 'bin'}`;
   const supabase = getSupabase();
   const { error: uploadError } = await supabase.storage
-    .from('chat-media')
+    .from(bucket)
     .upload(path, attachment.blob, {
       contentType: mime,
       upsert: false,
