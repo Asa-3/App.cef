@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ColleaguePicker } from '@/components/group/ColleaguePicker';
 import { Button } from '@/components/ui/Button';
@@ -13,7 +13,7 @@ export function NewGroupPage() {
   const [error,setError]=useState('');
   const [busy,setBusy]=useState(false);
   const navigate=useNavigate();
-  async function submit(event:React.FormEvent){event.preventDefault();const validation=validateGroupTitle(title);if(validation){setError(validation);return;}if(!selected.length){setError('Selecione ao menos uma pessoa para o grupo.');return;}setBusy(true);setError('');try{const id=await createGroup(title,selected.map(p=>p.userId));navigate(conversationPath(id));}catch(e){setError(getGroupErrorMessage(e));}finally{setBusy(false);}}
+  async function submit(event:FormEvent){event.preventDefault();const validation=validateGroupTitle(title);if(validation){setError(validation);return;}if(!selected.length){setError('Selecione ao menos uma pessoa para o grupo.');return;}setBusy(true);setError('');try{const id=await createGroup(title,selected.map(p=>p.userId));navigate(conversationPath(id));}catch(e){setError(getGroupErrorMessage(e));}finally{setBusy(false);}}
   return <PageFrame title="Criar grupo" fallbackTo={ROUTES.messages}>
     <form style={cardStyle} onSubmit={submit}>
       <label>Nome do grupo<input style={fieldStyle} value={title} onChange={e=>setTitle(e.target.value)} maxLength={60} required placeholder="Ex.: Equipe de projetos"/></label>
