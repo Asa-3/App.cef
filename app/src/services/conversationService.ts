@@ -169,7 +169,9 @@ export async function getConversation(
 }
 
 
-export function messageFromRow(row: MessageRow, senderName?: string): Message {\n  return mapMessage(row, senderName);\n}
+export function messageFromRow(row: MessageRow, senderName?: string): Message {
+  return mapMessage(row, senderName);
+}
 
 export function mergeMessages(
   current: Message[],
