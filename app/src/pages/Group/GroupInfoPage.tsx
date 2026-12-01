@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { LoadingState, ErrorState } from '@/components/feedback';
-import { getGroupInfo, listGroupMembers, updateGroupDetails, leaveGroup, getGroupErrorMessage, validateGroupTitle, type GroupInfo, type GroupMember } from '@/services/groupService';
+import { getGroupInfo, listGroupMembers, updateGroupDetails, leaveGroup, getGroupErrorMessage, validateGroupTitle, type GroupInfo } from '@/services/groupService';
+import type { GroupMember } from '@/types';
 import { groupAddMembersPath, conversationPath, ROUTES } from '@/app/routes';
 import { PageFrame, cardStyle, fieldStyle, Notice, mutedStyle } from '../PageFrame';
 
