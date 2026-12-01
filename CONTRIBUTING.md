@@ -1,7 +1,7 @@
 # Contribuição e revisão de código — App.cef
 
 **Status:** proposta do Tech Lead, sujeita à validação da equipe.
-**Branch de referência:** `main`. O código da aplicação ainda está em processo de reconciliação com `import/vercel-source`; ver issue #114.
+**Branch de referência:** `main` (branch oficial). O código da aplicação fica em `app/`; a origem e as pendências da integração estão em [Integracao-Codigo-Issue-114](Docs/Arquitetura/Integracao-Codigo-Issue-114.md) (issue #114).
 
 ## 1. Fluxo de contribuição
 

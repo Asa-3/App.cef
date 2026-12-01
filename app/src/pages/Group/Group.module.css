@@ -1,0 +1,452 @@
+/* Estilos compartilhados pelas telas de grupo */
+.screen {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.headerText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.headerTitle {
+  font-size: var(--font-size-md);
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.headerSub {
+  font-size: 0.75rem;
+  opacity: 0.9;
+}
+.body {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-4) 0 calc(var(--space-8) * 3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.padded {
+  padding: 0 var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* Botão principal fixo no rodapé */
+.footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-3));
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+.footer > * {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+}
+.hint {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Cabeçalho do grupo (foto + nome) */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 var(--space-4);
+  padding: var(--space-6) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-on-hero);
+  text-align: center;
+}
+.hero > span:first-child {
+  border: 3px solid rgba(255, 255, 255, 0.75);
+}
+.groupName {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  word-break: break-word;
+}
+.heroSub {
+  font-size: var(--font-size-sm);
+  opacity: 0.95;
+}
+.linkButton {
+  min-height: 36px;
+  padding: 0 var(--space-4);
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+.renameForm {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  text-align: left;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+.renameActions {
+  display: flex;
+  gap: var(--space-2);
+}
+.renameActions > * {
+  flex: 1;
+}
+
+/* Lista de participantes */
+.sectionTitle {
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-sm);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-accent);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.member {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-2) var(--space-4);
+}
+.memberMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: inherit;
+}
+.memberMain:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-md);
+}
+.memberBody {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.memberName {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.memberDetails {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adminTag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(52, 131, 250, 0.14), rgba(52, 131, 250, 0.14));
+  color: var(--color-primary);
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+.moreButton {
+  flex-shrink: 0;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.moreButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+/* Ações de um participante (abre abaixo da linha) */
+.memberActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + 46px + var(--space-3));
+}
+.actionChip {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+.actionChip:disabled {
+  opacity: 0.6;
+}
+.danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+.addRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.addIcon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 1.4rem;
+}
+.leaveButton {
+  margin: 0 var(--space-4);
+  min-height: var(--tap-target);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  font: inherit;
+  font-weight: 700;
+}
+.leaveButton:disabled {
+  opacity: 0.6;
+}
+
+/* Sem margem lateral (dentro de uma área que já tem) */
+.flush {
+  padding-left: 0;
+  padding-right: 0;
+}
+
+/* Botão redondo flutuante (→ avançar / ✓ criar), como no WhatsApp */
+.fab {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(env(safe-area-inset-bottom) + var(--space-6));
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(52, 131, 250, 0.4);
+}
+.fab:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.fab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.fab:disabled {
+  opacity: 0.8;
+}
+.fabSpinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: fab-spin 0.8s linear infinite;
+}
+@keyframes fab-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Foto do grupo com botão de câmera (administradores) */
+.photoWrapper {
+  position: relative;
+}
+.photoWrapper > span:first-child {
+  border: 3px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+.photoButton {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: var(--tap-target);
+  height: var(--tap-target);
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--color-surface);
+  font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.photoButton:disabled {
+  cursor: wait;
+}
+.photoButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.photoSpinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: fab-spin 0.7s linear infinite;
+}
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+/* Formulário: descrição */
+.textareaLabel {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+.optional {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+.textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 16px; /* evita zoom no iPhone */
+  resize: vertical;
+}
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}
+.textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+.counter {
+  align-self: flex-end;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.fieldError {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+/* Cartão da descrição */
+.descriptionCard {
+  margin: 0 var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.descriptionText {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.descriptionEmpty {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+.createdBy {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+/* Foto opcional na criação do grupo */
+.newGroupPhoto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+}
+.newGroupPhotoButton {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 2rem;
+  box-shadow: 0 8px 20px rgba(52, 131, 250, 0.3);
+}
+.newGroupPhotoButton:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.newGroupPhotoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.textButton {
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
