@@ -26,7 +26,8 @@
 
 ## Verificação adicional das duas fontes ainda ausentes
 
-- `20261127134031_align_profile_backend_validation_and_unique_email`: a PR #111 foi conferida até o commit de merge `87e181d154bb3cdfb2983a4891a0d5d9cb8cdc67`. O arquivo efetivamente versionado e integrado nessa PR é `20261128180628_complete_profile_backend_services_issue_27.sql`; ele é uma migration distinta e **não comprova nem substitui** o SQL da versão remota `20261127134031`. O commit registra alinhamento do nome da migration com o histórico remoto e remoção de um arquivo duplicado, mas o conteúdo exato do arquivo removido não foi recuperado nesta consulta.
+- `20261127134031_align_profile_backend_validation_and_unique_email`: a PR #111 foi conferida até o commit de merge `87e181d154bb3cdfb2983a4891a0d5d9cb8cdc67`. O arquivo efetivamente versionado e integrado é `20261128180628_complete_profile_backend_services_issue_27.sql`; ele é uma migration distinta e **não comprova nem substitui** o SQL da versão remota `20261127134031`.
+- A mesma PR #111 removeu o arquivo duplicado `20261128160000_complete_profile_backend_services_issue_27.sql`. O diff do commit de remoção contém o SQL completo (200 linhas), com o mesmo corpo funcional do arquivo `20261128180628`; portanto, o conteúdo da duplicata foi recuperado pelo histórico Git, mas isso não é a fonte da versão remota `20261127134031`.
 - `20261129193903_fix_audit_trigger_record_return_issue_97`: a branch `feat/issue-97-admin-audit` contém somente a migration candidata `20261129164000_implement_lightweight_admin_audit_issue_97.sql`. A busca pelo arquivo da versão `20261129193903` nessa branch retornou 404; a fonte original permanece não localizada.
 
 Para `20261201031136`, há uma migration candidata na PR #139, mas falta evidência de que o arquivo seja byte a byte idêntico ao SQL aplicado no banco. Semelhança semântica e presença das constraints não provam identidade histórica.
@@ -34,7 +35,7 @@ Para `20261201031136`, há uma migration candidata na PR #139, mas falta evidên
 ## Próxima sequência segura
 
 1. Solicitar ao autor da PR #139 o artefato/hash do SQL efetivamente aplicado e comparar com o arquivo versionado.
-2. Recuperar o conteúdo histórico removido da PR #111, se disponível nos commits anteriores/objetos Git, para confirmar ou descartar relação com `20261127134031`.
+2. Comparar por hash o conteúdo recuperado do diff de `20261128160000` com o arquivo `20261128180628`; manter ambos distintos da versão remota `20261127134031` até localizar seu SQL próprio.
 3. Recuperar o SQL original `20261129193903` de backup/histórico Git confiável; se não existir, registrar formalmente a ausência de fonte original.
 4. Comparar os demais SQLs candidatos com commits/PRs de origem e estado remoto, registrando hash e diferenças.
 5. Preparar baseline em banco descartável, sem dados reais, e executar migrations na ordem histórica.
