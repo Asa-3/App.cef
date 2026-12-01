@@ -111,7 +111,7 @@ Uma issue só pode ser concluída quando:
 
 - Manter uma issue por unidade de trabalho verificável; vincular duplicidades em vez de replicar escopo.
 - Prioridade sugerida: P0 para bloqueios de fonte de verdade, segurança e rastreabilidade; P1 para fundação/CI/deploy e fluxos necessários ao MVP; P2 para incrementos posteriores aprovados; P3 para melhorias não bloqueantes.
-- Não criar milestones artificiais enquanto o PO/equipe não confirmar datas e capacidade. O roadmap pode ser acompanhado no GitHub Project existente.
+- Usar as sete milestones homologadas na DEC-REV-D04-001; confirmar capacidade remanescente e vínculos reais, sem inventar objetos. O roadmap pode ser acompanhado no GitHub Project existente.
 - Issues candidatas do MVP-08 não são automaticamente mapeamentos confirmados. O estado E/P/V/L deve ser atribuído por evidência.
 - Registrar impedimentos com responsável e próximo passo; não marcar tarefa concluída apenas por documentação homologada.
 
@@ -121,7 +121,7 @@ Uma issue só pode ser concluída quando:
 2. Quais módulos entram no MVP efetivo, já que homologação dos 12 módulos não define por si só o escopo da primeira entrega?
 3. Quais associações entre os 60 PBIs e issues existentes são confirmadas?
 4. Quais migrations, policies RLS, testes e deploys existem fora do repositório e podem ser vinculados como evidência?
-5. Quais datas/capacidade justificam milestones?
+5. Qual a capacidade remanescente para cumprir as milestones homologadas até 10/12/2026?
 
 ## 8. Referências
 
@@ -155,7 +155,7 @@ Esta seção substitui números de divergência anteriores quando houver conflit
 1. **P0 — #114:** decisão do PO registrada: `import/vercel-source` é candidata à recuperação, não fonte oficial definitiva; sua integridade foi reprovada. Tech Lead e desenvolvimento devem identificar a origem integral dos módulos e inventariar commits/arquivos; SQA revisa integridade; abrir PR de integração somente a partir de branch reconciliada. Não substituir o conteúdo por snapshot histórico da Vercel sem rastreabilidade.
 2. **P0 — #117/#119:** recuperar e validar os módulos ausentes somente a partir de fontes verificadas; corrigir arquivos truncados, instalar com npm ci, passar typecheck/build e executar testes antes de considerar CI concluída.
 3. **P1 — #87/#88:** concluir onboarding/templates e submeter padrões de contribuição para validação de PO/SQA/equipe. Branch protection/checks são uma configuração separada (#93).
-4. **P1 — #89/#90/#120:** revisar modelo de dados, papéis, policies, funções privilegiadas, Auth e Storage; alterações de escopo ou papel exigem decisão do PO; correções de segurança precisam de teste negativo.
+4. **P1 — #89/#90/#121:** revisar modelo de dados, papéis, policies, funções privilegiadas, Auth e Storage; alterações de escopo ou papel exigem decisão do PO; correções de segurança precisam de teste negativo.
 5. **P1 — #91/#93:** depois de estabilizar a aplicação, configurar CI em main, exigir checks adequados, branch protection e controles de segredo; verificar disponibilidade no plano GitHub antes de marcar como ativo.
 6. **P1 — #92:** somente depois da integração e build válido, ajustar Root Directory, Preview, branch de produção, envs e rollback; validar deployment de preview e produção.
 7. **Contínuo — #94:** equipe revisa e adota diretrizes de IA, demonstrando aplicação em PR real.
@@ -164,7 +164,19 @@ Esta seção substitui números de divergência anteriores quando houver conflit
 ### Decisões de planejamento e parâmetros aprovados
 
 - **Sprint:** duração de 7 dias aprovada pelo PO (DEC-INT-PO-009-001 D04).
-- **Ainda pendentes:** data de início/fim, número de integrantes, horas semanais por integrante, capacidade e compromisso de milestones; não criar datas fictícias.
+- **Planejamento homologado:** DEC-D04-PO-009-001 e DEC-REV-D04-001: início 14/10/2026, entrega acadêmica e prazo máximo das milestones 10/12/2026; sete integrantes, 4 h semanais por integrante, sete sprints históricas, 156,8 h planejáveis e 39,2 h de reserva originais. Capacidade adicional e existência/vínculos das milestones no GitHub pendentes de confirmação.
+
+| Milestone | Prazo vigente |
+|---|---|
+| MS-01 — Recuperação e integração | 04/12/2026 |
+| MS-02 — Governança e contribuição | 04/12/2026 |
+| MS-03 — Dados, autenticação e segurança | 05/12/2026 |
+| MS-04 — CI/CD e proteção | 06/12/2026 |
+| MS-05 — Vercel | 07/12/2026 |
+| MS-06 — Testes e estabilização | 09/12/2026 |
+| MS-07 — Homologação técnica e operacional | 10/12/2026 |
+
+Preservar critérios, baseline v2.0.0 e HOM-MVP-002/003 pendentes. #120 descartada administrativamente; #121 preservada.
 - Semântica dos papéis e contrato de login: PO aprovou `colaborador`=Funcionário, `admin_ti`=Administrador e login por nome de usuário/senha, mantendo e-mail para autenticação inicial e recuperação (DEC-INT-PO-009-001 D02-B/D03-B); implementação e compatibilidade técnica continuam pendentes.
 - Validação do escopo do MVP e vínculos individuais dos PBIs com issues.
 - Aceite das regras de contribuição e diretrizes de IA.
