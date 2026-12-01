@@ -88,7 +88,7 @@ O advisor também reportou `public.block_image_messages` com `search_path` mutá
 
 ### Autenticação
 
-O Security Advisor reportou `auth_leaked_password_protection`: proteção contra senhas comprometidas desabilitada. A ativação deve ser feita nas configurações de Auth do projeto, seguida de teste do fluxo de cadastro/alteração de senha e comunicação adequada de rejeições ao usuário.
+O Security Advisor reportou `auth_leaked_password_protection`: proteção contra senhas comprometidas desabilitada. A recomendação original de ativação fica superada, exclusivamente para a entrega acadêmica, pela DEC-INT-PO-148-001 (alternativa B, D01–D10, homologada em 01/12/2026): manter Supabase Free, sem gastos ou upgrade, aceitar temporariamente o risco residual específico e preservar os demais controles homologados, incluindo senha mínima de oito caracteres. O alerta permanece conhecido e não tecnicamente resolvido. A ativação e os testes específicos do recurso pago não são aplicáveis à alternativa B; os testes dos controles gratuitos permanecem exigíveis. Referências: issue #148 e PR documental #152 (integração à main pendente).
 
 ### Storage e anexos
 
@@ -104,7 +104,7 @@ A migration `20261130231000_defer_attachment_notifications_until_upload.sql` est
 4. Revisar as 27 funções privilegiadas e ajustar somente as que não comprovarem autorização adequada.
 5. Fixar o `search_path` de `block_image_messages` após validar sua definição.
 6. Avaliar grants e necessidade das policies em `private.push_sent` e `private.push_settings`.
-7. Ativar proteção contra senhas vazadas e testar autenticação.
+7. Conforme DEC-INT-PO-148-001, registrar evidência do Advisor e confirmar plano gratuito e ausência de custos; DEV/SQA devem testar os controles de autenticação disponíveis. Não ativar recurso pago nem contratar upgrade. Reavaliar em eventual uso corporativo real.
 8. Executar testes RLS positivos e negativos com pelo menos duas contas distintas, além dos testes de Storage e anexos.
 9. Confirmar build, CI e deploy em ambiente acessível; registrar links e resultados.
 
