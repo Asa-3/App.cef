@@ -6,6 +6,7 @@ import {
   getMessagesSince,
   getVisibleMessageIds,
   deleteMessage,
+  retryPendingMessageStorageCleanup,
   markConversationRead,
   mergeMessages,
   messageFromRow,
@@ -50,6 +51,8 @@ export function useConversationMessages(conversationId: string, targetMessageId?
         setTargetFound(loaded.targetFound);
         messagesRef.current = loaded.messages;
         setMessages(loaded.messages);
+        // A fila é durável no banco; a próxima abertura da conversa retoma jobs com backoff.
+        void retryPendingMessageStorageCleanup().catch(() => undefined);
       })
       .catch((err: unknown) => active && setError(err))
       .finally(() => active && setIsLoading(false));
