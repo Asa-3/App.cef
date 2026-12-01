@@ -3,13 +3,12 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { LoadingState, ErrorState } from '@/components/feedback';
-import { useAuth } from '@/hooks/useAuth';
 import { getGroupInfo, listGroupMembers, updateGroupDetails, leaveGroup, getGroupErrorMessage, validateGroupTitle, type GroupInfo, type GroupMember } from '@/services/groupService';
 import { groupAddMembersPath, conversationPath, ROUTES } from '@/app/routes';
 import { PageFrame, cardStyle, fieldStyle, Notice, mutedStyle } from '../PageFrame';
 
 export function GroupInfoPage() {
-  const {conversationId=''}=useParams(); const navigate=useNavigate(); const {profile}=useAuth();
+  const {conversationId=''}=useParams(); const navigate=useNavigate(); 
   const [info,setInfo]=useState<GroupInfo|null>(null); const [members,setMembers]=useState<GroupMember[]>([]); const [title,setTitle]=useState(''); const [description,setDescription]=useState('');
   const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false); const [error,setError]=useState('');
   async function load(){setLoading(true);setError('');try{const [i,m]=await Promise.all([getGroupInfo(conversationId),listGroupMembers(conversationId)]);setInfo(i);setMembers(m);setTitle(i?.title??'');setDescription(i?.description??'');}catch(e){setError(getGroupErrorMessage(e));}finally{setLoading(false);}}
