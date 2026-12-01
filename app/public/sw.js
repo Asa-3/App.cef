@@ -29,8 +29,8 @@ self.addEventListener('push', (event) => {
         body: String(data.body || 'Nova mensagem').slice(0, 200),
         tag: typeof data.tag === 'string' ? data.tag : 'app-cef',
         renotify: true,
-        icon: '/icon.svg',
-        badge: '/icon.svg',
+        icon: '/icon-192.png',
+        badge: '/badge-96.png',
         data: { url: safeUrl(data.url) },
       });
     })(),
@@ -39,4 +39,19 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = safeUrlֻǱ˞
+  const url = safeUrl(event.notification.data && event.notification.data.url);
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      for (const client of windows) {
+        if (new URL(client.url).origin === self.location.origin) {
+          await client.focus();
+          if ('navigate' in client) await client.navigate(url);
+          return;
+        }
+      }
+      await self.clients.openWindow(url);
+    })(),
+  );
+});
