@@ -94,6 +94,7 @@ export function ProfilePage() {
     event.preventDefault();
     if (!profile) return;
     const errors = validate(profile.fullName, birthDate, phone, bio);
+    delete errors.fullName; // nome oficial é imutável após a conclusão inicial do perfil
     setFieldErrors(errors);
     setFormError(undefined);
     if (Object.keys(errors).length > 0) return;
