@@ -24,9 +24,8 @@ export function ProfilePage() {
   const [isPhotoBusy, setIsPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string>();
 
-  // Edição dos dados
+  // Edição apenas dos campos permitidos após a conclusão inicial do perfil
   const [isEditing, setIsEditing] = useState(false);
-  const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [phone, setPhone] = useState('');
   const [bio, setBio] = useState('');
@@ -38,46 +37,7 @@ export function ProfilePage() {
   const [isLeaving, setIsLeaving] = useState(false);
   const [signOutError, setSignOutError] = useState<string>();
 
-  // Edição rápida só do nome (lápis ao lado do nome)
-  const [isEditingName, setIsEditingName] = useState(false);
-  const [nameDraft, setNameDraft] = useState('');
-  const [nameError, setNameError] = useState<string>();
-  const [isSavingName, setIsSavingName] = useState(false);
-
   const name = profile?.fullName || user?.email || '';
-
-  function startEditingName() {
-    setNameDraft(profile?.fullName ?? '');
-    setNameError(undefined);
-    setSavedMessage(undefined);
-    setIsEditing(false);
-    setIsEditingName(true);
-  }
-
-  async function handleSaveName(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const error = validate(nameDraft, '', '', '').fullName;
-    setNameError(error);
-    if (error || !profile) return;
-
-    setIsSavingName(true);
-    try {
-      // Mantém os outros dados como estão; muda só o nome
-      await updateMyProfile({
-        fullName: nameDraft.trim(),
-        birthDate: profile.birthDate,
-        phone: profile.phone,
-        bio: profile.bio,
-      });
-      await refreshProfile();
-      setIsEditingName(false);
-      setSavedMessage('Nome atualizado!');
-    } catch (err) {
-      setNameError(getProfileErrorMessage(err));
-    } finally {
-      setIsSavingName(false);
-    }
-  }
 
   // Libera a memória da prévia da foto
   useEffect(() => () => {
@@ -121,7 +81,6 @@ export function ProfilePage() {
   }
 
   function startEditing() {
-    setFullName(profile?.fullName ?? '');
     setBirthDate(profile?.birthDate ?? '');
     setPhone(profile?.phone ? formatPhone(profile.phone) : '');
     setBio(profile?.bio ?? '');
@@ -133,7 +92,8 @@ export function ProfilePage() {
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const errors = validate(fullName, birthDate, phone, bio);
+    if (!profile) return;
+    const errors = validate(profile.fullName, birthDate, phone, bio);
     setFieldErrors(errors);
     setFormError(undefined);
     if (Object.keys(errors).length > 0) return;
@@ -141,7 +101,7 @@ export function ProfilePage() {
     setIsSaving(true);
     try {
       await updateMyProfile({
-        fullName: fullName.trim(),
+        fullName: profile.fullName,
         birthDate: birthDate || null,
         phone: phone || null,
         bio: bio.trim() || null,
@@ -201,48 +161,7 @@ export function ProfilePage() {
             aria-hidden="true"
           />
         </div>
-        {isEditingName ? (
-          <form className={styles.nameForm} onSubmit={handleSaveName} noValidate>
-            <input
-              className={styles.nameInput}
-              aria-label="Nome completo"
-              autoComplete="name"
-              autoFocus
-              maxLength={120}
-              value={nameDraft}
-              onChange={(e) => {
-                setNameDraft(e.target.value);
-                if (nameError) setNameError(undefined);
-              }}
-            />
-            {nameError && (
-              <p className={styles.nameError} role="alert">
-                {nameError}
-              </p>
-            )}
-            <div className={styles.nameActions}>
-              <button type="button" className={styles.nameCancel} onClick={() => setIsEditingName(false)} disabled={isSavingName}>
-                Cancelar
-              </button>
-              <button type="submit" className={styles.nameSave} disabled={isSavingName}>
-                {isSavingName ? 'Salvando...' : 'Salvar nome'}
-              </button>
-            </div>
-          </form>
-        ) : (
-          <div className={styles.nameRow}>
-            <h2 className={styles.name}>{name}</h2>
-            <button
-              type="button"
-              className={styles.nameEdit}
-              onClick={startEditingName}
-              disabled={!profile}
-              aria-label="Alterar nome"
-            >
-              ✏️
-            </button>
-          </div>
-        )}
+        <h2 className={styles.name}>{name}</h2>
         {(profile?.jobTitle || profile?.department) && (
           <p className={styles.subtitle}>{[profile?.jobTitle, profile?.department].filter(Boolean).join(' · ')}</p>
         )}
@@ -261,13 +180,6 @@ export function ProfilePage() {
         <form className={styles.card} onSubmit={handleSave} noValidate>
           <h3 className={styles.cardTitle}>Editar meus dados</h3>
           {formError && <Alert variant="error">{formError}</Alert>}
-          <TextField
-            label="Nome completo"
-            autoComplete="name"
-            value={fullName}
-            error={fieldErrors.fullName}
-            onChange={(e) => setFullName(e.target.value)}
-          />
           <TextField
             label="Recado (opcional)"
             placeholder="Ex.: Disponível · Em reunião até 15h"
