@@ -47,8 +47,8 @@ begin
   if p_contact_id is null or p_contact_id = v_me then
     raise exception 'Escolha um colega.' using errcode = '22023';
   end if;
-  if not exists (select 1 from public.profiles where id = p_contact_id) then
-    raise exception 'Colaborador não encontrado.' using errcode = '22023';
+  if not exists (select 1 from public.profiles where id = p_contact_id and is_active) then
+    raise exception 'Colaborador não encontrado ou inativo.' using errcode = '22023';
   end if;
 
   if v_name is null then
