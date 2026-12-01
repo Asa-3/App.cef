@@ -234,7 +234,7 @@ export async function getMessagesAround(
     );
     if (error) throw error;
     return {
-      messages: asMessageRows(data).map(mapMessage).reverse(),
+      messages: asMessageRows(data).map((row) => mapMessage(row)).reverse(),
       targetFound: !targetMessageId,
     };
   }
