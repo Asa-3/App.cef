@@ -108,3 +108,41 @@ grant execute on function public.claim_my_message_storage_cleanup_jobs(integer, 
 
 comment on function public.claim_my_message_storage_cleanup_jobs(integer, uuid) is
   'Claims only cleanup jobs created by the authenticated active user; worker receives object paths, never message content.';
+
+-- Admins who delete their own message still generate the minimum M11 audit event.
+create or replace function public.delete_message(p_message_id uuid)
+returns boolean language plpgsql security definer set search_path = ''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_message public.messages%rowtype;
+  v_is_author boolean;
+  v_is_admin boolean;
+begin
+  if v_user_id is null or not public.is_active_user() then
+    raise exception 'Acesso não permitido.' using errcode = '42501';
+  end if;
+  if p_message_id is null then raise exception 'Mensagem não encontrada.' using errcode = '22023'; end if;
+  select m.* into v_message from public.messages m where m.id = p_message_id for update;
+  if not found then raise exception 'Mensagem não encontrada.' using errcode = 'P0002'; end if;
+  if v_message.deleted_at is not null then return false; end if;
+  v_is_author := v_message.sender_id = v_user_id;
+  v_is_admin := public.is_admin_user()
+    and public.is_conversation_member(v_message.conversation_id)
+    and public.can_read_message(v_message.conversation_id, v_message.created_at);
+  if not v_is_author and not v_is_admin then
+    raise exception 'Acesso não permitido.' using errcode = '42501';
+  end if;
+  update public.messages set deleted_at = now(),
+    attachment_status = case when kind = 'file' then 'expired' else attachment_status end
+  where id = p_message_id;
+  if public.is_admin_user() and (v_is_author or v_is_admin) then
+    insert into public.admin_audit_logs (actor_id, action, target_type, target_id, conversation_id, result, metadata)
+    values (v_user_id, 'message.delete', 'message', v_message.id, v_message.conversation_id, 'success', '{}'::jsonb);
+  end if;
+  return true;
+end;
+$function$;
+revoke all on function public.delete_message(uuid) from public, anon;
+grant execute on function public.delete_message(uuid) to authenticated;
+comment on function public.delete_message(uuid) is 'Soft-deletes a message for all participants. Authors may delete their own messages; administrators must already be active participants for non-author deletion. All administrator deletions, including own messages, are audited without message content.';
