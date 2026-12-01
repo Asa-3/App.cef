@@ -9,7 +9,7 @@ import { useRealtimeMessages } from './useRealtimeMessages';
 export function useConversationList() {
   const [items, setItems] = useState<ConversationSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<unknown>();
+  const [error, setError] = useState<Error | undefined>();
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { user } = useAuth();
   const myIdRef = useRef(user?.id);
@@ -28,7 +28,7 @@ export function useConversationList() {
       setItems(await listMyConversations());
       setError(undefined);
     } catch (err) {
-      if (!silent) setError(err);
+      if (!silent) setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
       if (!silent) setIsLoading(false);
     }
