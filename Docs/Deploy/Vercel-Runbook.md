@@ -107,4 +107,20 @@ O deployment READY observado em 01/12/2026 pode ser candidato de rollback no pai
 | Rollback testado e compatibilidade de dados | Pendente; exige autorização e alvo seguro |
 | Parecer DEV/SQA e aceite PO | Pendente |
 
+
+## 8. Gate de homologação — HOM-MVP-003
+
+A conclusão deste runbook e a entrega operacional permanecem subordinadas à homologação **HOM-MVP-003**. A Issue #92 é uma evidência operacional vinculada a esse gate, mas não substitui o parecer consolidado da homologação. Não declarar HOM-MVP-003 aprovada apenas porque existe Preview READY ou deployment de produção READY.
+
+Rastreabilidade dos quatro critérios de aceite da Issue #92:
+
+| Critério da #92 | Evidência exigida antes do aceite | Estado atual |
+|---|---|---|
+| Preview disponível e funcional para revisão | URL do Preview vinculada ao SHA avaliado, build READY e smoke tests funcionais registrados | Preview READY observado; funcionalidade/smoke tests pendentes |
+| Deploy de produção automatizado a partir da branch definida | Evidência de deploy automático de `main`, commit/URL e verificação pós-deploy | Produção READY observada; confirmar automação e smoke tests no fluxo atual |
+| Secrets não expostos no frontend | Inventário de nomes/escopos e inspeção do bundle/configuração para confirmar ausência de segredos em `VITE_*` | Inventário parcial; validação de escopos e bundle pendente |
+| Rollback documentado e procedimento validado com deployment saudável | Runbook revisado, alvo saudável identificado e teste autorizado com evidência; rollback de dados avaliado separadamente | Procedimento documentado; teste/validação ainda pendentes |
+
+**Responsáveis pelas evidências:** Tech Lead coordena o gate e consolida rastreabilidade; DEV executa e registra validações técnicas de Preview, produção e rollback; SQA revisa os resultados e riscos; PO concede o aceite formal da HOM-MVP-003. A Issue #92 permanece aberta enquanto qualquer critério estiver sem evidência ou enquanto a homologação não tiver parecer formal.
+
 A Issue #92 deve permanecer aberta até que seus quatro critérios de aceite sejam comprovados. Este runbook descreve o procedimento e as evidências disponíveis; não declara homologação operacional, rollback testado ou prontidão integral de produção.
