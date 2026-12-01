@@ -170,7 +170,7 @@ export function NotificationsLayout() {
       const text = isGroup && senderName ? `${senderName}: ${row.body}` : row.body;
 
       const notification = await getNotificationForMessage(row.id).catch(() => null);
-      if (notification) shownNotificationIds.current.add(notification.id);
+      if (notification && isVisible) shownNotificationIds.current.add(notification.id);
       await notify(
         { id: row.id, conversationId: row.conversation_id, title, text, photoPath: conversation?.avatarPath ?? null, isGroup, notificationId: notification?.id ?? null },
         { skipOnMessagesList: true },
@@ -181,7 +181,7 @@ export function NotificationsLayout() {
 
   /** Recupera o aviso persistido mais recente sem criar uma central independente. */
   const restorePersistentNotification = useCallback(async () => {
-    if (!user || restoringNotifications.current || toastRef.current) return;
+    if (!user || document.visibilityState !== 'visible' || restoringNotifications.current || toastRef.current) return;
     restoringNotifications.current = true;
     try {
       await load();
