@@ -40,7 +40,7 @@ As 27 funções expostas ao papel `authenticated` no snapshot anterior à PR tin
 | `is_admin_user()` | Helper de policy/RPC | Confere perfil de `auth.uid()`, ativo e role `admin_ti` | Papel derivado do banco, não de metadata do cliente | vazio; authenticated, sem anon/PUBLIC |
 | `is_app_admin()` | Helper administrativo | Exige `is_active_user()` e registro próprio em `app_admins` | Papel administrativo específico consultado pelo próprio UID | vazio; authenticated, sem anon/PUBLIC |
 | `is_conversation_member(uuid)` | Helper de policy/RPC | Confere membership do próprio `auth.uid()` e `left_at IS NULL` | Não aceita ID de usuário arbitrário; não verifica diretamente estado ativo. As policies consumidoras combinam o helper com `is_active_user()`; chamada RPC direta por conta inativa pode revelar apenas booleano de membership | vazio; authenticated, sem anon/PUBLIC |
-| `leave_group(uuid)` | RPC de grupo; UI em `GroupInfoPage.tsx` | Estado observado antes da PR: exigia apenas identidade e membership próprio. Migration desta PR passa a exigir `is_admin_user()` (conta ativa com role global `admin_ti`), mantendo membership próprio e lock do grupo | Corrige RF-GRP-017/CA-GRP-020: Funcionário não pode sair voluntariamente; botão também fica oculto para perfil colaborador. Admin global continua podendo sair | vazio; authenticated, sem anon/PUBLIC; gate reforçado na migration |
+| `leave_group(uuid)` | RPC de grupo; UI em `GroupInfoPage.tsx` | Migration proposta exige `is_admin_user()` (conta ativa com role global `admin_ti`) e membership próprio. A saída é bloqueada se não houver outro administrador de grupo ativo; nenhum membro recebe papel automaticamente. O lock da conversa serializa tentativas concorrentes | Corrige RF-GRP-017/CA-GRP-020 sem violar RN-GRP-001/RF-GRP-004: Funcionário não sai voluntariamente e nenhum colaborador é promovido implicitamente. Admin global só sai quando outro admin de grupo permanece | vazio; authenticated, sem anon/PUBLIC; migration ainda não aplicada |
 | `mark_conversation_read(uuid)` | RPC de leitura | Exige usuário ativo e membership na conversa; grava leitura para `auth.uid()` | Autoescopo; conversa alheia é rejeitada | vazio; authenticated, sem anon/PUBLIC |
 | `mark_notification_read(uuid)` | RPC de notificação | Exige usuário ativo; UPDATE filtra ID e `recipient_id = auth.uid()` | Impede marcar notificação alheia | vazio; authenticated, sem anon/PUBLIC |
 | `remove_group_member(uuid,uuid)` | RPC de grupo | Exige usuário ativo e administrador do grupo; impede autoexclusão por esse caminho; exige membro ativo | ID do alvo protegido pelo gate de administrador e escopo do grupo | vazio; authenticated, sem anon/PUBLIC |
@@ -68,7 +68,7 @@ Definição observada no banco:
 - Não consulta tabelas, sequences, funções ou objetos de outros schemas.
 - O `proconfig` estava NULL, o que explica o advisor `function_search_path_mutable`.
 
-A primeira migration desta PR fixa `search_path = ''` sem alterar corpo, trigger ou regra de negócio. A segunda restringe `leave_group` a Admin global ativo e revoga as três RPCs do fluxo de solicitações excluído pelo PO. O rollback do search_path restaura o alerta; rollback das restrições de autorização reabre comportamentos fora da baseline e não é recomendado.
+A migration `20261201231528` fixa `search_path = ''` sem alterar corpo, trigger ou regra de negócio; ela **já foi aplicada no Supabase remoto** e o catálogo confirmou `proconfig = {search_path=""}`, removendo o finding `function_search_path_mutable`. A migration `20261201230100` ainda **não foi aplicada**: restringe `leave_group` a Admin global ativo, exige outro administrador de grupo ativo antes da saída (sem promoção automática) e revoga as três RPCs do fluxo de solicitações excluído pelo PO. O rollback do search_path restaura o alerta; rollback das restrições de autorização reabre comportamentos fora da baseline e não é recomendado.
 
 ## 4. Policies permissivas múltiplas
 
@@ -118,7 +118,8 @@ Não é seguro declarar a Issue #146 concluída enquanto esses critérios e a ma
 | Evidência | Resultado |
 |---|---|
 | Supabase project status | ACTIVE_HEALTHY |
-| Security Advisor | 27 SECURITY DEFINER executáveis por authenticated; 1 search_path mutável; 2 tabelas privadas RLS sem policy; leaked password protection disabled |
+| Security Advisor (snapshot anterior) | 27 SECURITY DEFINER executáveis por authenticated; 1 search_path mutável; 2 tabelas privadas RLS sem policy; leaked password protection disabled |
+| Security Advisor após `20261201231528` | Finding `function_search_path_mutable` removido após correção de `block_image_messages`; demais achados permanecem |
 | Catálogo pg_proc | 36 funções SECURITY DEFINER em public; 27 authenticated; 0 anon; 0 PUBLIC |
 | search_path nas 27 | 27/27 vazio |
 | auth.uid() nas 27 | 27/27 presente |
@@ -127,16 +128,17 @@ Não é seguro declarar a Issue #146 concluída enquanto esses critérios e a ma
 | Schema private | sem USAGE/SELECT para anon/authenticated nas duas tabelas |
 | Teste de Auth real | Não executado; configuração não alterada |
 | Teste RLS com duas contas | Pendente SQA #147 |
-| Security Advisor após migration | Pendente: migration ainda não aplicada |
+| Migration `20261201231528` | Aplicada e verificada no Supabase remoto; `block_image_messages.proconfig = {search_path=""}` |
+| Migration `20261201230100` | Não aplicada; aguarda testes e revisão formal |
 | GitHub Actions App CI | Run #227 SUCCESS no HEAD `4ae0fb6`: npm ci, typecheck e build |
 | Vercel Preview | READY para o HEAD `4ae0fb6` (`app-j7ey7go1g-appcef.vercel.app`) |
 
-Nenhuma migration foi aplicada no banco remoto; os grants/policies/dados permanecem inalterados até aprovação e execução controlada. Nenhum upgrade foi solicitado.
+A migration `20261201231528` foi aplicada no banco remoto para fixar `search_path` de `block_image_messages`; nenhum grant, policy, dado, Auth ou Storage foi alterado. A migration `20261201230100` não foi aplicada. Nenhum upgrade foi solicitado.
 
 ## 9. Próximos gates para encerramento
 
 1. Revisão DEV/Tech Lead desta PR e dos dois casos residuais sem gate direto de usuário ativo.
-2. Aplicar migration somente em ambiente de desenvolvimento autorizado e repetir Security Advisor, confirmando desaparecimento do alerta de `block_image_messages`.
+2. Validar a migration `20261201230100` em banco descartável com testes de autorização e concorrência; não reaplicar `20261201231528`, já aplicada no remoto.
 3. SQA executar matriz de testes com pelo menos duas contas, papéis colaborador/admin, não participante, usuário inativo, recursos de terceiros e chamadas RPC diretas.
 4. Concluir matriz M01 por versão normativa única e mapear RF/RN/CA a módulo, papel, operação, RPC/Storage, validação e evidência.
 5. Comprovar configuração Auth e os fluxos username, primeiro acesso, recuperação, sessão única/transferência, bloqueio de 60 s, revogação e limpeza offline.
