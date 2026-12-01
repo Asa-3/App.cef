@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { Avatar } from '@/components/ui/Avatar';
 import { LoadingState, ErrorState } from '@/components/feedback';
@@ -20,7 +20,7 @@ export function ConversationPage() {
   const [sending,setSending]=useState(false);
   const [error,setError]=useState('');
   const fileRef=useRef<HTMLInputElement>(null);
-  async function send(event:React.FormEvent){event.preventDefault();if(!text.trim())return;setSending(true);setError('');try{await chat.send(text);setText('');}catch(e){setError(e instanceof Error?e.message:'Não foi possível enviar.');}finally{setSending(false);}}
+  async function send(event:FormEvent){event.preventDefault();if(!text.trim())return;setSending(true);setError('');try{await chat.send(text);setText('');}catch(e){setError(e instanceof Error?e.message:'Não foi possível enviar.');}finally{setSending(false);}}
   async function sendFile(file?:File){if(!file||!user?.id)return;setSending(true);setError('');try{const mime=file.type||'application/octet-stream';if(mime!=='application/pdf'&&mime!=='image/jpeg')throw new Error('Envie somente PDF ou imagem JPG.');await chat.sendMedia(user.id,{kind:'file',mime,blob:file,name:file.name});}catch(e){setError(e instanceof Error?e.message:'Não foi possível enviar o arquivo.');}finally{setSending(false);if(fileRef.current)fileRef.current.value='';}}
   if(chat.isLoading)return <PageFrame title="Conversa"><LoadingState message="Carregando conversa…"/></PageFrame>;
   if(chat.error||!chat.conversation)return <PageFrame title="Conversa"><ErrorState error={getDataErrorMessage(chat.error)} onRetry={chat.reload}/></PageFrame>;
