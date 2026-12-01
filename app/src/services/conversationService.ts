@@ -237,40 +237,117 @@ const EXTENSIONS: Record<string, string> = {
 };
 
 /**
- * Envia um áudio ou arquivo: primeiro o arquivo vai para o Storage privado
- * (pasta "<conversa>/<quem enviou>/"), depois a mensagem é gravada apontando para ele.
+ * Cria a mensagem que autoriza o upload e envia PDF/JPEG ao bucket privado.
+ * O caminho precisa conter conversa/remetente/mensagem/arquivo para satisfazer a policy.
  */
-export async function sendAttachment(conversationId: string, senderId: string, input: AttachmentInput): Promise<Message> {
+async function sendFileAttachment(
+  conversationId: string,
+  senderId: string,
+  attachment: Extract<AttachmentInput, { kind: 'file' }>,
+  mime: string,
+): Promise<Message> {
+  const extension = attachment.name.split('.').pop()?.toLowerCase();
+  const safeExtension = mime === 'application/pdf' ? 'pdf' : extension === 'jpeg' ? 'jpeg' : 'jpg';
+  const messageId = crypto.randomUUID();
+  const path = `${conversationId}/${senderId}/${messageId}/${crypto.randomUUID()}.${safeExtension}`;
+  const supabase = getSupabase();
+
+  const { data, error } = await withMessageColumns((columns) =>
+    supabase
+      .from('messages')
+      .insert({
+        id: messageId,
+        conversation_id: conversationId,
+        sender_id: senderId,
+        kind: 'file',
+        attachment_path: path,
+        attachment_mime: mime,
+        attachment_size: attachment.blob.size,
+        attachment_name: attachment.name,
+        body: `${FILE_MESSAGE_PREFIX}${attachment.name}`,
+      })
+      .select(columns)
+      .single() as unknown as Promise<QueryResult>,
+  );
+  if (error) throw error;
+  if (!data) throw new Error('O servidor não retornou a mensagem do anexo.');
+
+  const { error: uploadError } = await supabase.storage
+    .from('message-attachments')
+    .upload(path, attachment.blob, {
+      contentType: mime,
+      upsert: false,
+      cacheControl: '31536000',
+    });
+
+  if (uploadError) {
+    const { error: cleanupError } = await supabase.rpc('delete_message', {
+      p_message_id: messageId,
+    });
+    if (cleanupError) {
+      throw new Error('O upload falhou e a mensagem temporária não pôde ser removida. Avise a equipe de TI.');
+    }
+    throw uploadError;
+  }
+
+  return toMessage(data as MessageRow);
+}
+
+/**
+ * Envia áudio pelo bucket legado; PDF/JPEG usam o bucket privado dedicado.
+ * Os limites são validados novamente aqui, mesmo que a interface já os valide.
+ */
+export async function sendAttachment(
+  conversationId: string,
+  senderId: string,
+  input: AttachmentInput,
+): Promise<Message> {
   if (columnLevel < 1) {
     throw new Error('Áudios ainda não foram ativados no servidor. Avise a equipe de TI.');
   }
-  if (input.kind === 'file' && !canSendFiles()) {
-    throw new Error('O envio de arquivos ainda não foi ativado no servidor. Avise a equipe de TI.');
+  if (input.kind === 'file') {
+    if (!canSendFiles()) {
+      throw new Error('O envio de arquivos ainda não foi ativado no servidor. Avise a equipe de TI.');
+    }
+    const mime = input.mime.split(';')[0].trim();
+    const extension = input.name.split('.').pop()?.toLowerCase();
+    const allowedExtensions = mime === 'application/pdf'
+      ? ['pdf']
+      : mime === 'image/jpeg'
+        ? ['jpg', 'jpeg']
+        : [];
+    if (!allowedExtensions.length || !extension || !allowedExtensions.includes(extension)) {
+      throw new Error('Anexe somente arquivos PDF ou JPEG com extensão correspondente ao tipo do arquivo.');
+    }
+    const maxSize = mime === 'application/pdf' ? 50 * 1024 * 1024 : 20 * 1024 * 1024;
+    if (input.blob.size <= 0 || input.blob.size > maxSize) {
+      throw new Error(mime === 'application/pdf'
+        ? 'O PDF deve ter até 50 MiB.'
+        : 'A imagem JPEG deve ter até 20 MiB.');
+    }
+    return sendFileAttachment(conversationId, senderId, input, mime);
   }
+
   const mime = input.mime.split(';')[0].trim();
   const path = `${conversationId}/${senderId}/${crypto.randomUUID()}.${EXTENSIONS[mime] ?? 'bin'}`;
   const supabase = getSupabase();
-
-  // A biblioteca do Supabase usa o tipo gravado no próprio arquivo (e ignora contentType).
-  // Muitos celulares entregam PDF sem tipo ou como "octet-stream", e o servidor recusa:
-  // por isso o arquivo é "carimbado" com o tipo certo antes de subir.
   const body = new Blob([input.blob], { type: mime });
   const upload = await supabase.storage
     .from(CHAT_MEDIA_BUCKET)
     .upload(path, body, { contentType: mime, upsert: false, cacheControl: '31536000' });
   if (upload.error) throw upload.error;
 
-  const details =
-    input.kind === 'file'
-      ? { body: `${FILE_MESSAGE_PREFIX}${input.name}`, attachment_name: input.name }
-      : { body: AUDIO_MESSAGE_BODY, audio_duration_ms: Math.round(input.durationMs) };
-
+  const details = {
+    body: AUDIO_MESSAGE_BODY,
+    audio_duration_ms: Math.round(input.durationMs),
+  };
   const { data, error } = await withMessageColumns((columns) =>
     supabase
       .from('messages')
       .insert({
         conversation_id: conversationId,
-        kind: input.kind,
+        sender_id: senderId,
+        kind: 'audio',
         attachment_path: path,
         attachment_mime: mime,
         attachment_size: input.blob.size,
@@ -297,7 +374,7 @@ export function getSendErrorMessage(error: unknown): string {
     return 'O servidor ainda não aceita este tipo de arquivo. Avise a TI (rodar de novo o script 20261127130000).';
   }
   if (status === '413' || /too large|maximum allowed size|exceeded/i.test(message)) {
-    return 'O arquivo passou do limite de 15 MB.';
+    return 'O arquivo excedeu o limite permitido (PDF: 50 MiB; JPEG: 20 MiB).';
   }
   if (/row-level security/i.test(message) || status === '403') {
     return 'Você não tem permissão para enviar arquivos nesta conversa. Saia e entre de novo; se continuar, avise a TI.';
