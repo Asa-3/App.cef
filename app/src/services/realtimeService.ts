@@ -20,12 +20,19 @@ export type MessageInsertEvent = {
   attachment_name?: string | null; // arquivos JPG/PDF (script 20261127130000)
 };
 
+export type MessageDeletionEvent = {
+  id: string;
+  conversation_id: string;
+  deleted_at: string;
+};
+
 export type ChannelStatus = 'subscribed' | 'error' | 'closed';
 
 type SubscribeOptions = {
   /** Sem conversa = todas as conversas acessíveis (o Supabase filtra pelas regras de acesso). */
   conversationId?: string;
   onInsert: (message: MessageInsertEvent) => void;
+  onDelete: (message: MessageDeletionEvent) => void;
   onStatus: (status: ChannelStatus) => void;
 };
 
@@ -35,7 +42,7 @@ let channelCounter = 0;
  * Assina novas mensagens. Devolve a função que encerra a assinatura;
  * chame-a ao sair da tela (o hook faz isso automaticamente).
  */
-export function subscribeToNewMessages({ conversationId, onInsert, onStatus }: SubscribeOptions): () => void {
+export function subscribeToNewMessages({ conversationId, onInsert, onDelete, onStatus }: SubscribeOptions): () => void {
   const supabase = getSupabase();
   channelCounter += 1;
   const channel: RealtimeChannel = supabase.channel(`mensagens:${conversationId ?? 'todas'}:${channelCounter}`);
@@ -52,6 +59,19 @@ export function subscribeToNewMessages({ conversationId, onInsert, onStatus }: S
       (payload) => {
         const row = payload.new as MessageInsertEvent;
         if (!row.deleted_at) onInsert(row);
+      },
+    )
+    .on(
+      'postgres_changes',
+      {
+        event: 'UPDATE',
+        schema: 'public',
+        table: 'messages',
+        ...(conversationId ? { filter: `conversation_id=eq.${conversationId}` } : {}),
+      },
+      (payload) => {
+        const row = payload.new as MessageDeletionEvent;
+        if (row.deleted_at) onDelete(row);
       },
     )
     .subscribe((status) => {
