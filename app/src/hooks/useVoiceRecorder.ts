@@ -47,7 +47,7 @@ export function useVoiceRecorder(
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const startedAtRef = useRef(0);
-  const timerRef = useRef<ReturnType<typeof setInterval>>();
+  const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const resolveRef = useRef<((audio: RecordedAudio | null) => void) | null>(
     null,
   );
