@@ -278,7 +278,7 @@ export function FileMessage({
   attachment: MessageAttachment;
   isMine: boolean;
 }) {
-  const url = useAvatarUrl(attachment.path, 'chat-media');
+  const url = useAvatarUrl(attachment.path, 'message-attachments');
   const kind = fileKind(attachment.mime, attachment.name);
   const name = attachment.name || (kind === 'pdf' ? 'Documento PDF' : 'Imagem JPG');
   const size = formatFileSize(attachment.size);
