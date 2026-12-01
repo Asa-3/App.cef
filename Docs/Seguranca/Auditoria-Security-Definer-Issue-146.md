@@ -128,7 +128,8 @@ Não é seguro declarar a Issue #146 concluída enquanto esses critérios e a ma
 | Teste de Auth real | Não executado; configuração não alterada |
 | Teste RLS com duas contas | Pendente SQA #147 |
 | Security Advisor após migration | Pendente: migration ainda não aplicada |
-| GitHub Actions App CI | Run #227 SUCCESS no HEAD `4ae0fb6`: npm ci, typecheck e build |\n| Vercel Preview | READY para o HEAD `4ae0fb6` (`app-j7ey7go1g-appcef.vercel.app`) |
+| GitHub Actions App CI | Run #227 SUCCESS no HEAD `4ae0fb6`: npm ci, typecheck e build |
+| Vercel Preview | READY para o HEAD `4ae0fb6` (`app-j7ey7go1g-appcef.vercel.app`) |
 
 Nenhuma migration foi aplicada no banco remoto; os grants/policies/dados permanecem inalterados até aprovação e execução controlada. Nenhum upgrade foi solicitado.
 
