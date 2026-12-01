@@ -325,7 +325,59 @@ export type AttachmentInput = {
   name?: string;
 };
 
-/** Envia áudio ou arquivo pelo Storage privado e grava somente o caminho no banco. */
+/** Envia PDF/JPEG pelo bucket privado após criar a mensagem que autoriza o upload. */
+async function sendFileAttachment(
+  conversationId: string,
+  userId: string,
+  attachment: AttachmentInput,
+  mime: string,
+): Promise<Message> {
+  const extension = mime === 'application/pdf' ? 'pdf' : 'jpg';
+  const messageId = crypto.randomUUID();
+  const path = `${conversationId}/${userId}/${messageId}/${crypto.randomUUID()}.${extension}`;
+  const supabase = getSupabase();
+
+  const { data, error } = await withCompatibleMessageColumns((columns) =>
+    supabase
+      .from('messages')
+      .insert({
+        id: messageId,
+        conversation_id: conversationId,
+        kind: 'file',
+        attachment_path: path,
+        attachment_mime: mime,
+        attachment_size: attachment.blob.size,
+        body: `📎 ${attachment.name}`,
+        attachment_name: attachment.name,
+      })
+      .select(columns)
+      .single() as unknown as Promise<MessageQueryResult>,
+  );
+  if (error) throw error;
+  const row = asMessageRows(data)[0];
+  if (!row) throw new Error('O servidor não retornou a mensagem do anexo.');
+
+  const { error: uploadError } = await supabase.storage
+    .from('message-attachments')
+    .upload(path, attachment.blob, {
+      contentType: mime,
+      upsert: false,
+      cacheControl: '31536000',
+    });
+  if (uploadError) {
+    const { error: cleanupError } = await supabase.rpc('delete_message', {
+      p_message_id: messageId,
+    });
+    if (cleanupError) {
+      throw new Error('O upload falhou e a mensagem temporária não pôde ser removida. Avise a equipe de TI.');
+    }
+    throw uploadError;
+  }
+
+  return mapMessage(row);
+}
+
+/** Envia áudio pelo bucket legado; arquivos PDF/JPEG usam o bucket privado dedicado. */
 export async function sendAttachment(
   conversationId: string,
   userId: string,
@@ -357,11 +409,10 @@ export async function sendAttachment(
         ? 'O PDF deve ter até 50 MiB.'
         : 'A imagem JPEG deve ter até 20 MiB.');
     }
+    return sendFileAttachment(conversationId, userId, attachment, mime);
   }
-  const bucket = attachment.kind === 'file' ? 'message-attachments' : 'chat-media';
+
   const extensions: Record<string, string> = {
-    'image/jpeg': 'jpg',
-    'application/pdf': 'pdf',
     'audio/webm': 'webm',
     'audio/ogg': 'ogg',
     'audio/mp4': 'm4a',
@@ -371,7 +422,7 @@ export async function sendAttachment(
   const path = `${conversationId}/${userId}/${crypto.randomUUID()}.${extensions[mime] ?? 'bin'}`;
   const supabase = getSupabase();
   const { error: uploadError } = await supabase.storage
-    .from(bucket)
+    .from('chat-media')
     .upload(path, attachment.blob, {
       contentType: mime,
       upsert: false,
@@ -379,27 +430,17 @@ export async function sendAttachment(
     });
   if (uploadError) throw uploadError;
 
-  const metadata =
-    attachment.kind === 'file'
-      ? {
-          body: `📎 ${attachment.name ?? 'Arquivo'}`,
-          attachment_name: attachment.name ?? 'Arquivo',
-        }
-      : {
-          body: '🎤 Áudio',
-          audio_duration_ms: Math.round(attachment.durationMs ?? 0),
-        };
-
   const { data, error } = await withCompatibleMessageColumns((columns) =>
     supabase
       .from('messages')
       .insert({
         conversation_id: conversationId,
-        kind: attachment.kind,
+        kind: 'audio',
         attachment_path: path,
         attachment_mime: mime,
         attachment_size: attachment.blob.size,
-        ...metadata,
+        body: '🎤 Áudio',
+        audio_duration_ms: Math.round(attachment.durationMs ?? 0),
       })
       .select(columns)
       .single() as unknown as Promise<MessageQueryResult>,
