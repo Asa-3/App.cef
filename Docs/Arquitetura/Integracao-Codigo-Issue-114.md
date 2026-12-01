@@ -96,3 +96,11 @@ Há **dois conjuntos** de migrations, mantidos separados para não alterar a ord
 3. Testes automatizados e execução dos cenários do MVP-07: não existem.
 4. Ajuste do Root Directory na Vercel e validação do Preview: etapa de liberação separada.
 5. Fechar ou arquivar o PR #119 e o #116 como superados, por decisão da equipe.
+
+## 9. Atualização — issue #117 (01/12/2026)
+
+- **Commit de integração do PR #127:** `d7e024227451e529480899267891f105cf456222` (merge em `main`).
+- **Testes dos fluxos:** o roteiro está em [`app/docs/CHECKLIST-TESTES.md`](../../app/docs/CHECKLIST-TESTES.md), com 47 casos. **Ainda não foi executado**; os resultados devem ser registrados pelo SQA na #117.
+- **Compatibilidade com o banco:** o script só de leitura está em [`app/supabase/ti_conferencia_compatibilidade.sql`](../../app/supabase/ti_conferencia_compatibilidade.sql). **O resultado deve ser anexado à #117**; até lá, a compatibilidade não é declarada.
+- **Anexos:** em 30/11/2026, `20261130140000_corrigir_abrir_arquivos.sql` foi executado no Supabase. A tabela de diagnóstico mostrou os 5 últimos arquivos (4 PDF e 1 JPG) com `existe_no_espaco = true` e `quem_enviou_consegue_abrir = true`, sem erros.
+- **Vercel Preview com Root Directory `app`:** pendente. Precisa de um token de acesso e do fim do limite diário de builds do plano gratuito.
