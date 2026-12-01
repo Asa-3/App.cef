@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { LoadingState, EmptyState, ErrorState } from '@/components/feedback';
+import { LoadingState, ErrorState } from '@/components/feedback';
 import { useAsync } from '@/hooks/useAsync';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { search, getDataErrorMessage, SEARCH_MIN_LENGTH } from '@/services/searchService';
