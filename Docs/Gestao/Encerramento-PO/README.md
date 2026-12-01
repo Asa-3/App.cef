@@ -1,4 +1,7 @@
 # IDX-PO-001 — Índice geral da documentação
+
+> **DEC-DESC-120-001 (01/12/2026):** retirar a issue #120 das pendências, responsabilidades e dependências ativas, inclusive MS-03 e HOM-MVP-002/003. Preservar a #121, segurança homologada e demais dependências; nenhum critério técnico é dispensado. As referências originais ficam mantidas como histórico e superadas exclusivamente quanto à vigência da #120.
+
 Versão 1.0.0 | 30/11/2026 | App.cef — UNIFACS | Homologado academicamente — DEC-HOM-PO-001 D01–D44
 
 Referência normativa: [Baseline v2.0.0](../../Engenharia-de-Requisitos/Baseline_v2.0.0.md). Os registros históricos permanecem intactos; decisões posteriores aprovadas esclarecem os pontos abrangidos, sem alteração normativa implícita.
