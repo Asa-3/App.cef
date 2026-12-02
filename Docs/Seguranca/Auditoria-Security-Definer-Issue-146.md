@@ -68,7 +68,7 @@ Definição observada no banco:
 - Não consulta tabelas, sequences, funções ou objetos de outros schemas.
 - O `proconfig` estava NULL, o que explica o advisor `function_search_path_mutable`.
 
-A migration `20261201231528` fixa `search_path = ''` sem alterar corpo, trigger ou regra de negócio; ela **já foi aplicada no Supabase remoto** e o catálogo confirmou `proconfig = {search_path=""}`, removendo o finding `function_search_path_mutable`. A migration `20261202002000` ainda **não foi aplicada**: restringe `leave_group` a Admin global ativo, exige outro administrador de grupo ativo antes da saída (sem promoção automática) e revoga as três RPCs do fluxo de solicitações excluído pelo PO. O rollback do search_path restaura o alerta; rollback das restrições de autorização reabre comportamentos fora da baseline e não é recomendado.
+A migration `20261201231528` fixa `search_path = ''` sem alterar corpo, trigger ou regra de negócio; ela **já foi aplicada no Supabase remoto** e o catálogo confirmou `proconfig = {search_path=""}`, removendo o finding `function_search_path_mutable`. A migration `20261202001700` ainda **não foi aplicada**: restringe `leave_group` a Admin global ativo, exige outro administrador de grupo ativo antes da saída (sem promoção automática) e revoga as três RPCs do fluxo de solicitações excluído pelo PO. O rollback do search_path restaura o alerta; rollback das restrições de autorização reabre comportamentos fora da baseline e não é recomendado.
 
 ## 4. Policies permissivas múltiplas
 
@@ -129,16 +129,16 @@ Não é seguro declarar a Issue #146 concluída enquanto esses critérios e a ma
 | Teste de Auth real | Não executado; configuração não alterada |
 | Testes RLS/Auth/Storage da #147 | CT-01 a CT-09 reportados como APROVADOS pelo SQA; #147 reaberta pelo PO para 12 achados residuais, evidências e rastreabilidade complementar |
 | Migration `20261201231528` | Aplicada e verificada no Supabase remoto; `block_image_messages.proconfig = {search_path=""}` |
-| Migration `20261202002000` | Não aplicada; aguarda testes e revisão formal |
+| Migration `20261202001700` | Não aplicada; aguarda testes e revisão formal |
 | GitHub Actions App CI | PR informa run #232 SUCCESS para npm ci, typecheck e build; confirmar novo HEAD após próximas alterações |
 | Vercel Preview | Preview anterior READY; deployments posteriores limitados pelo teto diário do plano Free, sem falha de build comprovada |
 
-A migration `20261201231528` foi aplicada no banco remoto para fixar `search_path` de `block_image_messages`; nenhum grant, policy, dado, Auth ou Storage foi alterado. A migration `20261202002000` não foi aplicada. Nenhum upgrade foi solicitado.
+A migration `20261201231528` foi aplicada no banco remoto para fixar `search_path` de `block_image_messages`; nenhum grant, policy, dado, Auth ou Storage foi alterado. A migration `20261202001700` não foi aplicada. Nenhum upgrade foi solicitado.
 
 ## 9. Próximos gates para encerramento
 
 1. Revisão DEV/Tech Lead desta PR e dos dois casos residuais sem gate direto de usuário ativo.
-2. Validar a migration `20261202002000` em banco descartável com testes de autorização e concorrência; não reaplicar `20261201231528`, já aplicada no remoto.
+2. Validar a migration `20261202001700` em banco descartável com testes de autorização e concorrência; não reaplicar `20261201231528`, já aplicada no remoto.
 3. SQA complementar a #147: anexar evidências sanitizadas por CT, ambiente/versão/commit, papéis e resultados esperados/observados; tratar os 12 achados AUD-PO-147-001 e delimitar o parecer.
 4. Concluir matriz M01 por versão normativa única e mapear RF/RN/CA a módulo, papel, operação, RPC/Storage, validação e evidência.
 5. Comprovar configuração Auth e os fluxos username, primeiro acesso, recuperação, sessão única/transferência, bloqueio de 60 s, revogação e limpeza offline.
@@ -149,17 +149,17 @@ A migration `20261201231528` foi aplicada no banco remoto para fixar `search_pat
 
 ## Revalidação complementar — 02/12/2026 00:14 UTC
 
-- A migration `20261202002000` foi atualizada na branch para remover a promoção automática. Agora exige outro administrador de grupo ativo antes de permitir a saída; se não existir, lança erro `23514` e mantém o último administrador no grupo. O lock da conversa serializa tentativas concorrentes. A migration continua não aplicada no projeto remoto.
+- A migration `20261202001700` foi atualizada na branch para remover a promoção automática. Agora exige outro administrador de grupo ativo antes de permitir a saída; se não existir, lança erro `23514` e mantém o último administrador no grupo. O lock da conversa serializa tentativas concorrentes. A migration continua não aplicada no projeto remoto.
 - O PO renovou a aprovação de domínio para a regra corrigida, mas explicitou que isso não autoriza merge, aplicação SQL, deploy ou encerramento; testes isolados, Auth real e revisões TL/SQA continuam necessários.
 - O parecer SQA da #147 preserva CT-01..CT-09 como aprovados, porém a issue foi reaberta para tratar AUD-PO-147-001 (12 achados) e CA-147-001..012: evidências por caso, ambiente/versão/commit, matriz por papel com resultados esperados/observados, CT-09 com identificação precisa das correções e rastreabilidade M01/PROT-148-004.
 - Security Advisor consultado novamente em 02/12/2026 00:14 UTC: 27 SECURITY DEFINER executáveis por `authenticated`; duas tabelas privadas RLS sem policies; leaked password protection desabilitada por decisão temporária do PO. O finding `function_search_path_mutable` não aparece mais. A migration de autorização ainda não aplicada, portanto as três RPCs permanecem no catálogo/grants atuais.
-- Histórico de migrations remoto: 17 versões, incluindo `20261201231528`; não 16. A nova migration `20261202002000` ainda não consta do histórico.
+- Histórico de migrations remoto: 17 versões, incluindo `20261201231528`; não 16. A nova migration `20261202001700` ainda não consta do histórico.
 
 **Status:** a correção de `leave_group` e a atualização documental estão na branch da PR #158; os testes SQL isolados, validação efetiva de Auth, complementação SQA e aprovação formal permanecem como gates. Nenhuma alteração foi aplicada ao banco remoto nesta revalidação.
 
 
 ## Nota de risco do estado remoto — 02/12/2026 00:17 UTC
 
-Consulta read-only a `pg_get_functiondef('public.leave_group(uuid)'::regprocedure)` no projeto remoto confirmou que a função atualmente implantada ainda contém o comportamento anterior: permite a saída com base apenas na identidade/membership e promove automaticamente o membro mais antigo a `role = 'admin'` quando o último administrador sai. A migration corrigida `20261202002000` ainda não foi aplicada e não consta no histórico remoto. Portanto, a correção está somente na branch da PR #158; o comportamento remoto permanece inalterado até validação em ambiente descartável, aprovação formal e implantação controlada. Não executar a migration em produção nesta etapa.
+Consulta read-only a `pg_get_functiondef('public.leave_group(uuid)'::regprocedure)` no projeto remoto confirmou que a função atualmente implantada ainda contém o comportamento anterior: permite a saída com base apenas na identidade/membership e promove automaticamente o membro mais antigo a `role = 'admin'` quando o último administrador sai. A migration corrigida `20261202001700` ainda não foi aplicada e não consta no histórico remoto. Portanto, a correção está somente na branch da PR #158; o comportamento remoto permanece inalterado até validação em ambiente descartável, aprovação formal e implantação controlada. Não executar a migration em produção nesta etapa.
 
 No HEAD `019f784f8a9f35abaa39d3f598557ddf3c01646d`, App CI run #235 concluiu SUCCESS e o status Vercel passou a SUCCESS. Esses checks não executam testes SQL/Auth nem substituem a aprovação SQA.
