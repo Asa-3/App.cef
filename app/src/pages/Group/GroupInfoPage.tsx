@@ -54,7 +54,7 @@ async function loadGroup(conversationId: string) {
 export function GroupInfoPage() {
   const { conversationId = '' } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const { data, error, isLoading, reload } = useAsync(() => loadGroup(conversationId), [conversationId]);
   const namedMembers = useNamedPeople(data?.members);
 
@@ -104,7 +104,6 @@ export function GroupInfoPage() {
     const members = namedMembers ?? data.members;
     const me = members.find((member) => member.userId === user?.id);
     const isAdmin = me?.role === 'admin';
-    const adminCount = members.filter((member) => member.role === 'admin').length;
 
     function startEditing() {
       setNewTitle(info.title);
@@ -153,9 +152,7 @@ export function GroupInfoPage() {
 
     function handleLeave() {
       const warning =
-        isAdmin && adminCount === 1 && members.length > 1
-          ? 'Você é o único administrador. Ao sair, o participante mais antigo vira administrador. Sair do grupo?'
-          : 'Sair do grupo? Você deixa de ver as mensagens dele.';
+        'Sua saída só será permitida se o grupo continuar com outro Administrador global ativo. Se você for o último, o servidor bloqueará a operação. Sair do grupo?';
       if (!window.confirm(warning)) return;
       void run('leave', () => leaveGroup(conversationId), () => navigate(ROUTES.messages, { replace: true }));
     }
@@ -347,9 +344,11 @@ export function GroupInfoPage() {
           </ul>
         </section>
 
-        <button type="button" className={styles.leaveButton} onClick={handleLeave} disabled={busy !== null}>
-          {busy === 'leave' ? 'Saindo...' : '🚪 Sair do grupo'}
-        </button>
+        {profile?.role === 'admin_ti' && me && (
+          <button type="button" className={styles.leaveButton} onClick={handleLeave} disabled={busy !== null}>
+            {busy === 'leave' ? 'Saindo...' : '🚪 Sair do grupo'}
+          </button>
+        )}
       </>
     );
   }
