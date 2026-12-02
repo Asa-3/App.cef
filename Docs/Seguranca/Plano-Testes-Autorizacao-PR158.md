@@ -3,17 +3,17 @@
 **Issues:** #90, #146, #147 e #148  
 **Branch:** `backend/issue-146-security-audit`  
 **Estado:** plano preparado; **nenhum teste deste documento foi executado**.  
-**Ambiente obrigatório:** banco Supabase local/descartável ou projeto de desenvolvimento isolado, nunca produção.  
+**Ambiente obrigatório:** projeto Supabase descartável online ou branch de desenvolvimento Supabase, nunca produção e nunca ambiente local/on-premises.  
 **Dados:** contas e IDs sintéticos, sem senhas reais ou dados pessoais.
 
 ## 1. Preparação e evidências obrigatórias
 
-1. Criar um ambiente descartável a partir das migrations aprovadas e registrar projeto/ambiente, versão do PostgreSQL, branch, commit exato e versões de migrations.
+1. Criar um projeto Supabase descartável online a partir das migrations aprovadas e registrar projeto/ambiente, versão do PostgreSQL, branch, commit exato e versões de migrations.
 2. Criar contas sintéticas: colaborador ativo, administrador global ativo, administrador de grupo sem papel global, usuário inativo e usuário sem participação no grupo.
 3. Criar um grupo de teste com dois administradores de grupo ativos, outro grupo com somente um administrador, e uma conversa direta para validar rejeição de tipo incorreto.
 4. Registrar os UUIDs fictícios dos perfis, grupos e memberships na matriz SQA; nunca registrar tokens JWT, senhas ou dados pessoais.
 5. Aplicar a migration `20261202001700` somente nesse ambiente descartável. Não reaplicar `20261201231528`, já aplicada no Supabase remoto.
-6. Executar cada chamada com JWT de teste do usuário correspondente, ou simular claims localmente com `SET LOCAL ROLE authenticated` e `request.jwt.claim.sub` em transação isolada.
+6. Executar cada chamada com JWT de teste do usuário correspondente, ou simular claims em transação isolada no projeto Supabase descartável, com `SET LOCAL ROLE authenticated` e `request.jwt.claim.sub`.
 7. Para cada caso, registrar esperado, observado, SQLSTATE/status HTTP, commit, ambiente, evidência sanitizada e responsável.
 
 ## 2. Matriz — `leave_group(uuid)`
