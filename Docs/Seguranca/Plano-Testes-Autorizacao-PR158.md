@@ -12,7 +12,7 @@
 2. Criar contas sintéticas: colaborador ativo, administrador global ativo, administrador de grupo sem papel global, usuário inativo e usuário sem participação no grupo.
 3. Criar um grupo de teste com dois administradores de grupo ativos, outro grupo com somente um administrador, e uma conversa direta para validar rejeição de tipo incorreto.
 4. Registrar os UUIDs fictícios dos perfis, grupos e memberships na matriz SQA; nunca registrar tokens JWT, senhas ou dados pessoais.
-5. Aplicar a migration `20261202002000` somente nesse ambiente descartável. Não reaplicar `20261201231528`, já aplicada no Supabase remoto.
+5. Aplicar a migration `20261202001700` somente nesse ambiente descartável. Não reaplicar `20261201231528`, já aplicada no Supabase remoto.
 6. Executar cada chamada com JWT de teste do usuário correspondente, ou simular claims localmente com `SET LOCAL ROLE authenticated` e `request.jwt.claim.sub` em transação isolada.
 7. Para cada caso, registrar esperado, observado, SQLSTATE/status HTTP, commit, ambiente, evidência sanitizada e responsável.
 
@@ -80,7 +80,7 @@ Executar no servidor Supabase Auth, além da validação do frontend, em contas 
 
 ## 6. Restrições
 
-- Não aplicar `20261202002000` em produção.
+- Não aplicar `20261202001700` em produção.
 - Não reaplicar `20261201231528`, já registrada no histórico remoto.
 - Não usar contas, senhas, tokens ou anexos reais.
 - Não promover usuários nem alterar regras de domínio durante o teste.
