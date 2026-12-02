@@ -21,7 +21,7 @@ begin
        and p.role is distinct from 'admin_ti';
   end if;
 end;
-$;
+$$;
 
 -- Replace the legacy audit policy with the approved admin_ti authorization function.
 do $$
@@ -34,7 +34,7 @@ begin
     execute 'grant select on table public.profile_name_changes to authenticated';
   end if;
 end;
-$;
+$$;
 
 drop function if exists public.is_app_admin();
 
@@ -76,7 +76,7 @@ begin
       'Best available actor-name snapshot at reconciliation time; changed_by UUID remains the stable historical identifier.';
   end if;
 end;
-$;
+$$;
 
 -- Remove the now-redundant app_admins registry only after its active users have
 -- been reconciled to profiles.role = admin_ti. Historical name-change rows remain.
