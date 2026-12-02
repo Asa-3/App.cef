@@ -4,6 +4,9 @@ import {
   getMessageById,
   getMessagesAround,
   getMessagesSince,
+  getVisibleMessageIds,
+  deleteMessage,
+  retryPendingMessageStorageCleanup,
   markConversationRead,
   mergeMessages,
   messageFromRow,
@@ -11,7 +14,7 @@ import {
   sendMessage,
   type AttachmentInput,
 } from '@/services/conversationService';
-import type { MessageInsertEvent } from '@/services/realtimeService';
+import type { MessageDeletionEvent, MessageInsertEvent } from '@/services/realtimeService';
 import type { Conversation, Message } from '@/types';
 import { useRealtimeMessages } from './useRealtimeMessages';
 
@@ -48,6 +51,8 @@ export function useConversationMessages(conversationId: string, targetMessageId?
         setTargetFound(loaded.targetFound);
         messagesRef.current = loaded.messages;
         setMessages(loaded.messages);
+        // A fila é durável no banco; a próxima abertura da conversa retoma jobs com backoff.
+        void retryPendingMessageStorageCleanup().catch(() => undefined);
       })
       .catch((err: unknown) => active && setError(err))
       .finally(() => active && setIsLoading(false));
@@ -72,12 +77,40 @@ export function useConversationMessages(conversationId: string, targetMessageId?
     [applyMessages],
   );
 
+  const handleDeleteEvent = useCallback((row: MessageDeletionEvent) => {
+    setMessages((current) => {
+      const next = current.filter((message) => message.id !== row.id);
+      messagesRef.current = next;
+      return next;
+    });
+  }, []);
+
+  const removeMessage = useCallback(async (messageId: string) => {
+    const result = await deleteMessage(messageId);
+    // A RPC confirma a exclusão lógica; mesmo se a limpeza do Storage falhar,
+    // não mantemos a mensagem visível como se ainda estivesse ativa.
+    handleDeleteEvent({ id: messageId, conversation_id: conversationId, deleted_at: new Date().toISOString() });
+    return result;
+  }, [conversationId, handleDeleteEvent]);
+
   const handleResync = useCallback(() => {
-    const last = messagesRef.current.at(-1);
-    getMessagesSince(conversationId, last?.createdAt ?? null)
-      .then(applyMessages)
+    const current = messagesRef.current;
+    const last = current.at(-1);
+    Promise.all([
+      getMessagesSince(conversationId, last?.createdAt ?? null),
+      getVisibleMessageIds(conversationId, current.map((message) => message.id)),
+    ])
+      .then(([incoming, visibleIds]) => {
+        const visible = new Set(visibleIds);
+        setMessages((existing) => {
+          const retained = existing.filter((message) => visible.has(message.id));
+          const next = mergeMessages(retained, incoming);
+          messagesRef.current = next;
+          return next;
+        });
+      })
       .catch(() => undefined); // o aviso de conexão já informa o usuário
-  }, [conversationId, applyMessages]);
+  }, [conversationId]);
 
   // Marcar como lida: ao abrir, ao chegar mensagem com a tela visível e ao voltar para o app.
   // Vários eventos seguidos viram uma única chamada. Falha aqui não atrapalha a conversa
@@ -127,6 +160,7 @@ export function useConversationMessages(conversationId: string, targetMessageId?
     conversationId,
     enabled: isReady,
     onInsert: handleInsertAndRead,
+    onDelete: handleDeleteEvent,
     onResync: handleResyncAndRead,
   });
 
@@ -151,5 +185,5 @@ export function useConversationMessages(conversationId: string, targetMessageId?
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
-  return { conversation, messages, targetFound, isLoading, error, reload, send, sendMedia, connectionStatus };
+  return { conversation, messages, targetFound, isLoading, error, reload, send, sendMedia, removeMessage, connectionStatus };
 }

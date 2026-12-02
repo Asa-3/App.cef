@@ -186,6 +186,67 @@ export async function getMessagesAround(conversationId: string, targetMessageId?
 }
 
 /**
+ * Exclui uma mensagem para todos os participantes. A autorização definitiva é aplicada
+ * pela RPC; o frontend nunca decide permissões administrativas sozinho.
+ *
+ * O Storage é limpo após a exclusão lógica. Se a API falhar, a mensagem já estará
+ * inacessível pelo RLS e o resultado sinaliza a limpeza pendente para acompanhamento.
+ */
+export type DeleteMessageResult = {
+  deleted: boolean;
+  storageCleanupPending: boolean;
+};
+
+export async function deleteMessage(messageId: string): Promise<DeleteMessageResult> {
+  const supabase = getSupabase();
+  const { data: message, error: readError } = await supabase
+    .from('messages')
+    .select('id, kind, attachment_path')
+    .eq('id', messageId)
+    .maybeSingle<{ id: string; kind: string | null; attachment_path: string | null }>();
+  if (readError) throw readError;
+
+  const { data: deleted, error: deleteError } = await supabase.rpc('delete_message', {
+    p_message_id: messageId,
+  });
+  if (deleteError) throw deleteError;
+
+  // A RPC registra a limpeza na mesma transação do soft-delete. O worker usa
+  // service role apenas no servidor e reserva jobs do próprio usuário autenticado.
+  if (message?.attachment_path || !deleted) {
+    const { data: cleanup, error: cleanupError } = await supabase.functions.invoke(
+      'process-message-storage-cleanup',
+      { body: { messageId } },
+    );
+    return {
+      deleted: Boolean(deleted),
+      storageCleanupPending: Boolean(cleanupError || Number(cleanup?.pending ?? 0) > 0 || Number(cleanup?.failed ?? 0) > 0),
+    };
+  }
+  return { deleted: Boolean(deleted), storageCleanupPending: false };
+}
+
+/** Tenta novamente jobs duráveis do usuário ao entrar/retomar uma conversa. */
+export async function retryPendingMessageStorageCleanup(): Promise<void> {
+  const { error } = await getSupabase().functions.invoke('process-message-storage-cleanup', {
+    body: {},
+  });
+  if (error) throw error;
+}
+
+/** IDs ainda visíveis pelo usuário; RLS omite mensagens excluídas. */
+export async function getVisibleMessageIds(conversationId: string, ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await getSupabase()
+    .from('messages')
+    .select('id')
+    .eq('conversation_id', conversationId)
+    .in('id', ids);
+  if (error) throw error;
+  return ((data ?? []) as Array<{ id: string }>).map((row) => row.id);
+}
+
+/**
  * Mensagens a partir de uma data (inclusive), para recuperar o que chegou enquanto
  * a conexão em tempo real estava caída. Repetições são removidas por mergeMessages.
  */
