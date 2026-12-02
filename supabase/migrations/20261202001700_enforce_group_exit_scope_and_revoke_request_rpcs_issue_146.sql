@@ -31,7 +31,7 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1
     FROM public.conversation_members m
-    JOIN public.profiles p ON p.id = m.user_id AND p.is_active
+    JOIN public.profiles p ON p.id = m.user_id AND p.is_active AND p.role = 'admin_ti'
     WHERE m.conversation_id = p_conversation_id
       AND m.left_at IS NULL
       AND m.user_id <> v_me
