@@ -74,7 +74,7 @@ export function ResetPasswordPage() {
         label="Nova senha"
         type="password"
         autoComplete="new-password"
-        hint={`Mínimo de ${PASSWORD_MIN_LENGTH} caracteres, com letras e números.`}
+        hint={`Mínimo de ${PASSWORD_MIN_LENGTH} caracteres.`}
         value={password}
         error={fieldErrors.password}
         onChange={(e) => {
