@@ -22,7 +22,7 @@
 
 Os 9 `SECURITY DEFINER` restantes não são executáveis por `authenticated` nem por `anon`; seus grants observados são restritos a `postgres` e/ou `service_role`. Incluem funções de trigger/auditoria, criação de perfil e rotinas internas de push. Não foram revogados grants em lote.
 
-As 27 funções expostas ao papel `authenticated` no snapshot anterior à PR tinham grants observados para `postgres`, `authenticated` e `service_role`; não tinham grants para `anon` nem `PUBLIC`. A migration desta PR revoga o acesso de cliente a três RPCs de solicitação fora do escopo vigente, reduzindo a lista esperada de 27 para 24 funções executáveis por `authenticated` após aplicação. `leave_group` permanece executável, mas exige que o chamador seja Admin global ativo e membro; para permitir sua saída, também exige outro administrador de grupo ativo cujo perfil esteja ativo e tenha papel global `admin_ti`.
+As 27 funções expostas ao papel `authenticated` no snapshot anterior à PR tinham grants observados para `postgres`, `authenticated` e `service_role`; não tinham grants para `anon` nem `PUBLIC`. A migration desta PR revoga o acesso de cliente a três RPCs de solicitação fora do escopo vigente, reduzindo a lista de 27 para 24 funções executáveis por `authenticated` quando considerada isoladamente. Com a migration da #117, que remove `admin_update_colleague_name()` e `is_app_admin()`, a expectativa combinada passa a 22 funções. `leave_group` permanece executável, mas exige que o chamador seja Admin global ativo e membro; para permitir sua saída, também exige outro administrador de grupo ativo cujo perfil esteja ativo e tenha papel global `admin_ti`.
 
 ## 2. Matriz individual das 27 funções
 
