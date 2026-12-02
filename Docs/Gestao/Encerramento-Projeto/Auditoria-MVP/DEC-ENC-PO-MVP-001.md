@@ -1,0 +1,5 @@
+# Registro de decisão e encerramento reconstruído
+
+> RECONSTRUÍDO em 02/12/2026 por autorização do PO. Não é reprodução literal dos originais não recuperados; não constitui nova homologação técnica ou operacional. Baseline v2.0.0 preservada; v2.4.0 Adendo 27 candidato; 60 PBIs, 12 épicos, 155 RF, 12 RNF, 412 CEN oficiais, 19 CON, 865 elementos (805 MVP/60 postergados), 143 RF/RNF obrigatórios; M09 e RF-SINC-014 postergados. RPO geral 24h, específico zero para efeitos críticos confirmados e registrados, RTO 30min, disponibilidade 99,9%, auditoria 1 ano. Prazo 10/12/2026. Preservar decisões e ressalvas anteriores; nenhuma mudança normativa, gasto, upgrade, SQL, deploy ou fechamento automático.
+
+DEC-INT-PO-MVP-001, DEC-ENC-PO-MVP-001, DEC-ENC-PO-RNF-001, DEC-FIN-PO-110-001 e DEC-AMB-PO-001: referências históricas, redações integrais não recuperadas. Autorização atual: reconstruir, conferir e publicar pacote documental. Não reproduzir deliberações D01–D18 como texto original sem fonte. Não declarar encerramento operacional. Revisão independente e integração via PR protegida.

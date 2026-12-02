@@ -1,0 +1,5 @@
+# Relatório de homologação reconstruído
+
+> RECONSTRUÍDO em 02/12/2026 por autorização do PO. Não é reprodução literal dos originais não recuperados; não constitui nova homologação técnica ou operacional. Baseline v2.0.0 preservada; v2.4.0 Adendo 27 candidato; 60 PBIs, 12 épicos, 155 RF, 12 RNF, 412 CEN oficiais, 19 CON, 865 elementos (805 MVP/60 postergados), 143 RF/RNF obrigatórios; M09 e RF-SINC-014 postergados. RPO geral 24h, específico zero para efeitos críticos confirmados e registrados, RTO 30min, disponibilidade 99,9%, auditoria 1 ano. Prazo 10/12/2026. Preservar decisões e ressalvas anteriores; nenhuma mudança normativa, gasto, upgrade, SQL, deploy ou fechamento automático.
+
+Aceite documental prévio preservado. Aceite funcional exige CA e evidências por PBI; aceite técnico exige revisão, CI, segurança e testes; operacional exige gates HOM-MVP-002/003 e manifestação competente. Nenhum novo aceite concedido por este documento. #96: postergação mantida; encerramento documental anterior deve ser conferido na issue, sem fechamento automático. #120: descarte controlado preservado, sem dispensar #121 ou segurança.
