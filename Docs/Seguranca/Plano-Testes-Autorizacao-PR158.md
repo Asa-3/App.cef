@@ -25,16 +25,16 @@
 | LG-03 | `admin_ti` ativo, não membro | Grupo existente | Chamar RPC | Negado com `42501`; nenhuma linha alterada |
 | LG-04 | Admin de grupo sem `admin_ti` | Membro e admin local | Chamar RPC | Negado com `42501`; papel local não substitui papel global |
 | LG-05 | `admin_ti` inativo | Membership existente | Chamar RPC | Negado com `42501`; perfil inativo não sai |
-| LG-06 | `admin_ti` ativo e membro | Outro admin de grupo ativo, com perfil ativo | Chamar RPC | Sucesso; somente o próprio membership recebe `left_at` e role `member` |
+| LG-06 | `admin_ti` ativo e membro | Outro admin de grupo ativo, com perfil ativo e papel global `admin_ti` | Chamar RPC | Sucesso; somente o próprio membership recebe `left_at` e role `member` |
 | LG-07 | `admin_ti` ativo e único admin do grupo | Nenhum outro admin de grupo ativo | Chamar RPC | Negado com `23514`; mantém membership e papel |
 | LG-08 | `admin_ti` ativo e membro | ID aponta para conversa direta, não grupo | Chamar RPC | Negado com `42501`; nenhuma alteração |
-| LG-09 | Dois admins globais que são os dois últimos admins do grupo | Duas sessões/conexões concorrentes | Ambos tentam sair simultaneamente | No máximo uma saída pode concluir; a segunda deve falhar após obter o lock, preservando ao menos um admin ativo |
+| LG-09 | Dois admins globais que são os dois últimos admins do grupo | Dois administradores globais ativos que também são admins do grupo, em sessões/conexões concorrentes | Ambos tentam sair simultaneamente | No máximo uma saída pode concluir; a segunda deve falhar após obter o lock, preservando ao menos um admin ativo |
 | LG-10 | `admin_ti` ativo e membro | Grupo com outro admin ativo | Chamar duas vezes | Primeira chamada conclui; segunda falha por já não ser membro, sem afetar outros membros |
 
 **Invariantes a verificar após cada caso:**
 - Nenhum usuário é promovido automaticamente a administrador.
 - Nenhum colaborador sai voluntariamente do grupo.
-- Nenhum grupo fica sem administrador de grupo ativo.
+- Nenhum grupo fica sem administrador de grupo ativo com papel global `admin_ti`.
 - A RPC altera somente a membership do chamador.
 - Chamadas negadas não deixam alterações parciais.
 
@@ -73,7 +73,7 @@ Executar no servidor Supabase Auth, além da validação do frontend, em contas 
 
 - Todos os casos LG-01..LG-10 e RV-01..RV-05 executados em ambiente descartável.
 - Nenhum caso negativo altera dados.
-- LG-09 comprova a serialização concorrente e preserva administrador ativo.
+- LG-09 comprova a serialização concorrente e preserva outro administrador de grupo ativo com papel global `admin_ti`.
 - PW-01..PW-10 executados contra Auth servidor.
 - Matriz SQA registra ambiente, commit, versões, papel, pré-condições, esperado/observado, status e evidência por caso.
 - SQA emite parecer independente após os resultados; PO/TL não substituem a aprovação SQA.
