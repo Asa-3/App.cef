@@ -1,0 +1,8 @@
+# HOM-MVP-002 — Registro conclusivo de situação técnica
+
+Data: 02/12/2026. Projeto App.Cef — UNIFACS. Versão 1.0. DEC-HOM-FIN-PROJ-001 aprovada expressamente pelo PO; [DEC-INT-FIN-PROJ-001 v1.1](DEC-INT-FIN-PROJ-001.md), alternativa C, integrada pela [PR #164](https://github.com/Asa-3/App.cef/pull/164). Preservam-se baseline v2.0.0, candidato v2.4.0 Adendo 27, 155 RF, 12 RNF, 60 PBIs, 12 épicos, 412 CEN oficiais e 326 complementares anteriormente registrados (separados), M09 e RF-SINC-014 postergados, RPO geral 24 h e específico zero para efeitos críticos definidos, RTO 30 min, disponibilidade 99,9%, auditoria 1 ano, prazo 10/12/2026, Vercel Hobby e Supabase Free sem custos. Todos os aceites anteriores permanecem restritos ao escopo original. Nenhum novo teste, SQL, deploy ou aceite técnico/operacional é declarado. Não há autorização de fechamento automático de issues/PRs.
+
+## Parecer documental (não é assinatura da Tech Lead ou SQA)
+Evidências recuperadas: PR #127 integrada; App CI #138/#246 SUCCESS conforme registros; Vercel READY em commits anteriores; matriz estática de 27 funções; revisões registradas em PRs #109/#110/#154/#155/#157/#159/#160 com escopos e ressalvas próprios. A revisão da #164 é exclusivamente documental. Não houve reexecução independente.
+## Resultado
+Homologação técnica integral NÃO COMPROVADA. Pendentes: testes autenticados, 25 LG/RV/PW, Auth servidor, reconciliação de migrations, backup/restore/rollback, segurança de anexos, worker, RLS/grants, desempenho e CI completo. Não autoriza produção ou SQL. Preservar pareceres anteriores sem ampliá-los. Tech Lead/SQA mantêm responsabilidade pelos aceites técnicos efetivos. A alternativa C permite encerramento acadêmico sem substituir este gate por aprovação fictícia.
