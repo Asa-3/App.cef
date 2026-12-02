@@ -1,0 +1,9 @@
+# DEC-INT-PO-RNF-001 v1.0
+
+Homologação documental pelo PO: alternativa A — manutenção integral sem refinamentos. Autorização expressa posterior para consolidar, publicar e verificar três documentos. Não constitui aceite técnico nem encerramento formal.
+
+D01–D21 e D23–D31: ratificar auditoria, 24 achados (14 altos/10 médios), 12 RNF/12 CA-NF, identificadores, enunciados, Must Have vigente, distinção documental/técnica, TLS, autorização, cache, nove resultados #147, pendências #90/#146, risco específico #148, desempenho 1s/100/p100, protocolo #101 e 52 cenários/12 evidências, disponibilidade 99,9%, RTO/RPO e quatro obrigações de backup; reconhecer limites #99. D22: metodologia candidata apenas consultiva. D32–D37: reconciliação, 36 referências, 16 grupos, 16 critérios, investigação de oito lacunas e avaliação de viabilidade permanecem observações, sem autorização de refinamento pela alternativa A; obrigações técnicas anteriores continuam exigíveis. D38: preservar invariantes. D39: autorizar exclusivamente consolidação/publicação dos três documentos. D40: exigir verificação final e nova decisão de encerramento.
+
+A alternativa A prevalece sobre propostas incompatíveis de refinamento. Nenhum novo RNF, CA, CEN ou PBI; sem alteração de baseline, testes, código, SQL, deploy, custos ou dispensa de evidências.
+
+Preservar baseline v2.0.0, candidato v2.4.0 Adendo 27, 155 RF, 82 RN, 173 CA, 12 RNF, 12 CA-NF, 19 CON, 865 elementos (805 MVP/60 postergados), 60 PBIs, 12 épicos, 143 Must Have, 412 CEN oficiais, 326 complementares anteriores, 121 HU/648 critérios auxiliares, M09/RF-SINC-014 postergados, #120 descartada/#121 preservada, RPO específico zero/geral 24h, RTO 30min, disponibilidade 99,9%, auditoria 1 ano, Free/Hobby sem despesas, prazo 10/12/2026, TER-ENC-PO-001, HOM-MVP-001 documental, HOM-MVP-002/003 pendentes e todas as decisões anteriores.
