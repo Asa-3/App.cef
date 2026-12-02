@@ -156,3 +156,10 @@ A migration `20261201231528` foi aplicada no banco remoto para fixar `search_pat
 - Histórico de migrations remoto: 17 versões, incluindo `20261201231528`; não 16. A nova migration `20261201230100` ainda não consta do histórico.
 
 **Status:** a correção de `leave_group` e a atualização documental estão na branch da PR #158; os testes SQL isolados, validação efetiva de Auth, complementação SQA e aprovação formal permanecem como gates. Nenhuma alteração foi aplicada ao banco remoto nesta revalidação.
+
+
+## Nota de risco do estado remoto — 02/12/2026 00:17 UTC
+
+Consulta read-only a `pg_get_functiondef('public.leave_group(uuid)'::regprocedure)` no projeto remoto confirmou que a função atualmente implantada ainda contém o comportamento anterior: permite a saída com base apenas na identidade/membership e promove automaticamente o membro mais antigo a `role = 'admin'` quando o último administrador sai. A migration corrigida `20261201230100` ainda não foi aplicada e não consta no histórico remoto. Portanto, a correção está somente na branch da PR #158; o comportamento remoto permanece inalterado até validação em ambiente descartável, aprovação formal e implantação controlada. Não executar a migration em produção nesta etapa.
+
+No HEAD `019f784f8a9f35abaa39d3f598557ddf3c01646d`, App CI run #235 concluiu SUCCESS e o status Vercel passou a SUCCESS. Esses checks não executam testes SQL/Auth nem substituem a aprovação SQA.
