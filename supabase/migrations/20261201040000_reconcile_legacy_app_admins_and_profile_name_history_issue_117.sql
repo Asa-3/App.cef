@@ -24,7 +24,7 @@ end
 $$;
 
 -- Replace the legacy audit policy with the approved admin_ti authorization function.
-do $
+do $$
 begin
   if to_regclass('public.profile_name_changes') is not null then
     execute 'alter table public.profile_name_changes enable row level security';
@@ -34,7 +34,7 @@ begin
     execute 'grant select on table public.profile_name_changes to authenticated';
   end if;
 end
-$;
+$$;
 
 drop function if exists public.is_app_admin();
 
@@ -52,12 +52,17 @@ begin
       add column if not exists changed_by_name_snapshot text;
 
     update public.profile_name_changes c
-       set profile_name_snapshot = coalesce(c.profile_name_snapshot, c.new_name, p.full_name),
-           changed_by_name_snapshot = coalesce(c.changed_by_name_snapshot, actor.full_name)
-      from public.profiles p
-      join public.profiles actor on true
-     where p.id = c.profile_id
-       and actor.id = c.changed_by;
+       set profile_name_snapshot = coalesce(
+             c.profile_name_snapshot,
+             c.new_name,
+             (select p.full_name from public.profiles p where p.id = c.profile_id)
+           ),
+           changed_by_name_snapshot = coalesce(
+             c.changed_by_name_snapshot,
+             (select actor.full_name from public.profiles actor where actor.id = c.changed_by)
+           )
+     where c.profile_name_snapshot is null
+        or c.changed_by_name_snapshot is null;
 
     alter table public.profile_name_changes
       drop constraint if exists profile_name_changes_profile_id_fkey,
