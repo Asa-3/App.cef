@@ -127,11 +127,11 @@ Não é seguro declarar a Issue #146 concluída enquanto esses critérios e a ma
 | Policies | 2 pares permissivos com predicados distintos; mantidos |
 | Schema private | sem USAGE/SELECT para anon/authenticated nas duas tabelas |
 | Teste de Auth real | Não executado; configuração não alterada |
-| Teste RLS com duas contas | Pendente SQA #147 |
+| Testes RLS/Auth/Storage da #147 | CT-01 a CT-09 reportados como APROVADOS pelo SQA; #147 reaberta pelo PO para 12 achados residuais, evidências e rastreabilidade complementar |
 | Migration `20261201231528` | Aplicada e verificada no Supabase remoto; `block_image_messages.proconfig = {search_path=""}` |
 | Migration `20261201230100` | Não aplicada; aguarda testes e revisão formal |
-| GitHub Actions App CI | Run #227 SUCCESS no HEAD `4ae0fb6`: npm ci, typecheck e build |
-| Vercel Preview | READY para o HEAD `4ae0fb6` (`app-j7ey7go1g-appcef.vercel.app`) |
+| GitHub Actions App CI | PR informa run #232 SUCCESS para npm ci, typecheck e build; confirmar novo HEAD após próximas alterações |
+| Vercel Preview | Preview anterior READY; deployments posteriores limitados pelo teto diário do plano Free, sem falha de build comprovada |
 
 A migration `20261201231528` foi aplicada no banco remoto para fixar `search_path` de `block_image_messages`; nenhum grant, policy, dado, Auth ou Storage foi alterado. A migration `20261201230100` não foi aplicada. Nenhum upgrade foi solicitado.
 
@@ -139,9 +139,20 @@ A migration `20261201231528` foi aplicada no banco remoto para fixar `search_pat
 
 1. Revisão DEV/Tech Lead desta PR e dos dois casos residuais sem gate direto de usuário ativo.
 2. Validar a migration `20261201230100` em banco descartável com testes de autorização e concorrência; não reaplicar `20261201231528`, já aplicada no remoto.
-3. SQA executar matriz de testes com pelo menos duas contas, papéis colaborador/admin, não participante, usuário inativo, recursos de terceiros e chamadas RPC diretas.
+3. SQA complementar a #147: anexar evidências sanitizadas por CT, ambiente/versão/commit, papéis e resultados esperados/observados; tratar os 12 achados AUD-PO-147-001 e delimitar o parecer.
 4. Concluir matriz M01 por versão normativa única e mapear RF/RN/CA a módulo, papel, operação, RPC/Storage, validação e evidência.
 5. Comprovar configuração Auth e os fluxos username, primeiro acesso, recuperação, sessão única/transferência, bloqueio de 60 s, revogação e limpeza offline.
 6. Registrar os resultados SQA na #147 e atualizar a #90; só então avaliar encerramento da #146.
 
 **Status desta entrega:** auditoria estática das 27 funções; migrations versionadas para search_path, restrição de saída de Funcionários e revogação das RPCs de solicitação fora de escopo; correções locais de senha alinhadas à decisão PO. Issue #146 permanece aberta até os gates de execução, Auth, revisão e SQA serem comprovados.
+
+
+## Revalidação complementar — 02/12/2026 00:14 UTC
+
+- A migration `20261201230100` foi atualizada na branch para remover a promoção automática. Agora exige outro administrador de grupo ativo antes de permitir a saída; se não existir, lança erro `23514` e mantém o último administrador no grupo. O lock da conversa serializa tentativas concorrentes. A migration continua não aplicada no projeto remoto.
+- O PO renovou a aprovação de domínio para a regra corrigida, mas explicitou que isso não autoriza merge, aplicação SQL, deploy ou encerramento; testes isolados, Auth real e revisões TL/SQA continuam necessários.
+- O parecer SQA da #147 preserva CT-01..CT-09 como aprovados, porém a issue foi reaberta para tratar AUD-PO-147-001 (12 achados) e CA-147-001..012: evidências por caso, ambiente/versão/commit, matriz por papel com resultados esperados/observados, CT-09 com identificação precisa das correções e rastreabilidade M01/PROT-148-004.
+- Security Advisor consultado novamente em 02/12/2026 00:14 UTC: 27 SECURITY DEFINER executáveis por `authenticated`; duas tabelas privadas RLS sem policies; leaked password protection desabilitada por decisão temporária do PO. O finding `function_search_path_mutable` não aparece mais. A migration de autorização ainda não aplicada, portanto as três RPCs permanecem no catálogo/grants atuais.
+- Histórico de migrations remoto: 17 versões, incluindo `20261201231528`; não 16. A nova migration `20261201230100` ainda não consta do histórico.
+
+**Status:** a correção de `leave_group` e a atualização documental estão na branch da PR #158; os testes SQL isolados, validação efetiva de Auth, complementação SQA e aprovação formal permanecem como gates. Nenhuma alteração foi aplicada ao banco remoto nesta revalidação.
